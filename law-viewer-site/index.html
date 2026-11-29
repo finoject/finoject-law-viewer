@@ -1950,8 +1950,33 @@ async function fetchYahoo(symbol){
   // バスターを内側のYahoo URLに入れることで、ブラウザ／CDNの両方を毎回すり抜けて最新値を取得（=15秒ごとに実際に動く）。
   const yurl='https://query1.finance.yahoo.com/v8/finance/chart/'+symbol+'?interval=1d&range=5d&_='+Date.now();
   const r=await fetch(PROXY_BASE+'?url='+encodeURIComponent(yurl), {cache:'no-store'}); if(!r.ok) throw new Error('proxy '+r.status);
-  const m=(await r.json()).chart.result[0].meta;
-  return { value:m.regularMarketPrice, prev:m.chartPreviousClose, time:m.regularMarketTime };
+  const res=(await r.json()).chart.result[0], m=res.meta;
+  return { value:m.regularMarketPrice, prev:yahooPrevClose(res), time:m.regularMarketTime };
+}
+// 前日終値＝日足のうち「現在値の日付（取引所の現地日付）より前」の最後の終値。
+// ★meta.chartPreviousClose は「取得期間の直前の終値」で前日終値ではない（range=5d なら5営業日前）。
+//   これを使っていたため前日比が実は5日前比になっていた（2026-11-29 修正）。law-viewer/market.js と同じ処理。
+function yahooPrevClose(res){
+  const m=res.meta||{}, q=(res.indicators&&res.indicators.quote&&res.indicators.quote[0])||{};
+  const ts=res.timestamp||[], cl=q.close||[];
+  if(m.regularMarketTime==null||!isFinite(m.regularMarketTime)) return null;
+  let fmt=null;
+  try{ if(m.exchangeTimezoneName) fmt=new Intl.DateTimeFormat('en-US',{timeZone:m.exchangeTimezoneName,year:'numeric',month:'2-digit',day:'2-digit'}); }catch(e){ fmt=null; }
+  // 年月日を部品で受け取って YYYY-MM-DD に組み立てる（書式の並び順に頼らない）
+  const day=t=>{
+    if(fmt){ const p={}; for(const x of fmt.formatToParts(new Date(t*1000))) p[x.type]=x.value; return p.year+'-'+p.month+'-'+p.day; }
+    return new Date((t+(m.gmtoffset||0))*1000).toISOString().slice(0,10);
+  };
+  const today=day(m.regularMarketTime);
+  // 終値が空の足は飛ばす。Yahoo はこれを休場日（為替の 12/25・1/1 など）に置くため、
+  // 「空なら前日比を出さない」にすると休み明けの前日比が消える（2026-11-29 実測で確認）
+  let prev=null, prevT=-Infinity;
+  for(let i=0;i<ts.length;i++){
+    const t=ts[i], c=cl[i];
+    if(t==null||!isFinite(t)||c==null||!isFinite(c)) continue;
+    if(day(t)<today&&t>prevT){ prev=c; prevT=t; }
+  }
+  return prev;
 }
 // ビットコイン: Coinbase Exchange の stats（last=現在値, open=24時間前）から価格と24h変化率を1回のCORS取得で算出。
 // ※CoinGeckoは15秒ポーリングでHTTP429頻発、Binanceはブラウザからのfetchがブロックされる(Failed to fetch)ため、いずれも不使用（2026-06-19・実機検証で確認）。
@@ -1991,6 +2016,7 @@ async function mktLive(){
     if(def.id==='btc'){ jobs.push(fetchBTC().then(it=>{ if(it) MKT_CACHE.btc=it; }).catch(()=>{})); continue; }
     if(def.id==='topix'){ jobs.push(fetchJPXTopix().then(it=>{ if(it&&it.value!=null) MKT_CACHE.topix=it; }).catch(()=>{})); continue; }
     jobs.push(fetchYahoo(def.sym).then(d=>{
+      if(d.value==null) return;                                   // 現在値が取れなければ前回の値を残す（「—」に潰さない）
       const change = def.chUnit==='bp' ? (d.prev!=null?(d.value-d.prev)*100:null)   // 利回りは変化をbp(=値差×100)で
                                        : (d.prev?((d.value-d.prev)/d.prev*100):null); // 価格は変化率(%)で
       MKT_CACHE[def.id]={label:def.label, value:d.value, prev:d.prev, change, source:'Yahoo Finance', note:'約15分遅れ', t:(d.time?d.time*1000:null)};

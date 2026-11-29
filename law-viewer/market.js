@@ -9,13 +9,44 @@ const fs = require('fs');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
+// 前日終値＝取得した日足のうち「現在値の日付（取引所の現地日付）より前」の最後の終値。
+// ★meta.chartPreviousClose は「取得期間の直前の終値」で前日終値ではない（range=5d なら5営業日前）。
+//   これを前日終値として使っていたため、市況バーの前日比が実は5日前比になっていた（2026-11-29 修正）。
+//   index.html の yahooPrevClose と同じ処理。
+function yahooPrevClose(res){
+  const m = res.meta || {};
+  const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
+  const ts = res.timestamp || [], cl = q.close || [];
+  if (m.regularMarketTime == null || !isFinite(m.regularMarketTime)) return null;
+  let fmt = null;
+  try { if (m.exchangeTimezoneName) fmt = new Intl.DateTimeFormat('en-US', { timeZone: m.exchangeTimezoneName, year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e){ fmt = null; }
+  // 年月日を部品で受け取って YYYY-MM-DD に組み立てる（書式の並び順に頼らない）
+  const day = t => {
+    if (fmt){ const p = {}; for (const x of fmt.formatToParts(new Date(t * 1000))) p[x.type] = x.value; return `${p.year}-${p.month}-${p.day}`; }
+    return new Date((t + (m.gmtoffset || 0)) * 1000).toISOString().slice(0, 10);
+  };
+  const today = day(m.regularMarketTime);
+  // 終値が空の足は飛ばす。Yahoo はこれを休場日（為替の 12/25・1/1 など）に置くため、
+  // 「空なら前日比を出さない」にすると休み明けの前日比が消える（2026-11-29 実測で確認）
+  let prev = null, prevT = -Infinity;
+  for (let i = 0; i < ts.length; i++){
+    const t = ts[i], c = cl[i];
+    if (t == null || !isFinite(t) || c == null || !isFinite(c)) continue;
+    if (day(t) < today && t > prevT){ prev = c; prevT = t; }
+  }
+  return prev;
+}
+
 async function yahoo(symbol){
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=5d`;
   const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'application/json' } });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
-  const m = j.chart.result[0].meta;
-  return { value: m.regularMarketPrice, prev: m.chartPreviousClose, time: m.regularMarketTime };
+  const res = j.chart.result[0];
+  const m = res.meta;
+  // 現在値が無ければ取得失敗として扱う（前回の値の引き継ぎに任せる。value=null の項目を作らない）
+  if (m.regularMarketPrice == null || !isFinite(m.regularMarketPrice)) throw new Error('現在値なし');
+  return { value: m.regularMarketPrice, prev: yahooPrevClose(res), time: m.regularMarketTime };
 }
 
 (async () => {
