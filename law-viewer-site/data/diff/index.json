@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:44:46.636Z",
+  "generatedAt": "2026-11-30T03:20:52.219Z",
   "diffs": [
     {
       "law_id": "fsa-kantoku-kinsho",
@@ -158,6 +158,19 @@
       }
     },
     {
+      "law_id": "323AC0000000025",
+      "title": "金融商品取引法",
+      "group": "金商法",
+      "type": "法律",
+      "to_updated": "2026-09-29T14:55:08+09:00",
+      "generatedAt": "2026-11-30T03:20:39.621Z",
+      "counts": {
+        "changed": 15,
+        "added": 4,
+        "deleted": 0
+      }
+    },
+    {
       "law_id": "358M50000040040",
       "title": "貸金業法施行規則",
       "group": "貸金業法",
@@ -257,19 +270,6 @@
       "generatedAt": "2026-08-11T23:21:44.704Z",
       "counts": {
         "changed": 0,
-        "added": 1,
-        "deleted": 0
-      }
-    },
-    {
-      "law_id": "323AC0000000025",
-      "title": "金融商品取引法",
-      "group": "金商法",
-      "type": "法律",
-      "to_updated": "2026-07-23T12:01:13+09:00",
-      "generatedAt": "2026-08-11T23:21:50.781Z",
-      "counts": {
-        "changed": 3,
         "added": 1,
         "deleted": 0
       }
