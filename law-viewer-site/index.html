@@ -12,13 +12,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="finoject">
+<!-- 書体はfinojectデザイン基準（第5版）に合わせる＝和文 Noto Sans JP／英字の小見出し・数字 Jost -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
 <style>
-  :root{ --bg:#0b1220; --panel:#111a2c; --line:#26334d; --fg:#e8eefb; --muted:#8da3c6; --accent:#2e6cf0; --hi:#fde68a;
+  :root{ --bg:#0b1220; --panel:#111a2c; --line:#26334d; --fg:#e8eefb; --muted:#8da3c6; --accent:#6E95DC; --hi:#fde68a;
     --tx:#cfe0ff; --txh:#bcd0f0; --lnk:#7fb0ff;   /* テキスト=本文/見出し/リンク（テーマで切替。dark既定は従来色＝見た目不変）*/
     --ctl:#16223a; --ctlh:#1c3a63; }              /* コントロール面(チップ/ボタン/閉じる等)＝テーマで切替 */
   *{ box-sizing:border-box; }
+  /* ボタン・入力欄は既定で書体を継承しない＝ここで明示しないと Arial のまま残る */
+  button,input,select,textarea{ font-family:inherit; letter-spacing:inherit; }
   html,body{ margin:0; height:100%; background:var(--bg); color:var(--fg);
-    font-family:"Segoe UI","Hiragino Sans","Meiryo",sans-serif; -webkit-text-size-adjust:100%; }
+    font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+    letter-spacing:.04em; -webkit-text-size-adjust:100%; }   /* 字間は和文の基準値 .04em（.1em では語のまとまりが切れる） */
   #app{ display:flex; height:100vh; overflow:hidden; }
 
   /* サイドバー */
@@ -31,7 +38,7 @@
     background:var(--ctl); border:1px solid #2b66c0; border-radius:5px; padding:6px 1px; line-height:1; opacity:.55; transition:opacity .15s; }
   #sideSplit:hover::before, #sideSplit.drag::before{ background:var(--accent); }
   #sideSplit:hover::after, #sideSplit.drag::after{ opacity:1; color:var(--tx); border-color:var(--accent); }
-  #side h1{ font-size:15px; margin:2px 4px 2px; cursor:pointer; }
+  #side h1{ font-size:16px; margin:2px 4px 2px; cursor:pointer; }
   #side h1:hover{ color:var(--lnk); }
   #side .sub{ font-size:11px; color:var(--muted); margin:0 4px 8px; }
   #toReg{ display:inline-block; font-size:12px; color:var(--lnk); text-decoration:none; margin:0 4px 10px;
@@ -39,10 +46,10 @@
   #toReg:hover{ background:var(--ctlh); }
   .grp{ font-size:11px; color:var(--muted); margin:13px 6px 2px; letter-spacing:.04em; border-left:2px solid var(--accent2); padding-left:8px; display:flex; align-items:center; gap:6px; }
   .grpdesc{ display:flex; flex-wrap:wrap; gap:3px 4px; margin:0 6px 6px; padding-left:10px; }
-  .grpdesc .gtag{ font-size:10px; color:var(--muted); background:var(--ctl); border:1px solid var(--hair); border-radius:3px; padding:0 5px; line-height:1.55; white-space:nowrap; }
+  .grpdesc .gtag{ font-size:11px; color:var(--muted); background:var(--ctl); border:1px solid var(--hair); border-radius:3px; padding:0 5px; line-height:1.55; white-space:nowrap; }
   /* グループ並び替え */
-  .sgrphint{ font-size:10px; color:var(--muted); margin:2px 6px 4px; display:flex; align-items:center; gap:6px; }
-  .sgreset{ font-size:10px; padding:2px 7px; border-radius:5px; cursor:pointer; background:var(--ctl); color:var(--tx); border:1px solid var(--line); }
+  .sgrphint{ font-size:11px; color:var(--muted); margin:2px 6px 4px; display:flex; align-items:center; gap:6px; }
+  .sgreset{ font-size:11px; padding:2px 7px; border-radius:5px; cursor:pointer; background:var(--ctl); color:var(--tx); border:1px solid var(--line); }
   .sgreset:hover{ border-color:var(--accent); }
   .sgrp{ border-radius:8px; }
   .sgrp.dragging{ opacity:.5; outline:2px dashed var(--accent); }
@@ -50,12 +57,12 @@
   .grp:hover .sgrip{ color:var(--lnk); }
   .sgrip:active{ cursor:grabbing; }
   .law{ display:block; width:100%; text-align:left; cursor:pointer; border:1px solid var(--line);
-    background:var(--ctl); color:var(--tx); border-radius:8px; padding:6px 9px; margin:3px 0; font-size:12.5px; line-height:1.35; }
+    background:var(--ctl); color:var(--tx); border-radius:8px; padding:7px 9px; margin:3px 0; font-size:13.5px; line-height:1.6; }
   .law:hover{ border-color:var(--accent); }
   .law.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
-  .law .tag{ font-size:10px; color:var(--muted); }
+  .law .tag{ font-size:11px; color:var(--muted); }
   .law.active .tag{ color:#dbe8ff; }
-  .law .upd{ display:inline-block; font-size:10px; background:#fbbf24; color:#0b1220; border-radius:4px; padding:0 5px; margin-left:4px; }
+  .law .upd{ display:inline-block; font-size:11px; background:#fbbf24; color:#0b1220; border-radius:4px; padding:0 5px; margin-left:4px; }
 
   /* 本体 */
   #main{ flex:1; display:flex; flex-direction:column; overflow:hidden; }
@@ -103,10 +110,10 @@
   .gfchip{ font-size:12.5px; padding:5px 11px; border-radius:16px; cursor:pointer; background:var(--ctl); color:var(--tx); border:1px solid var(--line); }
   .gfchip:hover{ border-color:var(--accent); }
   .gfchip.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
-  .gupd{ margin-left:6px; font-size:10px; font-weight:700; color:#0b1220; background:#fbbf24; border-radius:4px; padding:1px 5px; }
+  .gupd{ margin-left:6px; font-size:11px; font-weight:700; color:#0b1220; background:#fbbf24; border-radius:4px; padding:1px 5px; }
   .gsec{ font-size:14px; font-weight:700; color:var(--txh); margin:18px 0 4px; border-left:3px solid var(--accent); padding-left:8px; }
   .gsec span{ font-weight:400; color:var(--muted); font-size:12px; }
-  .gsec .gtype{ font-weight:700; font-size:10px; color:var(--muted); background:var(--ctl); border:1px solid var(--line); border-radius:3px; padding:1px 5px; margin-right:7px; vertical-align:middle; }
+  .gsec .gtype{ font-weight:700; font-size:11px; color:var(--muted); background:var(--ctl); border:1px solid var(--line); border-radius:3px; padding:1px 5px; margin-right:7px; vertical-align:middle; }
   .gsec .gdate{ font-weight:400; font-size:11px; color:var(--muted); margin-left:7px; font-variant-numeric:tabular-nums; }
   .ghit{ display:block; text-decoration:none; color:var(--fg); border:1px solid var(--line); border-radius:8px;
     padding:8px 11px; margin:6px 0; background:var(--card); font-size:13px; line-height:1.7; }
@@ -123,7 +130,7 @@
   .dlist{ display:flex; flex-direction:column; gap:14px; }
   .dart{ border:1px solid var(--line); border-radius:8px; background:var(--card); overflow:hidden; }
   .dhd{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:7px 11px; border-bottom:1px solid var(--hair); background:var(--ctl); }
-  .dtag{ font-size:10.5px; font-weight:700; color:#fff; border-radius:4px; padding:1px 7px; }
+  .dtag{ font-size:11.5px; font-weight:700; color:#fff; border-radius:4px; padding:1px 7px; }
   .t-chg{ background:#b07a00; } .t-add{ background:#2f8c5f; } .t-del{ background:#b0584f; }
   .dnum{ font-weight:700; color:var(--lnk); }
   .dcap{ color:var(--muted); }
@@ -132,7 +139,7 @@
   .dcol2 .dold{ flex:1 1 0; border-right:1px solid var(--hair); }
   .dcol2 .dnew{ flex:1 1 0; }
   .dold, .dnew{ min-width:0; }
-  .dlbl{ font-size:10.5px; font-weight:700; color:var(--muted); padding:5px 11px 0; }
+  .dlbl{ font-size:11.5px; font-weight:700; color:var(--muted); padding:5px 11px 0; }
   .dbody{ padding:5px 11px 11px; font-size:13.5px; line-height:1.85; white-space:normal; word-break:break-word; }
   .dbody del{ background:rgba(176,88,79,.22); color:inherit; text-decoration:line-through; text-decoration-color:#b0584f; border-radius:2px; }
   .dbody ins{ background:rgba(47,140,95,.24); color:inherit; text-decoration:none; border-radius:2px; }
@@ -142,7 +149,7 @@
   .dstrip-h{ font-size:11px; font-weight:700; color:var(--accent2); letter-spacing:.04em; margin-right:4px; }
   .dchip{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--tx); text-decoration:none; border:1px solid var(--line); border-radius:5px; padding:2px 8px; background:var(--card); }
   .dchip:hover{ border-color:var(--accent); }
-  .dchip-c{ font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .dchip-c{ font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
   #doc{ flex:1; overflow-y:auto; padding:8px 22px 80px; }
   #doc .wrap{ max-width:none; margin:0; }   /* 本文はウィンドウ幅いっぱい（行数を減らし実務での視認性を上げる。三根さん指示2026-06-17）*/
   .h{ font-weight:700; color:var(--txh); margin:24px 0 8px; letter-spacing:.01em; word-spacing:.26em; }
@@ -160,7 +167,7 @@
   #artnav{ position:sticky; top:0; flex:none; width:120px; max-height:calc(100vh - 128px); overflow-y:auto; overscroll-behavior:contain;
            border-right:1px solid var(--hair); padding:4px 8px 24px 0; font-variant-numeric:tabular-nums; }
   .nvtop{ display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:1; background:var(--bg);
-          font-size:10px; color:var(--muted); letter-spacing:.08em; padding:0 0 4px; border-bottom:1px solid var(--hair); }
+          font-size:11px; color:var(--muted); letter-spacing:.08em; padding:0 0 4px; border-bottom:1px solid var(--hair); }
   .nvtg{ background:none; border:0; color:var(--muted); cursor:pointer; font-size:13px; line-height:1; padding:1px 4px; border-radius:3px; }
   .nvtg:hover{ background:var(--ctlh); color:var(--tx); }
   #navShow{ display:none; position:sticky; top:4px; flex:none; width:15px; height:28px; padding:0; margin-right:-8px; cursor:pointer;
@@ -168,7 +175,7 @@
   #navShow:hover{ background:var(--ctlh); color:var(--tx); }
   #artsplit.navoff #artnav{ display:none; } #artsplit.navoff #navShow{ display:block; }
   #artsplit.lvon #artnav, #artsplit.lvon #navShow{ display:none; }   /* 外部ページ差し込み表示中はレールも隠す */
-  .nvh{ font-size:10px; color:var(--muted); letter-spacing:.05em; margin:11px 0 3px; padding-bottom:2px; border-bottom:1px solid var(--hair);
+  .nvh{ font-size:11px; color:var(--muted); letter-spacing:.05em; margin:11px 0 3px; padding-bottom:2px; border-bottom:1px solid var(--hair);
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .nvi{ display:block; font-size:12px; line-height:1.7; color:var(--muted); text-decoration:none; cursor:pointer; padding:0 5px;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-left:2px solid transparent; border-radius:0 3px 3px 0; }
@@ -177,7 +184,7 @@
   .nvi.nva{ color:var(--accent2); }                                   /* 別表・様式＝条ではない */
   /* 別表・様式（付録）ブロック */
   .art.ap .num{ color:var(--accent2); }
-  .apk{ display:inline-block; margin-left:8px; padding:0 5px; vertical-align:1px; font-size:10.5px; font-weight:700; letter-spacing:.04em;
+  .apk{ display:inline-block; margin-left:8px; padding:0 5px; vertical-align:1px; font-size:11.5px; font-weight:700; letter-spacing:.04em;
         color:var(--accent2); border:1px solid var(--accent2); border-radius:3px; }
   .apfig{ margin-top:7px; font-size:12.5px; color:var(--muted); }
   .apfig a{ color:var(--lnk); margin-left:8px; }
@@ -254,7 +261,7 @@
   }
   .rmore{ font-size:12px; color:var(--muted); padding:8px 2px 2px; border-top:1px solid var(--line); }
   .rmore a, .rarts a{ color:var(--lnk); }
-  .rk{ font-size:10px; font-weight:700; padding:1px 6px; border-radius:5px; flex:none; background:#475569; color:#fff; }
+  .rk{ font-size:11px; font-weight:700; padding:1px 6px; border-radius:5px; flex:none; background:#475569; color:#fff; }
   .rk.k-パブコメ{ background:#b45309; } .rk.k-改正{ background:#1d4ed8; } .rk.k-公布{ background:#15803d; }
   .rk.k-ガイドライン{ background:#7c3aed; } .rk.k-告示, .rk.k-通達等{ background:#475569; }
   .artreg{ display:inline-block; margin-left:8px; font-size:11px; font-weight:700; color:#fff; background:#b45309;
@@ -280,21 +287,23 @@
   /* 市況バー（ドル円・日経・ダウ・BTC）＝参考情報。主役は規制変化なので控えめに（細い・低彩度） */
   .mkt{ margin:0 0 10px; opacity:.92; }
   .mkrow{ display:flex; flex-wrap:wrap; gap:5px; }
-  .mkc{ flex:1 1 0; min-width:92px; background:var(--card); border:1px solid var(--hair); border-radius:4px; padding:3px 8px; display:flex; flex-direction:column; gap:0; }
-  .mkl{ font-size:10px; color:var(--muted); }
-  .mkstale{ margin-left:5px; font-size:9px; font-weight:700; color:var(--muted); background:#26334d; border-radius:4px; padding:0 4px; vertical-align:middle; }
+  .mkc{ flex:1 1 0; min-width:116px; background:var(--card); border:1px solid var(--hair); border-radius:4px; padding:3px 8px; display:flex; flex-direction:column; gap:0; }
+  /* 英字・数字だけの箱は Jost（字間 .1em）。和文が1文字でも入る箱は Noto Sans JP のままにする */
+  .mkl,.mkv,.pdate{ font-family:"Jost","Noto Sans JP",system-ui,sans-serif; }
+  .mkl{ font-size:11px; color:var(--muted); letter-spacing:.1em; font-weight:500; }
+  .mkstale{ margin-left:5px; font-size:11px; font-weight:700; color:var(--muted); background:#26334d; border-radius:4px; padding:0 4px; vertical-align:middle; }
   .mkc-stale .mkv{ color:var(--muted); }
-  .mkv{ font-size:13.5px; font-weight:700; color:var(--tx); font-variant-numeric:tabular-nums; }
-  .mkch{ font-size:10.5px; font-weight:700; }
+  .mkv{ font-size:15px; font-weight:700; color:var(--tx); letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+  .mkch{ font-size:11.5px; font-weight:700; }
   .mkch.up{ color:#34d399; }
   .mkch.down{ color:#f87171; }
-  .mksrc{ font-size:9.5px; color:var(--muted); margin-top:3px; line-height:1.4; opacity:.85; }
+  .mksrc{ font-size:11px; color:var(--muted); margin-top:3px; line-height:1.4; opacity:.85; }
   @media (max-width:640px){ .mkc{ min-width:calc(50% - 6px); } .mkv{ font-size:13px; } }
   /* 最上部「本日の更新／直近7日の更新」ポータル */
   .ptop{ background:var(--card); border:1px solid var(--line); border-radius:7px; padding:9px 12px 6px; margin:2px 0 10px; }
   .ptophd{ font-size:12.5px; font-weight:700; letter-spacing:.04em; color:var(--muted); margin-bottom:8px; border-left:2px solid var(--accent2); padding-left:7px; }
   .psort{ float:right; display:inline-flex; gap:2px; font-weight:400; }
-  .psortb{ font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:1px 7px; cursor:pointer; letter-spacing:0; }
+  .psortb{ font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:1px 7px; cursor:pointer; letter-spacing:0; }
   .psortb:hover{ border-color:var(--accent); }
   .psortb.on{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
   .truststat{ font-size:11px; color:var(--muted); margin:0 0 10px; padding:5px 8px; border:1px solid var(--hair); border-radius:5px; cursor:pointer; font-variant-numeric:tabular-nums; display:flex; flex-wrap:wrap; align-items:center; gap:0; }
@@ -309,14 +318,14 @@
   .pblkh b{ color:var(--lnk); }
   .pblksub{ font-size:11px; font-weight:400; color:var(--muted); margin-left:auto; }
   .pnone{ font-size:12.5px; color:var(--muted); padding:8px 2px; }
-  .prow{ display:flex; align-items:center; gap:7px; padding:5px 4px; border-top:1px solid #18233a; cursor:pointer; font-size:12.5px; line-height:1.4; }
+  .prow{ display:flex; align-items:center; gap:7px; padding:6px 4px; border-top:1px solid #18233a; cursor:pointer; font-size:13.5px; line-height:1.6; }
   .prow:first-of-type{ border-top:none; }
   .prow:hover{ background:var(--ctl); border-radius:6px; }
-  .pdate{ font-size:11px; color:var(--muted); white-space:nowrap; flex:none; }
+  .pdate{ font-size:12px; color:var(--muted); letter-spacing:.06em; white-space:nowrap; flex:none; }
   .prow .fbadge{ flex:none; }
   .pbk-law{ background:#1f6f43; }
   .ptitle{ color:var(--tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
-  .pimp{ flex:none; font-size:10px; font-weight:700; color:#fff; background:#c2410c; border-radius:4px; padding:1px 5px; }
+  .pimp{ flex:none; font-size:11px; font-weight:700; color:#fff; background:#c2410c; border-radius:4px; padding:1px 5px; }
   .psec{ flex:none; font-size:11px; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 5px; line-height:1.5; }
   .pimp-d{ cursor:pointer; } .pimp-d:hover{ filter:brightness(1.15); }
   .pref{ flex:none; font-size:11px; color:var(--lnk); white-space:nowrap; }
@@ -335,7 +344,7 @@
   .qschipw{ display:inline-flex; align-items:stretch; }
   .qschip{ font-size:12.5px; padding:5px 11px; border-radius:16px 0 0 16px; cursor:pointer; background:var(--ctl); color:var(--tx); border:1px solid #2b66c0; border-right:0; }
   .qschip:hover{ background:var(--ctlh); color:#fff; }
-  .qsdel{ font-size:10px; cursor:pointer; background:var(--ctl); color:#7f93b5; border:1px solid #2b66c0; border-left:0; border-radius:0 16px 16px 0; padding:0 8px; }
+  .qsdel{ font-size:11px; cursor:pointer; background:var(--ctl); color:#7f93b5; border:1px solid #2b66c0; border-left:0; border-radius:0 16px 16px 0; padding:0 8px; }
   .qsdel:hover{ background:#3a1620; color:#f87171; border-color:#f87171; }
   .qsadd{ font-size:12px; padding:5px 11px; border-radius:16px; cursor:pointer; background:var(--ctl); color:var(--lnk); border:1px dashed #2b66c0; }
   .qsadd:hover{ background:var(--ctlh); color:#fff; }
@@ -358,11 +367,11 @@
   .fbody{ flex:1; min-width:0; }
   .fttl{ color:var(--fg); text-decoration:none; font-size:14px; line-height:1.5; }
   .fttl:hover{ color:var(--lnk); text-decoration:underline; }
-  .fnew{ margin-left:7px; font-size:10px; font-weight:700; color:#0b1220; background:#fbbf24; border-radius:4px; padding:1px 5px; }
+  .fnew{ margin-left:7px; font-size:11px; font-weight:700; color:#0b1220; background:#fbbf24; border-radius:4px; padding:1px 5px; }
   .fchips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .fchip{ font-size:11px; padding:2px 8px; border-radius:6px; background:var(--ctl); color:var(--lnk); border:1px solid #2b66c0; text-decoration:none; white-space:nowrap; }
   .fchip:hover{ background:var(--ctlh); color:var(--tx); }
-  .fk{ margin-left:6px; font-size:10px; font-weight:700; padding:0 5px; border-radius:4px; background:#475569; color:#fff; }
+  .fk{ margin-left:6px; font-size:11px; font-weight:700; padding:0 5px; border-radius:4px; background:#475569; color:#fff; }
   .fk.k-パブコメ{ background:#b45309; } .fk.k-改正{ background:#1d4ed8; } .fk.k-公布{ background:#15803d; }
   .fk.k-ガイドライン{ background:#7c3aed; } .fk.k-告示,.fk.k-通達等{ background:#475569; }
   .feedfoot{ margin-top:16px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }
@@ -415,19 +424,20 @@
   .ai-placeholder b{ color:var(--tx); } .ai-note{ display:block; margin-top:4px; color:#7f93b5; font-size:11px; }
   .ai-lines{ margin:0; padding-left:18px; } .ai-lines li{ margin:2px 0; }
   .ai-txt{ white-space:pre-wrap; }
-  .ai-by{ margin-top:5px; font-size:10px; color:#7f93b5; }
+  .ai-by{ margin-top:5px; font-size:11px; color:#7f93b5; }
   .ai-laws{ display:flex; flex-wrap:wrap; gap:6px; }
   .ai-law{ font-size:11.5px; padding:3px 9px; border-radius:7px; background:var(--ctl); color:var(--lnk); border:1px solid #2b66c0; text-decoration:none; }
   .ai-law:hover{ background:var(--ctlh); color:#fff; }
   /* 実務影響タグ（種別ごとに色を固定＝意味の一貫性）。aml=橙系/cust=青/fin=緑/reg=紫/gov=赤系/sys=シアン */
   .itag{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px; margin:0 5px 5px 0; border:1px solid transparent; cursor:pointer; }
   .itag:hover{ box-shadow:0 0 0 1px currentColor inset; }   /* クリックで逆引き（該当条文を全法令から一括表示） */
-  .it-aml{ background:rgba(194,65,12,.18); color:#fb923c; border-color:rgba(194,65,12,.5); }
+  /* 分野の色＝ライトと同じ割り当て（赤=課題/緑/主色/橙/濃紺）を、暗い地用に明るくしたもの */
+  .it-aml{ background:rgba(161,59,52,.18); color:#E08B84; border-color:rgba(161,59,52,.5); }
   .it-cust{ background:rgba(37,99,235,.18); color:var(--lnk); border-color:rgba(37,99,235,.5); }
-  .it-fin{ background:rgba(21,128,61,.18); color:#4ade80; border-color:rgba(21,128,61,.5); }
-  .it-reg{ background:rgba(147,51,234,.18); color:#c084fc; border-color:rgba(147,51,234,.5); }
-  .it-gov{ background:rgba(190,24,93,.18); color:#f472b6; border-color:rgba(190,24,93,.5); }
-  .it-sys{ background:rgba(13,148,136,.18); color:#2dd4bf; border-color:rgba(13,148,136,.5); }
+  .it-fin{ background:rgba(14,124,123,.18); color:#5CC7C5; border-color:rgba(14,124,123,.5); }
+  .it-reg{ background:rgba(46,80,144,.22); color:#8FAEE4; border-color:rgba(46,80,144,.55); }
+  .it-gov{ background:rgba(217,130,43,.18); color:#E6A867; border-color:rgba(217,130,43,.5); }
+  .it-sys{ background:rgba(159,180,214,.18); color:#9FB4D6; border-color:rgba(159,180,214,.5); }
   /* 条文の「解説」 */
   .aiart{ margin:4px 0 0; font-size:11px; cursor:pointer; background:var(--ctl); color:var(--lnk); border:1px solid var(--line); border-radius:7px; padding:3px 10px; }
   .aiart:hover{ border-color:var(--accent); color:var(--tx); }
@@ -497,10 +507,10 @@
     #artsplit{ display:block; } #artnav, #navShow{ display:none !important; }
   }
   /* ===== プロ仕様リファイン（Bloomberg/LexisNexis 志向・2026-06-20 恒久方針） ===== */
-  :root{ --radius:5px; --hair:#1e2840; --accent2:#c9a24b; --fg2:#cdd9ef; --card:#0f1d33; }   /* スクエア寄り・hairline・抑えた暖色アクセント・全フレーム共通色 */
+  :root{ --radius:5px; --hair:#1e2840; --accent2:#D98A80; --fg2:#cdd9ef; --card:#0f1d33; }   /* スクエア寄り・hairline・抑えた暖色アクセント・全フレーム共通色 */
   /* フレーム枠線も統一（青のバラつきを排し hairline に） */
   .regpanel,#lawview,#refpop,.aiart-panel,.pblk,.homeintro,.ai-placeholder,.layoutbar{ border-color:var(--line)!important; }
-  html,body{ font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  html,body{ font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
   /* 角を締める：丸ピル→ややスクエア（端末・法務DBの規律感） */
   .law,#home,#gsearch,#search,.gfchip,.fchipbtn,.qschip,.qsadd,.qsdel,.pref,.fbadge,.itag,.lawchip,
@@ -508,18 +518,19 @@
   /* 数値は等幅＝桁が揃う（端末的） */
   .mkv,.mkc,.mksub,.pdate,.rvdate,.feedmeta,.gres-head,.pblkh b,.law .tag{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; }
   /* 節見出し＝小さく抑えた色＋左アクセント罫。アイコン無しでも識別できる規律 */
-  .usec-h,.rvorigh{ font-size:10.5px!important; font-weight:700; letter-spacing:.04em; color:var(--muted)!important;
+  .usec-h,.rvorigh{ font-size:11.5px!important; font-weight:700; letter-spacing:.04em; color:var(--muted)!important;
     border-left:2px solid var(--accent2); padding-left:7px; margin:0 0 5px!important; }
   .feedtitle{ letter-spacing:.03em; font-weight:700; }
   .grp{ border-left-color:var(--accent2)!important; }
-  .qslabel,.gflabel,.exlabel{ font-size:10.5px!important; letter-spacing:.06em; color:var(--muted)!important; font-weight:700; }
+  .qslabel,.gflabel,.exlabel{ font-size:11.5px!important; letter-spacing:.06em; color:var(--muted)!important; font-weight:700; }
   /* hairline で罫を締める（冷たくしない範囲で） */
   .prow{ border-top-color:var(--hair)!important; }
   #top{ border-bottom-color:var(--hair)!important; }
   #side{ border-right-color:var(--hair)!important; }
   .err{ color:#f3a5a5; }
   /* ブランドは小さめのウォードマーク */
-  #side h1{ letter-spacing:.01em; font-weight:700; }
+  /* 製品名は欧文だけの箱＝Jost（基準の混植ルール）。字間は英字の基準値 .1em では長くなりすぎるので .04em */
+  #side h1{ font-family:"Jost","Noto Sans JP",system-ui,sans-serif; letter-spacing:.04em; font-weight:700; }
   /* 右上ロゴ（finoject・白・透過。背景は #top と同色＝シームレス） */
   #top{ position:relative; }
   /* 白PNGロゴをマスクにして任意色で着色（dark=白／light=YInMnブルー #2e5090）。ブランドガイドライン準拠 */
@@ -529,51 +540,53 @@
   @media(max-width:860px){ #brandLogo{ width:86px; height:40px; top:12px; right:12px; } }
 
   /* ===== ライトテーマ（LexisNexis 風・白基調。#themeBtn で切替） ===== */
-  body.light{ --bg:#ffffff; --panel:#ffffff; --line:#d8dee8; --hair:#e7ebf2; --card:#ffffff;
-    --fg:#1b2433; --muted:#5b6a82; --accent:#2257b8; --accent2:#9c7322; --fg2:#24324a;
-    --tx:#1f2a3d; --txh:#16263f; --lnk:#2257b8; --ctl:#ffffff; --ctlh:#eef3fb;
+  /* 色はfinojectブランドキットの値。主色=YInMnブルー #2E5090／本文=#32414B／
+     アクセント #A13B34 は小さく効かせる箇所だけ／地 #F7F7F5／罫 #D7DCE3 */
+  body.light{ --bg:#ffffff; --panel:#ffffff; --line:#D7DCE3; --hair:#E7EBF2; --card:#ffffff;
+    --fg:#32414B; --muted:#6E7A85; --accent:#2E5090; --accent2:#A13B34; --fg2:#32414B;
+    --tx:#32414B; --txh:#2E5090; --lnk:#2E5090; --ctl:#ffffff; --ctlh:#F7F7F5;
     background:var(--bg); color:var(--fg); }
   body.light #top{ background:rgba(255,255,255,.96); }
   body.light #brandLogo{ --logo:#2e5090; }            /* ライトはコーポレートカラー YInMnブルー */
-  body.light #side h1{ color:#16223a; }
-  body.light .law{ background:#fff; color:#1f2a3d; }
+  body.light #side h1{ color:#2E5090; }
+  body.light .law{ background:#fff; color:#32414B; }
   body.light .law.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
-  body.light .law .tag{ color:#5b6a82; } body.light .law.active .tag{ color:#dbe6fb; }
-  body.light .law .upd{ background:#b45309; color:#fff; }
+  body.light .law .tag{ color:#6E7A85; } body.light .law.active .tag{ color:#D8E0EF; }
+  body.light .law .upd{ background:#A13B34; color:#fff; }
   body.light #home,body.light .gfchip,body.light .fchipbtn,body.light .qschip,body.light .qsadd,body.light .qsdel,
   body.light .lreset,body.light .lshow,body.light .sgreset,body.light #pctl button,body.light #exportBox button,
-  body.light .topbtns button,body.light .lvback{ background:#fff; color:#1f2a3d; border-color:var(--line); }
-  body.light #home:hover{ background:#eef3fb; }
+  body.light .topbtns button,body.light .lvback{ background:#fff; color:#32414B; border-color:var(--line); }
+  body.light #home:hover{ background:#F7F7F5; }
   body.light .gfchip.on,body.light .fchipbtn.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
   body.light #gsearch,body.light #search{ background:#fff; color:var(--fg); border-color:var(--line); }
-  body.light #gsearch:focus{ box-shadow:0 0 0 2px rgba(34,87,184,.25); }
+  body.light #gsearch:focus{ box-shadow:0 0 0 2px rgba(46,80,144,.25); }
   body.light .mkc{ background:#fff; border-color:var(--line); }
-  body.light .mkv{ color:#16223a; }
+  body.light .mkv{ color:#32414B; }
   body.light .ptop{ background:#fff; border-color:var(--line); }
-  body.light .prow:hover{ background:#eef3fb; }
-  body.light .prow:hover{ background:#f3f6fb; }
+  body.light .prow:hover{ background:#F7F7F5; }
   body.light .art .num{ color:#16223a; } body.light .art.ap .num{ color:var(--accent2); }   /* 別表・様式は条と区別（暖色アクセント）*/
   body.light .h{ color:#16263f; } body.light .h.lv1{ color:#0f1f3a; }
-  body.light .h.lv3,body.light .h.lv4,body.light .h.lv5{ color:#5b6a82; }
-  body.light #doc,body.light #artbody,body.light .ptitle,body.light .fttl,body.light .rvtitle,body.light .pblkh{ color:#1b2433; }
+  body.light .h.lv3,body.light .h.lv4,body.light .h.lv5{ color:#6E7A85; }
+  body.light #doc,body.light #artbody,body.light .ptitle,body.light .fttl,body.light .rvtitle,body.light .pblkh{ color:#32414B; }
   body.light .understand .usec-b,body.light .ai-txt,body.light .ai-lines li{ color:#28374f; }
   body.light #lawview,body.light #regview,body.light #refpop,body.light .layoutbar,body.light .aiart-panel,
   body.light .understand,body.light .regpanel,body.light #lawview .lvframe{ background:#fff; }
   body.light a.rf,body.light #lawMeta a,body.light .rmore a{ color:var(--accent); }
-  body.light .gloss{ border-bottom-color:#9c7322; }
-  body.light mark{ background:#fde68a; color:#1b2433; }
+  body.light .gloss{ border-bottom-color:#A13B34; }
+  body.light mark{ background:#fde68a; color:#32414B; }   /* 検索の当たり色。基準に該当する色が無いため従来の黄を残す */
   /* ライト時の残りコントロール面・タグ（白地で暗いまま/低コントラストを解消） */
-  body.light .ai-law{ background:#eef3fb; border-color:var(--line); color:var(--accent); }
-  body.light .ai-law:hover{ background:#dde8fb; color:var(--accent); }
-  body.light .aiart{ background:#f3f6fb; border-color:var(--line); }
-  body.light #toReg{ background:#eef3fb; color:var(--accent); border-color:var(--line); }
-  body.light .mkstale{ background:#e6eaf1; color:#5b6a82; }
+  body.light .ai-law{ background:#F7F7F5; border-color:var(--line); color:var(--accent); }
+  body.light .ai-law:hover{ background:#E8EDF5; color:var(--accent); }
+  body.light .aiart{ background:#F7F7F5; border-color:var(--line); }
+  body.light #toReg{ background:#F7F7F5; color:var(--accent); border-color:var(--line); }
+  body.light .mkstale{ background:#F7F7F5; color:#6E7A85; }
   body.light .pref{ color:var(--accent); }
-  body.light .it-aml{ color:#c2410c; } body.light .it-fin{ color:#15803d; }
-  body.light .it-reg{ color:#7e22ce; } body.light .it-gov{ color:#be185d; } body.light .it-sys{ color:#0e7490; }
-  body.light .ai-by,body.light .ai-note,body.light .mksrc,body.light .feedmeta,body.light .grpdesc{ color:#5b6a82; }
+  /* 分野の色は基準のパレット内で割り当てる＝赤#A13B34(課題・リスク)／緑#0E7C7B／主色#2E5090／橙#D9822B／濃紺#0D1B3E */
+  body.light .it-aml{ color:#A13B34; } body.light .it-fin{ color:#0E7C7B; }
+  body.light .it-reg{ color:#2E5090; } body.light .it-gov{ color:#D9822B; } body.light .it-sys{ color:#0D1B3E; }
+  body.light .ai-by,body.light .ai-note,body.light .mksrc,body.light .feedmeta,body.light .grpdesc{ color:#6E7A85; }
   body.light .fchip,body.light .qsadd{ background:#fff; color:var(--accent); border-color:var(--line); }
-  body.light .ghit:hover,body.light .qsadd:hover,body.light #toReg:hover,body.light .qschip:hover,body.light .gfchip:hover,body.light .fchipbtn:hover,body.light .law:hover{ background:#eef3fb; }
+  body.light .ghit:hover,body.light .qsadd:hover,body.light #toReg:hover,body.light .qschip:hover,body.light .gfchip:hover,body.light .fchipbtn:hover,body.light .law:hover{ background:#F7F7F5; }
 </style>
 </head>
 <body>
@@ -715,7 +728,10 @@ function setPortalSort(s){ portalSort=s; renderPortalTop(); }
 const PROXY_BASE = 'https://finoject-proxy.kimihiro-mine.workers.dev';
 const FRAMABLE_AGENCIES = ['日本証券業協会','JVCEA'];   // X-Frame-Options無し＝プロキシ無しでも直接埋め込み可
 // 機関バッジは機関ごとに色分け（視認性のため＝三根さん指示で復活）。彩度は抑えた業務トーン。
-const REG_COLORS = {'金融庁':'#3f6fa8','日本銀行':'#3f8c5f','日本取引所グループ':'#3a8a85','日本証券業協会':'#b07a3a','JVCEA':'#7a5aa8','日本公認会計士協会':'#b0584f'};
+// 機関の色はfinojectデザイン基準のパレットから割り当てる（資料内で入れ替えない＝「色は意味で使う」）。
+// 主色#2E5090／濃紺#0D1B3E／緑#0E7C7B／橙#D9822B／赤#A13B34。JVCEAだけは白文字が乗る濃さが要るので
+// 主色と淡青#9FB4D6の中間 #5B7BB4 を使う。該当外（海外当局）は彩度を落とした #6E7A85。
+const REG_COLORS = {'金融庁':'#2E5090','日本銀行':'#0D1B3E','日本取引所グループ':'#0E7C7B','日本証券業協会':'#D9822B','JVCEA':'#5B7BB4','日本公認会計士協会':'#A13B34'};
 const REG_SHORT  = {'金融庁':'金融庁','日本銀行':'日銀','日本取引所グループ':'JPX','日本証券業協会':'日証協','JVCEA':'JVCEA','日本公認会計士協会':'会計士協会'};
 const REG_AGENCIES = ['金融庁','日本銀行','日本取引所グループ','日本証券業協会','JVCEA','日本公認会計士協会'];
 // 規制動向＋関連ニュースを取得して索引化。force=true は定期再取得（タブを開いたまま最新化）。
@@ -808,7 +824,7 @@ function renderRegFeed(){
   FEED_SHOWN = items.slice(0,SHOWN);
   FEED_SHOWN.forEach(function(it, idx){
     if(it.date!==cur){ cur=it.date; html+=`<div class="fday">${jpDay(it.date)}</div>`; }
-    const c=REG_COLORS[it.agency]||'#64748b';
+    const c=REG_COLORS[it.agency]||'#6E7A85';
     const isNew = it.detectedAt && REGLATEST && it.detectedAt===REGLATEST;
     const unread = it.detectedAt && LAST_VISIT && it.detectedAt > LAST_VISIT;   // 前回訪問以降に検知＝未読
     // 行クリックで右の本文ビューアに表示（画面遷移しない）。📖チップはstopPropagationで法令ビューへ。
@@ -954,7 +970,7 @@ function renderRegView(it){
   const aiId = 'aiu-' + Math.abs([...it.url].reduce((a,c)=>((a*31+c.charCodeAt(0))|0),7));
   const hasSum = Array.isArray(it.aiSummary) && it.aiSummary.length;   // 事前生成済み(夜間バッチ)＝即表示・フェッチ不要
   const aiInit = hasSum ? aiLinesHtml(it.aiSummary) : '<span class="ai-load">生成中…</span>';
-  box.innerHTML = `<div class="rvhead"><span class="fbadge" style="background:${REG_COLORS[it.agency]||'#64748b'}">${esc(REG_SHORT[it.agency]||it.agency)}</span>`
+  box.innerHTML = `<div class="rvhead"><span class="fbadge" style="background:${REG_COLORS[it.agency]||'#6E7A85'}">${esc(REG_SHORT[it.agency]||it.agency)}</span>`
     + `<span class="rvdate">${jpd(it.date)}</span><a class="rvext" href="${esc(it.url)}" target="_blank" rel="noopener" title="原文を新しいタブで開く">↗ 原文</a>`
     + `<button class="rvclose" onclick="closeRegView()" title="閉じる">✕</button></div>`
     + `<div class="rvtitle">${esc(it.title)}</div>`
@@ -1003,7 +1019,7 @@ function portalItems(){
 function portalRow(x){
   const d=jpd(x.date);
   if(x.kind==='reg'){
-    const c=REG_COLORS[x.agency]||'#64748b';
+    const c=REG_COLORS[x.agency]||'#6E7A85';
     const imp=(x.refs&&x.refs.length)?'<span class="psec" title="条文に紐づく更新">§</span>':'';   // 条文に紐づく更新＝静かな目印（§）。本当の重要更新＝改正反映のみ強調
     const refs=(x.refs&&x.refs.length)?'<span class="pref">§'+esc((x.refs[0].label||'').replace(/\s*第.+$/,''))+(x.refs.length>1?` ほか${x.refs.length-1}`:'')+'</span>':'';
     // 一覧(本日/直近7日)ではAI要約を出さない＝表示の有無のバラつきを排除。要約は項目クリック時の右ペイン理解パネルで表示。
