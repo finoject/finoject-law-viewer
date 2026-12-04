@@ -338,12 +338,19 @@ const GUIDELINES = [
 const G_HEAD = /^([Ⅰ-Ⅻ](?:[－\-−][０-９\d〇一二三四五六七八九十]+)+)\s*(.*)$/; // Ⅰ－１－２…（節見出し）
 const G_CHAP = /^([Ⅰ-Ⅻ])[ 　\t]*([^\d０-９\-－−\s].*)$/;                       // Ⅱ全ての…（章見出し＝ローマ数字[+空白]＋ダッシュ/数字以外で始まる題）
 const G_DOTS = /[．\.]{4,}|…/;
-function parseGuideline(text){
+// skipToc=true のとき目次カットを行わない。
+// 目次カットは「G_DOTS に当たる最後の行までを捨てる」処理で、ドットリーダーの目次を持つPDF
+// （事務ガイドライン）専用の前処理。監督指針HTMLには目次が無く（kantokuToText が h1〜footer だけを抜く）、
+// G_DOTS の `…` が本文中の省略記号に当たって誤爆する。
+// 実測（2026-12-04）：金商業者等向けは 03.html と 04a.html の本文に `…` を含む行が1本ずつあり、
+// 連結後2,796行目（全5,728行）のそれが目次終端と誤認され、Ⅰ・Ⅱ・Ⅲ章の全部とⅣの大半＝129節が捨てられていた。
+// 主要行等・中小地域向けは `…` を含む行が1本も無いため誤爆せず、この欠陥が2本だけ直ったように見えていた。
+function parseGuideline(text, skipToc = false){
   // 本文に連結された章見出し（例:「…該当する。Ⅱ全ての…」）を独立行に分離（ローマ数字の直後がダッシュ/数字でない＝章見出し）
   text = text.replace(/。[ \t　]*([Ⅰ-Ⅻ])[ \t　]*([^\d０-９\-－−\s])/g, '。\n$1$2');
   const lines = text.split('\n');
   let lastToc = -1; for (let i=0;i<lines.length;i++) if (G_DOTS.test(lines[i])) lastToc = i; // 目次(ドットリーダー)末尾
-  const body = lines.slice(lastToc+1);
+  const body = skipToc ? lines : lines.slice(lastToc+1);
   const blocks = []; let cur = null, headCont = false, headIndent = 0;
   const ENDP = /[。」』）)】]$/;                          // 文末・閉じ記号で終わるか
   for (const raw of body){
@@ -461,7 +468,7 @@ function fetchKantoku(prevRec, nowIso, laws, changed, report){
       // 1本でも章が取れなければ、欠けたまま上書きせず throw して前回の正常データを残す。
       // 半分だけ落ちた状態で保存すると、元の欠陥（黙って章が消える）と同じことが起きる。
       if (miss.length) throw new Error(`章ページ取得失敗 ${miss.length}本 (${miss.join(',')})`);
-      const blocks = parseGuideline(text);
+      const blocks = parseGuideline(text, true);   // HTMLの監督指針に目次は無い＝目次カットを使わない（上のコメント参照）
       if (blocks.length < 5) throw new Error('章節抽出不足('+blocks.length+')');
       const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0,16);
       const prev = prevRec[g.key];
@@ -572,5 +579,5 @@ function main(){
 }
 
 // スクリプトとして実行された時だけ全件巡回。require された時は関数を再利用できるよう公開（単発の再取得・修復に使う）。
-module.exports = { API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA };
+module.exports = { API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA, parseGuideline };
 if (require.main === module) main();
