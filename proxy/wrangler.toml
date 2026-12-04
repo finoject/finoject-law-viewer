@@ -1,0 +1,19 @@
+# finoject-proxy の wrangler 設定（2026-08-31 追加）
+#
+# このWorkerは元々 Cloudflare ダッシュボードにコードを貼り付けて作られたもの。
+# 母艦(Mac mini)から更新できるようにするため wrangler 用の設定を後付けした。
+#
+# 注意:
+# - シークレット（ANTHROPIC_API_KEY / CLAUDE_MODEL / CLAUDE_MODEL_BRIEFING）は
+#   `wrangler deploy` では消えない。ダッシュボードで設定した値がそのまま残る。
+# - compatibility_date は元の稼働日(2026-06-19)に合わせている。上げると Workers ランタイムの
+#   挙動が変わりうるので、上げる理由が無いなら触らないこと。
+# - デプロイ: CLOUDFLARE_API_TOKEN=<トークン> wrangler deploy
+#   反映確認: curl -sS https://finoject-proxy.kimihiro-mine.workers.dev/ai
+#             → deployed の値が worker.js の文字列と一致すれば新しいコードが動いている
+
+name = "finoject-proxy"
+main = "worker.js"
+compatibility_date = "2026-06-19"
+account_id = "afe34b8f20e4ba69f16d4ebae0218bd3"
+workers_dev = true

@@ -8,7 +8,11 @@
 // 例:      https://finoject-proxy.example.workers.dev/?url=https%3A%2F%2Fwww.fsa.go.jp%2Fnews%2F...
 
 const ALLOW = ['fsa.go.jp', 'boj.or.jp', 'jpx.co.jp', 'jsda.or.jp', 'jvcea.or.jp', 'jicpa.or.jp',
-  'yahoo.co.jp', 'shugiin.go.jp', 'sangiin.go.jp', 'finance.yahoo.com'];   // yahoo=関連ニュース(news.yahoo.co.jp)、衆参=議案ページ、finance.yahoo.com=市況(ドル円/日経/ダウ)のJSON取得
+  'yahoo.co.jp', 'shugiin.go.jp', 'sangiin.go.jp', 'finance.yahoo.com',
+  'adsb.lol', 'adsb.fi', 'opensky-network.org'];   // yahoo=関連ニュース(news.yahoo.co.jp)、衆参=議案ページ、finance.yahoo.com=市況(ドル円/日経/ダウ)のJSON取得
+// adsb.lol は航空機ビューア(finoject-flight-viewer.web.app)のADS-Bデータ源。
+// 2026-08-30に airplanes.live が登録制へ変わり全エンドポイント403になったため差し替えた。
+// adsb.lol は CORS ヘッダを返さないのでブラウザから直叩きできず、このプロキシを挟む必要がある。
 
 // ===== AI解説エンドポイント（/ai） =====
 // 法令ビューアの「理解パネル」「条文のやさしく解説」から POST される {task, payload} を受け、Claude messages API を呼んで
@@ -18,7 +22,7 @@ const ALLOW = ['fsa.go.jp', 'boj.or.jp', 'jpx.co.jp', 'jsda.or.jp', 'jvcea.or.jp
 // Anthropic APIキーに課金できた。CORSはcurl等の非ブラウザ呼び出しを止めないので、
 // 下の入力サイズ上限・キャッシュ・（設定時の）レート制限と合わせて多層で抑える。
 const AI_ORIGINS = ['https://finoject.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];
-const AI_BASE = { 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+const AI_BASE = { 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type, x-briefing-token', 'vary': 'origin' };
 function aiCors(request) {
   const o = request.headers.get('origin') || '';
   return AI_ORIGINS.includes(o) ? { ...AI_BASE, 'access-control-allow-origin': o } : AI_BASE;   // 未許可オリジンにはCORSヘッダを返さない＝ブラウザ側で結果を読めない
@@ -26,7 +30,13 @@ function aiCors(request) {
 // 入力の上限。payload の全フィールドに上限を掛ける。以前は body だけ slice していたため、
 // title/agency/law/num/lawrefs に数十万字を積んで1リクエストで大量の入力トークンを焼けた。
 const AI_MAX_BODY_BYTES = 64 * 1024;          // リクエスト本文そのものの上限（実バイト数）
-const PROMPT_REV = '2026-09-17a';            // ★system prompt / schema / 上限値を変えたら必ず上げる（キャッシュの世代）
+// task=briefing は収集済みの公表一覧をそのまま送るので本文が大きい。受け口の枠だけ広げる。
+const AI_MAX_BRIEFING_BYTES = 256 * 1024;
+// ★受け口を広げた分、モデルに渡る量は別に抑える。件数だけで切ると、1件が極端に長い入力を
+//   積まれたときに受け口の枠ぶんがそのまま入力トークンになるので、文字数でも頭打ちにする。
+const AI_MAX_BRIEFING_SECTION = 16000;  // briefing の1節（海外/国内/未取得）あたりの文字数上限
+const AI_MAX_BRIEFING_FIELD = 400;      // briefing の項目1件のうち、文字列1つあたりの上限
+const PROMPT_REV = '2026-12-04a';            // ★system prompt / schema / 上限値を変えたら必ず上げる（キャッシュの世代）
 const cut = (v, n) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, n);
 function aiJson(obj, status, extra, cors) { return new Response(JSON.stringify(obj), { status: status || 200, headers: { 'content-type': 'application/json; charset=utf-8', ...(cors || AI_BASE), ...(extra || {}) } }); }
 async function handleAI(request, env) {
@@ -35,21 +45,39 @@ async function handleAI(request, env) {
   const rawKey = (env && env.ANTHROPIC_API_KEY) || '';
   const KEY = rawKey.replace(/\s/g, '');   // 途中も含め全ての空白・改行を除去（"Invalid header value" 対策。APIキーに空白は含まれない）
   if (request.method === 'GET') {          // ブラウザで開ける簡易ヘルスチェック（鍵の内部情報は出さない）
-    return aiJson({ ok: true, deployed: '2026-09-17', model: (env.CLAUDE_MODEL || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
+    return aiJson({ ok: true, deployed: '2026-12-04', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
   }
   if (request.method !== 'POST') return aiJson({ error: 'method not allowed' }, 405, null, CORS);
   if (!KEY) return aiJson({ error: 'ANTHROPIC_API_KEY not configured on the worker' }, 500, null, CORS);
   // リクエスト本文の上限。content-length が無い/詐称されている場合に備え、読み取った実バイト数でも確認する。
+  // まず全taskに効く絶対上限で切り、JSONを読んで task が分かってから本来の上限で切り直す。
   const clen = +(request.headers.get('content-length') || 0);
-  if (clen > AI_MAX_BODY_BYTES) return aiJson({ error: 'payload too large' }, 413, null, CORS);
+  if (clen > AI_MAX_BRIEFING_BYTES) return aiJson({ error: 'payload too large' }, 413, null, CORS);
   const rawBody = await request.text();
   // 実バイト数で確かめる。String.length は UTF-16 のコード単位数なので、日本語本文だと
-  // 実際は64KBを超えていても通過する（content-length を付けない呼び出しで効く）。
+  // 実際は上限を超えていても通過する（content-length を付けない呼び出しで効く）。
   const rawBytes = new TextEncoder().encode(rawBody);
-  if (rawBytes.length > AI_MAX_BODY_BYTES) return aiJson({ error: 'payload too large' }, 413, null, CORS);
-  let body; try { body = JSON.parse(rawBody); } catch { return aiJson({ error: 'bad json' }, 400, null, CORS); }
+  if (rawBytes.length > AI_MAX_BRIEFING_BYTES) return aiJson({ error: 'payload too large' }, 413, null, CORS);
+  let parsed; try { parsed = JSON.parse(rawBody); } catch { return aiJson({ error: 'bad json' }, 400, null, CORS); }
+  const task = parsed && parsed.task, p = (parsed && parsed.payload) || {};
+  // 知らない task はここで落とす。後ろに置くと、レート制限の枠・SHA-256・キャッシュ参照を
+  // ただの打ち間違いや探りのリクエストに使わせることになる。
+  if (task !== 'update' && task !== 'article' && task !== 'briefing') return aiJson({ error: 'unknown task' }, 400, null, CORS);
+  // briefing 以外は従来どおり64KBで切る。ブラウザから来る update / article はこの枠で十分。
+  if (task !== 'briefing' && rawBytes.length > AI_MAX_BODY_BYTES) return aiJson({ error: 'payload too large' }, 413, null, CORS);
+  // briefing は高価なモデルを最大2500トークン使う。Worker secret に BRIEFING_TOKEN を設定して
+  // あるときだけ、一致するヘッダを要求する（未設定なら従来どおり通す＝設定するまで動かなくなることはない）。
+  // ★キャッシュ参照より前に置く。後ろに置くと、トークンを持たない相手に前回のレポートが返る。
+  // 秘密の値は登録時に改行が混ざりやすい。ANTHROPIC_API_KEY と同じく前後の空白を落としてから比べる。
+  const wantToken = ((env && env.BRIEFING_TOKEN) || '').trim();
+  if (task === 'briefing' && wantToken && (request.headers.get('x-briefing-token') || '').trim() !== wantToken) {
+    return aiJson({ error: 'forbidden' }, 403, null, CORS);
+  }
+  let MODEL = (env && env.CLAUDE_MODEL) || 'claude-haiku-4-5';   // 既定は最安の Haiku（短い要約/解説に十分）。品質を上げたい時は CLAUDE_MODEL=claude-sonnet-4-6 等を設定
+  // 週次ブリーフィングだけは構造化された分析を書かせるのでHaikuでは弱い。週1回・1本なのでコスト影響は小さい。
+  if (task === 'briefing') MODEL = (env && env.CLAUDE_MODEL_BRIEFING) || 'claude-sonnet-5';
   // レート制限バインディング（wrangler.toml に ratelimit バインディングを足したときだけ効く。未設定なら素通り）。
-  if (env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
+  if (env && env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
     const key = request.headers.get('cf-connecting-ip') || 'anon';
     try { const { success } = await env.RATE_LIMITER.limit({ key }); if (!success) return aiJson({ error: 'rate limited' }, 429, { 'retry-after': '60' }, CORS); }
     catch (e) { /* 制限側の障害でサービスを落とさない */ }
@@ -61,7 +89,7 @@ async function handleAI(request, env) {
   // キーには入力だけでなく、応答を左右するもの（モデル・プロンプト版）も含める。
   // 本文のハッシュだけだと、モデルやプロンプトを変えても最大24時間は旧応答が返り続ける。
   // プロンプト・スキーマを書き換えたら PROMPT_REV を上げること。
-  const cacheSeed = `${PROMPT_REV}|${env.CLAUDE_MODEL || 'claude-haiku-4-5'}|${rawBody}`;
+  const cacheSeed = `${PROMPT_REV}|${MODEL}|${rawBody}`;
   const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cacheSeed)))]
     .map(b => b.toString(16).padStart(2, '0')).join('');
   cacheKeyUrl.pathname = '/ai-cache';
@@ -71,8 +99,6 @@ async function handleAI(request, env) {
   const hit = await cache.match(cacheKey);
   if (hit) { const h = new Headers(hit.headers); for (const [k, v] of Object.entries(CORS)) h.set(k, v); h.set('x-cache', 'HIT');
              return new Response(hit.body, { status: hit.status, headers: h }); }
-  const task = body && body.task, p = (body && body.payload) || {};
-  const MODEL = env.CLAUDE_MODEL || 'claude-haiku-4-5';   // 既定は最安の Haiku（短い要約/解説に十分）。品質を上げたい時は CLAUDE_MODEL=claude-sonnet-4-6 等を設定
   let system, user, schema, maxTokens;
   if (task === 'update') {
     const body = cut(p.body, 6000);
@@ -86,7 +112,98 @@ async function handleAI(request, env) {
     user = `法令: ${cut(p.law, 100)}\n条: ${cut(p.num, 40)}\n本文:\n${cut(p.body, 4000)}`;
     schema = { type: 'object', properties: { text: { type: 'string' }, points: { type: 'array', items: { type: 'string' } } }, required: ['text', 'points'], additionalProperties: false };
     maxTokens = 800;
-  } else return aiJson({ error: 'unknown task' }, 400, null, CORS);
+  } else if (task === 'briefing') {
+    // このtaskだけ高コストのモデル(sonnet)を最大2500トークン使う。入口の守りは3つ。
+    // ① 上の BRIEFING_TOKEN 検査（キャッシュ参照より前）② RATE_LIMITER バインディング（設定時）
+    // ③ 下の brief() による件数・文字数の頭打ち。CORSの許可オリジン制限はブラウザにしか効かないので、
+    //    サーバから叩かれるこの task では数に入れない。
+    // Chaindetective（クリプト・ステーブルコインのAML共同センター構想）向け週次ブリーフィング。
+    // 呼び出し元は reg-monitor の chaindetective-weekly.js。定例はクラウドのRoutine
+    // `chaindetective-weekly-briefing`（毎週金曜17:03 JST・母艦）が流す。
+    // 同リポジトリの .github/workflows/chaindetective-weekly.yml は二重投稿を避けるため
+    // schedule を外した手動起動専用の予備なので、そちらが定例だと読まないこと。
+    system = [
+      'あなたは暗号資産・ステーブルコインのAML/CFT規制に精通したコンプライアンス実務の専門家です。',
+      '「Chaindetective」（クリプト・ステーブルコインのAML共同センター構想）の実務担当者向けに、週次のグローバル規制・AML動向ブリーフィングを日本語で書きます。',
+      '',
+      '【厳重順守】「Finospect」および「相続」という語、およびそれらに関する話題には一切言及しないこと。',
+      '',
+      '【対象領域】ステーブルコイン、トラベルルール(TR)、資産保護規制、AML/CFT、OFAC・制裁フィルタリング、およびこれに伴う実務・Opsへの影響。',
+      '',
+      '【最重要】単なるニュースの箇条書きにしないこと。Chaindetectiveのシステム要件・ガバナンス・AMLOpsに',
+      'どう影響するかという「実務的な影響度」を軸に構造化すること。',
+      '',
+      '【事実の扱い】',
+      '- 日付は「YYYY年M月D日」の絶対表記。各項目の published（公表元の現地日付）を使う。published が無い項目は date を使う。',
+      '- 金額・数値はぼかさず与えられたとおり正確に。与えられていない数値を作らない。',
+      '- 渡された項目に書かれていないことを推測で断定しない。タイトルから読み取れる範囲で書く。',
+      '- unavailable に挙がった機関（自動取得できなかった機関）については、**「動きなし」「該当なし」と書いてはならない**。',
+      '  ■1の末尾に「自動取得できなかったため未確認: <機関名>（<理由>）」と1行で明記し、人が一次情報を確認する必要がある旨だけ書く。',
+      '- 渡された項目が少ない週は、無理に膨らませず短く書く。',
+      '',
+      '【書式】Slackに投稿するので Slack の mrkdwn を使う（*太字* は片側1個のアスタリスク、箇条書きは「・」、見出しに # は使わない）。',
+      '以下の構成を厳守する:',
+      '',
+      '*【Chaindetective】今週のグローバル規制・AML動向サマリー（YYYY年M月D日）*',
+      '',
+      '*■ 1. グローバル＆国内 規制動向ハイライト*',
+      '・*[地域/機関] トピック名*',
+      '  内容の簡潔な要約（100〜150字）',
+      '  出所: <URL>',
+      '',
+      '*■ 2. Chaindetective（AML共同センター）への実務的インパクト*',
+      '・*ステーブルコイン & トラベルルール(TR):* オンチェーンのリアルタイム監視・TR同期Opsへの影響',
+      '・*資産保護 & AML/CFT規律:* OFAC/SDNリストのフィルタリング、制裁遵守、プログラマブル凍結要件への影響',
+      '・*銀行・VASP間連携:* 共同センターとしてのデータ共有(PPP)や内部統制の要求水準',
+      '',
+      '*■ 3. 今週の推奨アクション（Ops要件）*',
+      '・システム開発・接続仕様に反映すべき短期的・中期的タスクを1〜2点',
+      '',
+      // 実際の起動はcron 17:07 JSTで、GitHubのschedule遅延で数時間ずれることもある。
+      // 特定の時刻を書くと実態と食い違うので曜日だけにする。
+      '末尾に必ず「_自動生成: 週次規制ウォッチ（毎週金曜定例）_」を付す。',
+    ].join('\n');
+    // 件数の上限と文字数の上限の両方で収め、落とした分は件数として明示する。
+    // ★文字数で切るときも JSON 文字列を途中で切らない。閉じ括弧の落ちた壊れたJSONを
+    //   モデルに渡すことになるので、収まるまで「後ろの1件を落とす」で縮める。
+    const brief = (arr, max) => {
+      const a = Array.isArray(arr) ? arr : [];
+      // 1件の中の長い文字列（タイトル等）を先に切る。これをしないと1件で枠を使い切る。
+      // ★入れ子の中まで降りて切る。1階層目だけ切っても、中にぶら下がった文字列は素通りする。
+      const trimItem = (it, depth) => {
+        if (typeof it === 'string') return cut(it, AI_MAX_BRIEFING_FIELD);
+        if (it == null || typeof it !== 'object') return it;
+        if (depth >= 3) return '(入れ子が深いため省略)';
+        if (Array.isArray(it)) return it.slice(0, 20).map(v => trimItem(v, depth + 1));
+        const o = {};
+        for (const [k, v] of Object.entries(it).slice(0, 30)) o[cut(k, 60)] = trimItem(v, depth + 1);
+        return o;
+      };
+      let head = a.slice(0, max).map(it => trimItem(it, 0));
+      let text = JSON.stringify(head, null, 0);
+      while (head.length > 1 && text.length > AI_MAX_BRIEFING_SECTION) {
+        head = head.slice(0, head.length - 1);
+        text = JSON.stringify(head, null, 0);
+      }
+      // 残り1件でも枠を超えるなら、その1件ごと落とす。JSONを途中で切るくらいなら
+      // 「N件省略」と件数だけ正直に残したほうが、モデルにも人にも誤解がない。
+      if (text.length > AI_MAX_BRIEFING_SECTION) { head = []; text = '[]'; }
+      const dropped = a.length - head.length;
+      return text + (dropped > 0 ? `\n（他 ${dropped} 件は紙幅の都合で省略）` : '');
+    };
+    user = [
+      `対象期間: ${cut(p.weekLabel, 60)}（${cut(p.weekFrom, 20)}〜${cut(p.weekTo, 20)}、JST基準の土〜金）`,
+      `投稿日: ${cut(p.postDate, 20)}`,
+      '',
+      `【海外の公表（自動収集）】\n${brief(p.overseas, 40)}`,
+      '',
+      `【国内の公表（自動収集）】\n${brief(p.domestic, 40)}`,
+      '',
+      `【自動取得できなかった機関】\n${brief(p.unavailable, 20)}`,
+    ].join('\n');
+    schema = { type: 'object', properties: { report: { type: 'string' } }, required: ['report'], additionalProperties: false };
+    maxTokens = 2500;
+  } else return aiJson({ error: 'unknown task' }, 400, null, CORS);   // 上で弾いているので通常ここには来ない。task を増やすときの取りこぼし止め
 
   let r;
   try {
@@ -97,15 +214,29 @@ async function handleAI(request, env) {
     });
   } catch (e) { console.log('upstream error: ' + e); return aiJson({ error: 'upstream unavailable' }, 502, null, CORS); }
   // 上流の生エラー本文は返さない（レート制限の内訳・組織情報等が外に出る）。ログにだけ残す。
-  if (!r.ok) { console.log('claude ' + r.status + ': ' + (await r.text()).slice(0, 300)); return aiJson({ error: 'claude ' + r.status }, 502, null, CORS); }
-  const data = await r.json();
-  const txt = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  if (!r.ok) {
+    // 本文の読み取り自体が転ぶことがある（転送中の切断）。ログのために応答を落とさない。
+    let detail = '(本文を読めず)';
+    try { detail = (await r.text()).slice(0, 300); } catch (e) { detail = '(読み取り失敗: ' + e + ')'; }
+    console.log('claude ' + r.status + ': ' + detail);
+    return aiJson({ error: 'claude ' + r.status }, 502, null, CORS);
+  }
+  let data; try { data = await r.json(); }
+  catch (e) { console.log('upstream body error: ' + e); return aiJson({ error: 'parse' }, 502, null, CORS); }
+  const blocks = (data && Array.isArray(data.content)) ? data.content : [];   // null やオブジェクトが来ても落ちない
+  const txt = blocks.filter(b => b && b.type === 'text').map(b => b.text).join('');
   let out; try { out = JSON.parse(txt); } catch { console.log('parse error: ' + txt.slice(0, 300)); return aiJson({ error: 'parse' }, 502, null, CORS); }
   const res = aiJson(out, 200, { 'cache-control': 'public, max-age=86400', 'x-cache': 'MISS' }, CORS);
+  // ↑ cache-control は呼び出し側・中継のための表示。実体のキャッシュは下の cache.put が持つ。
   // 成功応答だけを24h保存。キーは入力のSHA-256なので、同じ条文・同じ公表物の解説は課金されない。
-  try { await cache.put(cacheKey, new Response(JSON.stringify(out), {
-    status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=86400' } })); }
-  catch (e) { /* キャッシュ書込みの失敗で応答を落とさない */ }
+  // ★中身が空の応答は載せない。載せると24時間そのまま返り続け、流し直しても直らなくなる
+  //   （呼び出し元の chaindetective-weekly.js は report が空だと例外にする）。
+  const usable = task !== 'briefing' || (typeof out.report === 'string' && out.report.trim().length > 0);
+  if (usable) {
+    try { await cache.put(cacheKey, new Response(JSON.stringify(out), {
+      status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=86400' } })); }
+    catch (e) { /* キャッシュ書込みの失敗で応答を落とさない */ }
+  }
   return res;
 }
 
@@ -137,10 +268,12 @@ export default {
 
     // リダイレクト後の最終URLも許可リストで検証する。初回URLしか見ていないと、
     // 許可ドメイン上にオープンリダイレクトが1つでもあれば任意の外部サイトの中継に使われる。
+    let finalHref = t.href;
     try {
       const fin = new URL(upstream.url || t.href);
       const fh = fin.hostname.replace(/^www\d*\./, '');
       if (!ALLOW.some(d => fh === d || fh.endsWith('.' + d))) return new Response('redirect target not allowed', { status: 403 });
+      finalHref = fin.href;   // 相対パスの解決はリダイレクト後のURLを基準にする（元URLのままだとCSS・画像を取り違える）
     } catch (e) { return new Response('bad redirect target', { status: 502 }); }
 
     const ct = upstream.headers.get('content-type') || '';
@@ -150,16 +283,20 @@ export default {
     h.set('cache-control', 'public, max-age=300');     // 5分キャッシュ
     // ※ X-Frame-Options / Content-Security-Policy(frame-ancestors) は意図的に転送しない＝埋め込み可能にする
 
-    if (ct.includes('text/html')) {
-      let html = await upstream.text();
+    if (ct.toLowerCase().includes('text/html')) {   // TEXT/HTML のように大文字で返す機関がある
+      let html;
+      try { html = await upstream.text(); }
+      catch (e) { return new Response('read failed: ' + e, { status: 502 }); }
       // 読み取り専用表示の安定化: <script> を除去（外部サイトのJSが iframe 内でハング/真っ白/フレームバスター/
       // コンテンツ非表示を起こすのを防ぐ。本文は静的HTMLに含まれるため除去しても読める）。
       html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<script\b[^>]*\/>/gi, '');
       // 相対パス(CSS/画像/リンク)を元サイトに解決する <base>。target="_blank"=ページ内リンクは新しいタブで開く。
       // ＋万一CSS/JSで本文が隠れている場合に備え可視化を強制。
-      const inject = '<base href="' + t.href.replace(/"/g, '&quot;') + '" target="_blank">'
+      const inject = '<base href="' + finalHref.replace(/"/g, '&quot;') + '" target="_blank">'
         + '<style>html,body{opacity:1!important;visibility:visible!important;}</style>';
-      if (/<head[^>]*>/i.test(html)) html = html.replace(/<head([^>]*)>/i, '<head$1>' + inject);
+      // ★置換文字列ではなく関数で返す。文字列だと URL に含まれる $& や $' が
+      //   「マッチ全体」「マッチ以降の全文」として展開され、属性やHTMLが壊れる。
+      if (/<head\b[^>]*>/i.test(html)) html = html.replace(/<head\b([^>]*)>/i, (m, attrs) => '<head' + attrs + '>' + inject);
       else html = inject + html;
       return new Response(html, { status: upstream.status, headers: h });
     }
