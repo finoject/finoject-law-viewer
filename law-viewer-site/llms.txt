@@ -1,7 +1,7 @@
 # finoject Financial Regulation Deck
 
 日本の金融規制の条文データベース。株式会社finoject（https://www.finoject.com/）が公開している。
-法律・政令・内閣府令・省令と、金融庁の監督指針・事務ガイドラインを、条単位で機械可読にしている。
+法律・政令・内閣府令・省令と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしている。
 出どころは e-Gov 法令API（https://laws.e-gov.go.jp/）と金融庁（https://www.fsa.go.jp/）。1日3回更新。
 
 ## データ

@@ -589,7 +589,7 @@ function writeDataset(dataDir, nowIso, laws){
   const ds = {
     name: 'finoject Financial Regulation Deck データセット',
     description: '日本の金融規制の条文データ。法律・政令・内閣府令・省令と、金融庁の監督指針・事務ガイドラインを、'
-      + '条単位で機械可読にしたもの。出どころは e-Gov 法令API と金融庁の公表ページ。1日3回更新している。',
+      + '条項単位で機械可読にしたもの。出どころは e-Gov 法令API と金融庁の公表ページ。1日3回更新している。',
     publisher: '株式会社finoject',
     homepage: 'https://www.finoject.com/deck/',
     application: 'https://deck.finoject.com/',
