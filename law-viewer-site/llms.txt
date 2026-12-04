@@ -1,0 +1,19 @@
+# finoject Financial Regulation Deck
+
+日本の金融規制の条文データベース。株式会社finoject（https://www.finoject.com/）が公開している。
+法律・政令・内閣府令・省令と、金融庁の監督指針・事務ガイドラインを、条単位で機械可読にしている。
+出どころは e-Gov 法令API（https://laws.e-gov.go.jp/）と金融庁（https://www.fsa.go.jp/）。1日3回更新。
+
+## データ
+
+- [データの説明](https://deck.finoject.com/data/dataset.json) — 法令数、条文数、種別の内訳、各項目の意味
+- [法令の一覧](https://deck.finoject.com/data/index.json) — 法令ID・法令名・法令番号・条の数・e-Govのページ
+- 法令ごとの条文 — `https://deck.finoject.com/data/{law_id}.json`（law_id は一覧にある）
+- [改正差分の一覧](https://deck.finoject.com/data/diff/index.json)
+- 法令ごとの改正差分 — `https://deck.finoject.com/data/diff/{law_id}.json`
+
+## 関連
+
+- [週次の規制動向のデータ](https://www.finoject.com/data/regulations.json) — 金融規制の動きを1件1レコードで記録したもの
+- [finoject Financial Regulatory Report](https://www.finoject.com/insights/) — 上のデータのもとになっている週次レポート
+- [ツール本体](https://deck.finoject.com/) — 人が条文を引くための画面

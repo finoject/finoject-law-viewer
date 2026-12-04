@@ -1,0 +1,31 @@
+User-agent: *
+Allow: /
+
+# AI検索・生成AIのクローラを明示的に許可する（www.finoject.com と同じ扱い）
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: Bytespider
+Allow: /
+User-agent: CCBot
+Allow: /
+
+# このサイトのデータは機械可読で公開している。説明は次のファイルにある。
+# https://deck.finoject.com/data/dataset.json

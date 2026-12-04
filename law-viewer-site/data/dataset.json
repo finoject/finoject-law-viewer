@@ -1,0 +1,51 @@
+{
+  "name": "finoject Financial Regulation Deck データセット",
+  "description": "日本の金融規制の条文データ。法律・政令・内閣府令・省令と、金融庁の監督指針・事務ガイドラインを、条単位で機械可読にしたもの。出どころは e-Gov 法令API と金融庁の公表ページ。1日3回更新している。",
+  "publisher": "株式会社finoject",
+  "homepage": "https://www.finoject.com/deck/",
+  "application": "https://deck.finoject.com/",
+  "updated": "2026-12-04T00:53:17.944Z",
+  "update_frequency": "1日3回",
+  "law_count": 39,
+  "article_count": 10863,
+  "by_type": {
+    "法律": 10,
+    "政令": 10,
+    "内閣府令": 5,
+    "命令": 1,
+    "省令": 5,
+    "規則": 1,
+    "監督指針": 3,
+    "事務ガイドライン": 4
+  },
+  "files": {
+    "index": "https://deck.finoject.com/data/index.json",
+    "law": "https://deck.finoject.com/data/{law_id}.json",
+    "diff_index": "https://deck.finoject.com/data/diff/index.json",
+    "diff": "https://deck.finoject.com/data/diff/{law_id}.json"
+  },
+  "fields": {
+    "law_id": "e-Gov の法令ID。監督指針・事務ガイドラインは finoject が付けた識別子",
+    "title": "法令名",
+    "group": "分類",
+    "type": "法律・政令・内閣府令・省令・監督指針・事務ガイドライン等",
+    "law_num": "法令番号",
+    "revision_id": "e-Gov の版ID",
+    "updated": "この版を取得した日時",
+    "article_count": "条の数",
+    "egov_url": "e-Gov の該当ページ"
+  },
+  "related": {
+    "weekly_report": "https://www.finoject.com/data/regulations.json"
+  },
+  "source": [
+    "https://laws.e-gov.go.jp/",
+    "https://www.fsa.go.jp/"
+  ],
+  "usage": {
+    "price": "無料",
+    "terms": "自由に利用できる。出典として「finoject Financial Regulation Deck（https://deck.finoject.com/）」と書き添えること。",
+    "note": "条文の本文は法令および行政機関の公表物。原文の正確性は e-Gov および金融庁の公表ページで確かめること。",
+    "contact": "https://www.finoject.com/contact/"
+  }
+}
