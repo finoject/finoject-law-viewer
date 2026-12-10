@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T20:08:55.901Z",
+  "generatedAt": "2026-12-10T23:20:02.623Z",
   "laws": [
     {
       "law_id": "323AC0000000025",
@@ -431,8 +431,6 @@
       "egov_url": "https://laws.e-gov.go.jp/law/358M50000040040"
     }
   ],
-  "changed": [
-    "銀行法施行規則"
-  ],
+  "changed": [],
   "isFirst": false
 }
