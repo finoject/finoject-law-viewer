@@ -1,6 +1,19 @@
 {
-  "generatedAt": "2026-12-10T14:27:27.681Z",
+  "generatedAt": "2026-12-10T20:09:12.924Z",
   "diffs": [
+    {
+      "law_id": "357M50000040010",
+      "title": "銀行法施行規則",
+      "group": "銀行法",
+      "type": "省令",
+      "to_updated": "2026-12-03T16:31:10+09:00",
+      "generatedAt": "2026-12-10T20:09:05.220Z",
+      "counts": {
+        "changed": 4,
+        "added": 0,
+        "deleted": 0
+      }
+    },
     {
       "law_id": "fsa-kantoku-kinsho",
       "title": "金融商品取引業者等向けの総合的な監督指針",
@@ -51,19 +64,6 @@
         "changed": 1,
         "added": 0,
         "deleted": 0
-      }
-    },
-    {
-      "law_id": "357M50000040010",
-      "title": "銀行法施行規則",
-      "group": "銀行法",
-      "type": "省令",
-      "to_updated": "2026-10-15T13:37:11+09:00",
-      "generatedAt": "2026-10-16T00:43:09.793Z",
-      "counts": {
-        "changed": 0,
-        "added": 54,
-        "deleted": 52
       }
     },
     {
