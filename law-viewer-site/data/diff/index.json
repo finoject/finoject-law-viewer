@@ -1,6 +1,32 @@
 {
-  "generatedAt": "2026-12-10T23:20:26.095Z",
+  "generatedAt": "2026-12-11T11:46:10.309Z",
   "diffs": [
+    {
+      "law_id": "fsa-kantoku-chusho",
+      "title": "中小・地域金融機関向けの総合的な監督指針",
+      "group": "ガイドライン",
+      "type": "監督指針",
+      "to_updated": "2026-12-11",
+      "generatedAt": "2026-12-11T11:46:07.431Z",
+      "counts": {
+        "changed": 5,
+        "added": 0,
+        "deleted": 0
+      }
+    },
+    {
+      "law_id": "fsa-kantoku-city",
+      "title": "主要行等向けの総合的な監督指針",
+      "group": "ガイドライン",
+      "type": "監督指針",
+      "to_updated": "2026-12-11",
+      "generatedAt": "2026-12-11T11:46:04.693Z",
+      "counts": {
+        "changed": 3,
+        "added": 0,
+        "deleted": 0
+      }
+    },
     {
       "law_id": "357M50000040010",
       "title": "銀行法施行規則",
@@ -38,32 +64,6 @@
         "changed": 1,
         "added": 58,
         "deleted": 58
-      }
-    },
-    {
-      "law_id": "fsa-kantoku-chusho",
-      "title": "中小・地域金融機関向けの総合的な監督指針",
-      "group": "ガイドライン",
-      "type": "監督指針",
-      "to_updated": "2026-11-06",
-      "generatedAt": "2026-11-06T02:18:17.781Z",
-      "counts": {
-        "changed": 1,
-        "added": 0,
-        "deleted": 0
-      }
-    },
-    {
-      "law_id": "fsa-kantoku-city",
-      "title": "主要行等向けの総合的な監督指針",
-      "group": "ガイドライン",
-      "type": "監督指針",
-      "to_updated": "2026-11-06",
-      "generatedAt": "2026-11-06T02:18:16.912Z",
-      "counts": {
-        "changed": 1,
-        "added": 0,
-        "deleted": 0
       }
     },
     {
