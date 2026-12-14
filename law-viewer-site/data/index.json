@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T15:42:49.574Z",
+  "generatedAt": "2026-12-14T21:31:39.228Z",
   "laws": [
     {
       "law_id": "323AC0000000025",
@@ -238,8 +238,8 @@
       "group": "個人情報",
       "type": "政令",
       "law_num": "平成15年政令第507号",
-      "revision_id": "415CO0000000507_20261102_508CO0000000305",
-      "updated": "2026-10-15T10:24:52+09:00",
+      "revision_id": "415CO0000000507_20261201_508CO0000000361",
+      "updated": "2026-12-14T10:47:06+09:00",
       "article_count": 49,
       "egov_url": "https://laws.e-gov.go.jp/law/415CO0000000507"
     },
@@ -431,6 +431,8 @@
       "egov_url": "https://laws.e-gov.go.jp/law/358M50000040040"
     }
   ],
-  "changed": [],
+  "changed": [
+    "個人情報の保護に関する法律施行令"
+  ],
   "isFirst": false
 }
