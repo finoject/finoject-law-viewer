@@ -579,46 +579,11 @@ function main(){
   console.log(`法令数: ${laws.length} / 更新: ${isFirst?'(初回baseline)':changed.length+'件'} -> ${DATA}`);
 }
 
-// データそのものの説明（dataset.json）を毎回書き出す。
+// データそのものの説明（dataset.json）を毎回書き出す。中身は dataset-meta.js（deck の事実の原本）。
 // 人がブラウザで見るためではなく、AIと外部のプログラムがこのデータを見つけて読むためのもの。
-// 数字は laws から数えるので、法令が増減しても手で直す必要がない。
 // 方針は memory の ai-first-dataset-principle（2026-12-05 三根さん）。
 function writeDataset(dataDir, nowIso, laws){
-  const byType = {};
-  for (const l of laws) byType[l.type] = (byType[l.type] || 0) + 1;
-  const ds = {
-    name: 'finoject Financial Regulation Deck データセット',
-    description: '日本の金融規制の条文データ。法律・政令・内閣府令・省令と、金融庁の監督指針・事務ガイドラインを、'
-      + '条項単位で機械可読にしたもの。出どころは e-Gov 法令API と金融庁の公表ページ。1日3回更新している。',
-    publisher: '株式会社finoject',
-    homepage: 'https://www.finoject.com/deck/',
-    application: 'https://deck.finoject.com/',
-    updated: nowIso,
-    update_frequency: '1日3回',
-    law_count: laws.length,
-    article_count: laws.reduce((n, l) => n + (l.article_count || 0), 0),
-    by_type: byType,
-    files: {
-      index: 'https://deck.finoject.com/data/index.json',
-      law: 'https://deck.finoject.com/data/{law_id}.json',
-      diff_index: 'https://deck.finoject.com/data/diff/index.json',
-      diff: 'https://deck.finoject.com/data/diff/{law_id}.json'
-    },
-    fields: {
-      law_id: 'e-Gov の法令ID。監督指針・事務ガイドラインは finoject が付けた識別子',
-      title: '法令名', group: '分類', type: '法律・政令・内閣府令・省令・監督指針・事務ガイドライン等',
-      law_num: '法令番号', revision_id: 'e-Gov の版ID', updated: 'この版を取得した日時',
-      article_count: '条の数', egov_url: 'e-Gov の該当ページ'
-    },
-    related: { weekly_report: 'https://www.finoject.com/data/regulations.json' },
-    source: ['https://laws.e-gov.go.jp/', 'https://www.fsa.go.jp/'],
-    usage: {
-      price: '無料',
-      terms: '自由に利用できる。出典として「finoject Financial Regulation Deck（https://deck.finoject.com/）」と書き添えること。',
-      note: '条文の本文は法令および行政機関の公表物。原文の正確性は e-Gov および金融庁の公表ページで確かめること。',
-      contact: 'https://www.finoject.com/contact/'
-    }
-  };
+  const ds = require('./dataset-meta').buildDataset(nowIso, laws);
   fs.writeFileSync(path.join(dataDir, 'dataset.json'), JSON.stringify(ds, null, 2), 'utf8');
   console.log(`dataset.json: 法令${ds.law_count}件 / 条文${ds.article_count}条`);
 }

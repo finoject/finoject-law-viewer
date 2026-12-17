@@ -4,14 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>finoject Financial Regulation Deck｜金融法令・金融庁監督指針の横断検索・改正差分データベース</title>
-<meta name="description" content="金商法・資金決済法・犯収法・銀行法などの法令32本と、金融庁の監督指針・事務ガイドライン7本（計39本）を条項単位で横断検索できる無料のデータベース。e-Gov法令APIと金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
-<!-- canonical は静的に書かない。boot() が URL（?law=）に合わせて1本だけ差し込む。
-     静的に「/」を書いてJSで書き換えると、Googleは食い違う2つを見て ?law= を「/」の重複と扱うおそれがある。 -->
+<!-- build:meta:start（build-static.js が data/dataset.json から生成。手で直さない） -->
+<meta name="description" content="金融関係の法令32本と、金融庁の監督指針・事務ガイドライン7本（計39本）を条項単位で横断検索できる無料のデータベース。e-Gov法令API（デジタル庁）と金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="finoject Financial Regulation Deck">
 <meta property="og:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta property="og:description" content="法令32本と金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta property="og:description" content="法令32本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta property="og:url" content="https://deck.finoject.com/">
 <meta property="og:image" content="https://deck.finoject.com/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -20,10 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@finoject">
 <meta name="twitter:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta name="twitter:description" content="法令32本と金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta name="twitter:description" content="法令32本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta name="twitter:image" content="https://deck.finoject.com/ogp.png">
-<!-- 構造化データ。運営者は www.finoject.com の #organization、データは www の公開データ（DataCatalog）に属する。
-     Dataset の @id（https://deck.finoject.com/#dataset）は www.finoject.com/data/ の DataCatalog 側にも同じ値で書いてある＝両方向でつながる。 -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -38,39 +35,73 @@
       "browserRequirements": "Requires JavaScript",
       "inLanguage": "ja",
       "isAccessibleForFree": true,
-      "description": "日本の金融関係の法令32本（法律・政令・内閣府令・省令）と、金融庁の監督指針・事務ガイドライン7本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
+      "description": "日本の金融関係の法令32本（法律・政令・内閣府令・命令・省令・規則）と、金融庁の監督指針・事務ガイドライン7本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
       "featureList": [
         "法令・監督指針・事務ガイドライン39本の横断全文検索",
         "条文の入れ子のカッコを段階的に折り畳む表示",
         "1日3回の自動巡回による改正差分の検出と新旧対照",
-        "金融庁・日本銀行・JPX・日本証券業協会・JVCEA・日本公認会計士協会・警察庁（JAFIC）の新着公表の一覧",
+        "日本の当局・自主規制機関の新着公表の一覧",
         "表示中の法令のMarkdown・JSON出力"
       ],
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
-      "publisher": { "@type": "Organization", "@id": "https://www.finoject.com/#organization", "name": "株式会社finoject", "url": "https://www.finoject.com/" },
-      "creator": { "@id": "https://www.finoject.com/#organization" },
-      "isBasedOn": { "@id": "https://deck.finoject.com/#dataset" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://www.finoject.com/#organization",
+        "name": "株式会社finoject",
+        "url": "https://www.finoject.com/"
+      },
+      "creator": {
+        "@id": "https://www.finoject.com/#organization"
+      },
+      "isBasedOn": {
+        "@id": "https://deck.finoject.com/#dataset"
+      }
     },
     {
       "@type": "Dataset",
       "@id": "https://deck.finoject.com/#dataset",
       "name": "finoject Financial Regulation Deck データセット",
-      "description": "日本の金融関係の法令32本と、金融庁の監督指針・事務ガイドライン7本の条文を、条項単位で構造化したデータ。出典は e-Gov 法令API（デジタル庁）と金融庁の公表ページ。1日3回自動更新し、改正があれば新旧の差分も公開する。",
+      "description": "日本の金融規制の条文データ。法律・政令・内閣府令・命令・省令・規則と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と金融庁の公表ページ。1日3回更新している。",
       "url": "https://deck.finoject.com/",
       "inLanguage": "ja",
       "isAccessibleForFree": true,
       "license": "https://www.finoject.com/data/",
-      "creator": { "@id": "https://www.finoject.com/#organization" },
-      "publisher": { "@id": "https://www.finoject.com/#organization" },
-      "includedInDataCatalog": { "@type": "DataCatalog", "@id": "https://www.finoject.com/data/#datacatalog", "url": "https://www.finoject.com/data/" },
+      "creator": {
+        "@id": "https://www.finoject.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://www.finoject.com/#organization"
+      },
+      "includedInDataCatalog": {
+        "@type": "DataCatalog",
+        "@id": "https://www.finoject.com/data/#datacatalog",
+        "url": "https://www.finoject.com/data/"
+      },
       "distribution": [
-        { "@type": "DataDownload", "name": "法令の一覧（JSON）", "encodingFormat": "application/json", "contentUrl": "https://deck.finoject.com/data/index.json" },
-        { "@type": "DataDownload", "name": "データの説明（JSON）", "encodingFormat": "application/json", "contentUrl": "https://deck.finoject.com/data/dataset.json" }
+        {
+          "@type": "DataDownload",
+          "name": "法令の一覧（JSON）",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://deck.finoject.com/data/index.json"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "データの説明（JSON）",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://deck.finoject.com/data/dataset.json"
+        }
       ]
     }
   ]
 }
 </script>
+<!-- build:meta:end -->
+<!-- canonical は静的に書かない。boot() が URL（?law=）に合わせて1本だけ差し込む。
+     静的に「/」を書いてJSで書き換えると、Googleは食い違う2つを見て ?law= を「/」の重複と扱うおそれがある。 -->
 <!-- PWA: デスクトップ／スマホにインストール可能（manifest＋SW）。更新はネットワーク優先で即反映 -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -819,7 +850,6 @@ const FRAMABLE_AGENCIES = ['日本証券業協会','JVCEA'];   // X-Frame-Option
 // 主色と淡青#9FB4D6の中間 #5B7BB4 を使う。該当外（海外当局）は彩度を落とした #6E7A85。
 const REG_COLORS = {'金融庁':'#2E5090','日本銀行':'#0D1B3E','日本取引所グループ':'#0E7C7B','日本証券業協会':'#D9822B','JVCEA':'#5B7BB4','日本公認会計士協会':'#A13B34','警察庁（JAFIC）':'#002060'};
 const REG_SHORT  = {'金融庁':'金融庁','日本銀行':'日銀','日本取引所グループ':'JPX','日本証券業協会':'日証協','JVCEA':'JVCEA','日本公認会計士協会':'会計士協会','警察庁（JAFIC）':'警察庁'};
-const REG_AGENCIES = ['金融庁','日本銀行','日本取引所グループ','日本証券業協会','JVCEA','日本公認会計士協会'];
 // 規制動向＋関連ニュースを取得して索引化。force=true は定期再取得（タブを開いたまま最新化）。
 async function loadRegNews(force){
   if (REGLOADED && !force) return;
@@ -829,6 +859,10 @@ async function loadRegNews(force){
     if (force && d.generatedAt && d.generatedAt === REG_GEN) return;   // 変化なし→DOMを触らない（読書位置を乱さない）
     REG_GEN = d.generatedAt || REG_GEN;
     REGDIET = d.dietbills || {};
+    REG_SOURCE_NAMES = [...new Set((Array.isArray(d.sources)?d.sources:[]).filter(s=>s && typeof s.name==='string' && s.name.trim() && s.region!=='overseas').map(s=>s.name.trim()))];
+    REG_HAS_DIET = d.dietbills !== undefined;
+    if (document.getElementById('feedchips')) renderFeedChips();
+    if (document.getElementById('aboutModal')) showAbout();
     // Deck は日本の法令データベース。規制ウォッチの巡回先には米国連邦官報が入っているが、
     // それは週次レポートの材料として取っているもので、Deck に出すものではない（2026-11-28 三根さん指示）。
     // ここ1か所で落とせば、フィード・機関チップ・条文バッジ・逆引きパネルの全部から消える。
@@ -885,7 +919,7 @@ function renderFeedChips(){
   const chip=(ag,label,extra,tip)=>`<span class="fchipbtn${extra||''}${homeFilterAg===ag?' on':''}" data-ag="${ag}"${tip?` title="${esc(tip)}"`:''}>${esc(label)}</span>`;
   let h = chip('all','すべて');
   h += chip('__lawlinked__','§',' fc-law','条文への自動リンクがある更新のみ（当アプリ独自）');   // 端末的に「§」一字で前に出す
-  for(const ag of REG_AGENCIES) h += chip(ag, REG_SHORT[ag]||ag);
+  for(const ag of REG_SOURCE_NAMES) h += chip(ag, REG_SHORT[ag]||ag);   // 機関は reg-monitor の sources から（手で並べない）
   box.innerHTML=h;
   box.querySelectorAll('.fchipbtn').forEach(c=>c.addEventListener('click',()=>{
     const ag=c.dataset.ag;
@@ -1166,7 +1200,10 @@ function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>'
 
 async function boot(){
   try{ LAST_VISIT = localStorage.getItem('lastVisitTs'); localStorage.setItem('lastVisitTs', new Date().toISOString()); }catch(e){}   // 前回訪問時刻を控え、今回の訪問時刻を記録（以降の差分＝「未読」判定に使う）
+  const svcP = loadServices();   // 支援ページの名前（失敗しても本体は動く）
+  loadDataset();                 // 「このDeckについて」用。待たない
   INDEX = await (await fetch('./data/index.json?t='+Date.now())).json();
+  await svcP;
   fetch('./data/diff/index.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{   // 改正差分インデックス（失敗時は無効化）
     if(j&&j.diffs){ DIFF_INDEX={}; j.diffs.forEach(d=>DIFF_INDEX[d.law_id]=d); if(CUR)refreshDiffBtn(); renderPortalTop&&renderPortalTop(); }
   }).catch(()=>{});
@@ -1257,31 +1294,42 @@ function deckFooterHtml(){
     + `<a href="https://www.finoject.com/services/" target="_blank" rel="noopener">ご支援領域</a>`
     + `<a href="https://www.finoject.com/contact/" target="_blank" rel="noopener">規制・実務のご相談</a></footer>`;
 }
-// 法令ごとに関係する支援ページ（名称は www.finoject.com の各ページの名前どおり）
-const SVC = {
-  stablecoin:   ['https://www.finoject.com/services/stablecoin/', 'ステーブルコイン事業コンサルティング'],
-  crypto:       ['https://www.finoject.com/services/crypto-asset/', '暗号資産事業コンサルティング'],
-  license:      ['https://www.finoject.com/services/license-registration/', '各種ライセンス登録支援'],
-  sto:          ['https://www.finoject.com/services/security-token/', 'セキュリティトークン・STOコンサルティング'],
-  compliance:   ['https://www.finoject.com/services/compliance/', '金融コンプライアンスコンサルティング'],
-  aml:          ['https://www.finoject.com/services/aml-compliance/', 'AML/CFT態勢構築支援'],
-  risk:         ['https://www.finoject.com/services/risk-management/', 'リスク管理態勢構築支援'],
-};
+// 法令ごとに関係する支援ページ。名前とURLは data/services.json（build-static.js が www の支援領域の構造化データから生成）から取る。
+// ここに持つのは「どの法令にどの支援を出すか」の対応だけ（キー＝ /services/<slug>/ の slug）。
+let SERVICES = null;   // { slug: {name, url} }
+// データの説明（data/dataset.json・deck の事実の原本）。「このDeckについて」の出典・更新頻度はここから出す。
+let DATASET = null;
+function loadDataset(){
+  return fetch('./data/dataset.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{ if(j && typeof j==='object' && !Array.isArray(j)){ DATASET=j; if(document.getElementById('aboutModal')) showAbout(); } }).catch(()=>{});
+}
+let REG_SOURCE_NAMES = [];   // 規制動向の巡回先（reg-monitor の data.json の sources から）
+let REG_HAS_DIET = false;    // 衆議院の議案情報を集めているか（data.json に dietbills があるか）
+function loadServices(){
+  return fetch('./data/services.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j || !Array.isArray(j.services)) return;
+    const m={}; for(const sv of j.services){
+      if(!sv || typeof sv.url!=='string' || typeof sv.name!=='string' || !sv.name) continue;
+      const k=(/^https:\/\/www\.finoject\.com\/services\/([a-z0-9-]+)\/$/.exec(sv.url)||[])[1];
+      if(k) m[k]={name:sv.name,url:sv.url};
+    }
+    SERVICES=m;
+  }).catch(()=>{});
+}
 function relSvcKeys(d){
   const id = d.law_id, t = d.title || '';
   const g = ((INDEX && INDEX.laws.find(l=>l.law_id===id)) || {}).group || '';
   if (/電子決済手段/.test(t)) return ['stablecoin'];
-  if (/暗号資産/.test(t)) return ['crypto'];
-  if (g==='資金決済' || /資金移動|前払式/.test(t)) return ['license'];
-  if (g==='金商法' || id==='fsa-kantoku-kinsho') return ['sto','compliance'];
-  if (g==='犯収法' || g==='外為法') return ['aml'];
-  if (['銀行法','信託業法','貸金業法','金サ法'].includes(g) || id==='fsa-kantoku-city' || id==='fsa-kantoku-chusho') return ['risk','compliance'];
+  if (/暗号資産/.test(t)) return ['crypto-asset'];
+  if (g==='資金決済' || /資金移動|前払式/.test(t)) return ['license-registration'];
+  if (g==='金商法' || id==='fsa-kantoku-kinsho') return ['security-token','compliance'];
+  if (g==='犯収法' || g==='外為法') return ['aml-compliance'];
+  if (['銀行法','信託業法','貸金業法','金サ法'].includes(g) || id==='fsa-kantoku-city' || id==='fsa-kantoku-chusho') return ['risk-management','compliance'];
   return ['compliance'];
 }
 function relSvcHtml(d){
-  if (!d) return '';
-  const links = relSvcKeys(d).map(k=>SVC[k]).filter(Boolean)
-    .map(([u,n])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('');
+  if (!d || !SERVICES) return '';
+  const links = relSvcKeys(d).map(k=>SERVICES[k]).filter(Boolean)
+    .map(sv=>`<a href="${escA(sv.url)}" target="_blank" rel="noopener">${esc(sv.name)} ↗</a>`).join('');
   return links ? `<div class="relsvc" data-nosnippet>関連する支援：${links}</div>` : '';
 }
 function resetSideGroups(){ localStorage.removeItem('sideGroupOrder'); renderSidebar(); }
@@ -2393,15 +2441,23 @@ $('#gsearch').addEventListener('input', e => { const v = e.target.value; clearTi
 
 // トップ（法令選択／全文検索）へ戻る
 // 方法論/About モーダル（出典・更新頻度・AI要約・免責＝規制ツールの透明性＝信用）
+// 出典・更新頻度は手で書かない。data/dataset.json と reg-monitor の sources から作る（読めなければ項目ごと出さない）
+function aboutFactsHtml(){
+  const ds = DATASET || {}, out = [];
+  const srcs = Array.isArray(ds.sources) ? ds.sources.filter(s=>s && typeof s.name==='string' && s.name.trim()).map(s=>s.name.trim()) : [];
+  const types = (ds.by_type && typeof ds.by_type==='object') ? Object.keys(ds.by_type).filter(t=>ds.by_type[t]>0) : [];
+  if (srcs.length) out.push(`<dt>条文の出典</dt><dd>${esc(srcs.join('・'))}。${types.length ? esc(types.join('・'))+'の条文。' : ''}</dd>`);
+  if (REG_SOURCE_NAMES.length) out.push(`<dt>規制動向の出典</dt><dd>${esc(REG_SOURCE_NAMES.join('・'))}の新着公表${REG_HAS_DIET ? '、衆議院 議案情報' : ''}。</dd>`);
+  if (typeof ds.update_frequency==='string' && ds.update_frequency) out.push(`<dt>更新頻度</dt><dd>${esc(ds.update_frequency)}の自動巡回。各条文画面に「最終確認」時刻を表示し、取得が滞れば「更新確認中」を表示。</dd>`);
+  return out.join('');
+}
 function showAbout(){
   let m=document.getElementById('aboutModal');
   if(!m){ m=document.createElement('div'); m.id='aboutModal'; m.className='modal'; document.body.appendChild(m); m.addEventListener('click', e=>{ if(e.target===m) m.remove(); }); }
   m.innerHTML = `<div class="modalbox"><button class="modalx" onclick="document.getElementById('aboutModal').remove()" title="閉じる">✕</button>`
     + `<h3>finoject Financial Regulation Deck</h3>`
     + `<dl class="methlist">`
-    + `<dt>条文の出典</dt><dd>e-Gov 法令API v2（デジタル庁）。法律・政省令・府令の条文と施行/更新日。</dd>`
-    + `<dt>規制動向の出典</dt><dd>金融庁・日本銀行・JPX・日本証券業協会・JVCEA・日本公認会計士協会の新着公表、衆議院 議案情報。</dd>`
-    + `<dt>更新頻度</dt><dd>1日3回の自動巡回。各条文画面に「最終確認」時刻を表示し、取得が滞れば「更新確認中」を表示。</dd>`
+    + aboutFactsHtml()
     + `<dt>AI要約・解説</dt><dd>Claude（Anthropic）による<b>便宜的な</b>補助です。誤りを含む可能性があり、<b>正文は必ず e-Gov 原文・専門家でご確認ください</b>。</dd>`
     + `<dt>免責</dt><dd>情報提供を目的とし、法的助言ではありません。内容の正確性・完全性・最新性を保証しません。</dd>`
     + `</dl>`

@@ -1,36 +1,37 @@
 # finoject Financial Regulation Deck
 
-日本の金融規制の条文データベース。株式会社finoject（https://www.finoject.com/）が公開している。
-法律・政令・内閣府令・省令と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしている。
-出どころは e-Gov 法令API（https://laws.e-gov.go.jp/）と金融庁（https://www.fsa.go.jp/）。1日3回更新。
+日本の金融規制の条文データ。法律・政令・内閣府令・命令・省令・規則と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と金融庁の公表ページ。1日3回更新している。
+運営は株式会社finoject（https://www.finoject.com/）。
 
 ## データ
 
-- [データの説明](https://deck.finoject.com/data/dataset.json) — 法令数、条文数、種別の内訳、各項目の意味
+- [データの説明](https://deck.finoject.com/data/dataset.json) — 法令数、条文数、種別の内訳、各項目の意味、利用条件
 - [法令の一覧](https://deck.finoject.com/data/index.json) — 法令ID・法令名・法令番号・条の数・e-Govのページ
 - 法令ごとの条文 — `https://deck.finoject.com/data/{law_id}.json`（law_id は一覧にある）
 - [改正差分の一覧](https://deck.finoject.com/data/diff/index.json)
 - 法令ごとの改正差分 — `https://deck.finoject.com/data/diff/{law_id}.json`
 
-## 関連
-
-- [週次の規制動向のデータ](https://www.finoject.com/data/regulations.json) — 金融規制の動きを1件1レコードで記録したもの
-- [finoject Financial Regulatory Report](https://www.finoject.com/insights/) — 上のデータのもとになっている週次レポート
-- [ツール本体](https://deck.finoject.com/) — 人が条文を引くための画面
-
 ## 画面とデータの関係
 
 ツール本体はブラウザ上の JavaScript で条文を描画する。条文や法令の一覧をプログラムや生成AIで読むときは、画面の HTML ではなく上の JSON を取得してほしい。
 法令ごとの画面は `https://deck.finoject.com/?law={law_id}` で開ける（一覧は https://deck.finoject.com/sitemap.xml）。
-利用条件は https://www.finoject.com/data/ に書いてある。
 
-## あわせて使えるデータ
+## 利用条件
 
-- [日本の当局・自主規制機関の新着](https://finoject.github.io/finoject-reg-monitor/data.json) — 金融庁・日本銀行・JPX・日本証券業協会・JVCEA・日本公認会計士協会・警察庁（JAFIC）の新着公表。1時間ごとに更新
-- [公開データの案内](https://www.finoject.com/data/) — finoject が公開しているデータの一覧と利用条件
+自由に利用できる。出典として「finoject Financial Regulation Deck（https://deck.finoject.com/）」と書き添えること。
+条文の本文は法令および行政機関の公表物。原文の正確性は e-Gov および金融庁の公表ページで確かめること。
+詳しくは https://www.finoject.com/data/ に書いてある。
+
+## 関連
+
+- [週次の規制動向のデータ](https://www.finoject.com/datasets/regulations.json) — 金融規制の動きを1件1レコードで記録したもの
+- [finoject Financial Regulatory Report](https://www.finoject.com/insights/) — 上のデータのもとになっている週次レポート
+- [日本の当局・自主規制機関の新着](https://finoject.github.io/finoject-reg-monitor/data.json) — 集めている機関と更新頻度は同じファイルの sources にある
+- [公開データの案内](https://www.finoject.com/data/) — finoject が公開しているデータの一覧
+- [ツール本体](https://deck.finoject.com/) — 人が条文を引くための画面
 
 ## 運営
 
 - [株式会社finoject](https://www.finoject.com/) — 運営会社（説明は https://www.finoject.com/llms.txt）
-- [ご支援領域](https://www.finoject.com/services/) — ステーブルコイン・暗号資産・セキュリティトークン・AML/CFT・ライセンス登録・リスク管理
+- [ご支援領域](https://www.finoject.com/services/)
 - [お問い合わせ](https://www.finoject.com/contact/)
