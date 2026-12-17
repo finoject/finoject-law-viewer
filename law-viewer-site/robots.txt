@@ -29,3 +29,5 @@ Allow: /
 
 # このサイトのデータは機械可読で公開している。説明は次のファイルにある。
 # https://deck.finoject.com/data/dataset.json
+
+Sitemap: https://deck.finoject.com/sitemap.xml

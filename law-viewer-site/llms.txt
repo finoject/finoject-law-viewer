@@ -17,3 +17,20 @@
 - [週次の規制動向のデータ](https://www.finoject.com/data/regulations.json) — 金融規制の動きを1件1レコードで記録したもの
 - [finoject Financial Regulatory Report](https://www.finoject.com/insights/) — 上のデータのもとになっている週次レポート
 - [ツール本体](https://deck.finoject.com/) — 人が条文を引くための画面
+
+## 画面とデータの関係
+
+ツール本体はブラウザ上の JavaScript で条文を描画する。条文や法令の一覧をプログラムや生成AIで読むときは、画面の HTML ではなく上の JSON を取得してほしい。
+法令ごとの画面は `https://deck.finoject.com/?law={law_id}` で開ける（一覧は https://deck.finoject.com/sitemap.xml）。
+利用条件は https://www.finoject.com/data/ に書いてある。
+
+## あわせて使えるデータ
+
+- [日本の当局・自主規制機関の新着](https://finoject.github.io/finoject-reg-monitor/data.json) — 金融庁・日本銀行・JPX・日本証券業協会・JVCEA・日本公認会計士協会・警察庁（JAFIC）の新着公表。1時間ごとに更新
+- [公開データの案内](https://www.finoject.com/data/) — finoject が公開しているデータの一覧と利用条件
+
+## 運営
+
+- [株式会社finoject](https://www.finoject.com/) — 運営会社（説明は https://www.finoject.com/llms.txt）
+- [ご支援領域](https://www.finoject.com/services/) — ステーブルコイン・暗号資産・セキュリティトークン・AML/CFT・ライセンス登録・リスク管理
+- [お問い合わせ](https://www.finoject.com/contact/)

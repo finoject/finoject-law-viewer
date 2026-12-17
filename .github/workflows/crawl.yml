@@ -47,11 +47,17 @@ jobs:
         working-directory: law-viewer
         run: node validate-data.js
 
+      # sitemap.xml（トップ＋各法令の ?law= URL）を index.json から作り直す。失敗しても公開は止めない。
+      - name: sitemap.xml を更新
+        working-directory: law-viewer
+        run: node sitemap.js || echo "::warning::sitemap.xml の更新は失敗（前回の sitemap.xml のまま公開）"
+
       - name: 差分データをコミット（蓄積を永続化）
         run: |
           git config user.name "law-viewer-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add law-viewer-site/data
+          if [ -f law-viewer-site/sitemap.xml ]; then git add law-viewer-site/sitemap.xml; fi
           git commit -m "chore: update law data ($(date -u +%FT%TZ))" || echo "変更なし"
           git push || echo "push対象なし"
 
