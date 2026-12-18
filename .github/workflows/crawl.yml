@@ -47,8 +47,8 @@ jobs:
         working-directory: law-viewer
         run: node validate-data.js
 
-      # 事実を含む公開物（sitemap.xml・index.html の説明文/OGP/JSON-LD・llms.txt・data/services.json）を
-      # 原本（data/dataset.json・index.json・www の支援領域）から作り直す。失敗しても公開は止めない。
+      # 事実を含む公開物（sitemap.xml・index.html の説明文/OGP/JSON-LD・llms.txt）を
+      # 原本（data/dataset.json・index.json）から作り直す。失敗しても公開は止めない。
       - name: 原本から公開物を生成
         working-directory: law-viewer
         run: node build-static.js || echo "::warning::原本からの生成に失敗（前回の公開物のまま）"

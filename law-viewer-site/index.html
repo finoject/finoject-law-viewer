@@ -177,14 +177,7 @@
   #aboutLink{ display:block; width:calc(100% - 8px); margin:12px 4px 4px; padding:7px 9px; font-size:11.5px; text-align:left; cursor:pointer;
     background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:6px; }
   #aboutLink:hover{ border-color:var(--accent); color:var(--lnk); }
-  /* 本体サイトへの控えめな導線（サイドバー最下部・ホーム最下部・法令の末尾） */
-  #sideLinks{ display:flex; flex-wrap:wrap; gap:4px 14px; margin:6px 8px 4px; font-size:12px; }
-  #sideLinks a, .deck-footer a, .relsvc a{ color:var(--muted); text-decoration:none; }
-  #sideLinks a:hover, .deck-footer a:hover, .relsvc a:hover{ color:var(--lnk); text-decoration:underline; }
-  .deck-footer{ margin:28px 0 8px; padding-top:10px; border-top:1px solid var(--hair); font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 16px; }
-  .relsvc{ margin:28px 0 12px; padding-top:10px; border-top:1px solid var(--hair); font-size:12.5px; color:var(--muted); }
-  .relsvc a + a{ margin-left:14px; }
-  a.law{ text-decoration:none; }
+  a.law{ text-decoration:none; }   /* サイドバーの法令は検索エンジンが辿れるよう a にしてある。見た目は従来のボタンと同じ */
   .modal{ position:fixed; inset:0; z-index:120; background:rgba(2,6,16,.62); display:flex; align-items:center; justify-content:center; padding:20px; }
   .modalbox{ position:relative; max-width:560px; width:100%; max-height:84vh; overflow:auto; background:var(--card); color:var(--fg);
     border:1px solid var(--line); border-radius:10px; padding:20px 22px; box-shadow:0 18px 50px rgba(0,0,0,.5); }
@@ -194,7 +187,6 @@
   .methlist dt{ font-weight:700; color:var(--txh); margin-top:9px; }
   .methlist dd{ margin:1px 0 0; color:var(--fg); }
   .methcr{ margin-top:14px; font-size:11px; color:var(--muted); border-top:1px solid var(--hair); padding-top:8px; }
-  .methlinks{ margin:6px 0; font-size:12px; }
   #lawMeta a{ color:var(--lnk); }
   #search{ margin-top:9px; width:100%; max-width:520px; padding:8px 11px; border-radius:8px; border:1px solid var(--line);
     background:#0e1626; color:var(--fg); font-size:13px; }
@@ -641,8 +633,7 @@
   /* 右上ロゴ（finoject・白・透過。背景は #top と同色＝シームレス） */
   #top{ position:relative; }
   /* 白PNGロゴをマスクにして任意色で着色（dark=白／light=YInMnブルー #2e5090）。ブランドガイドライン準拠 */
-  /* 本体サイトへのリンク。見た目は従来の飾りロゴと同じ（a にしたので下線・カーソルだけ整える） */
-  #brandLogo{ position:absolute; top:18px; right:18px; width:121px; height:56px; opacity:.96; user-select:none; display:block; text-decoration:none; cursor:pointer;
+  #brandLogo{ position:absolute; top:18px; right:18px; width:121px; height:56px; opacity:.96; pointer-events:none; user-select:none;
     background-color:var(--logo,#fff);
     -webkit-mask:url(logo.png) no-repeat center / contain; mask:url(logo.png) no-repeat center / contain; }
   @media(max-width:860px){ #brandLogo{ width:86px; height:40px; top:12px; right:12px; } }
@@ -710,13 +701,12 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
     <h1 id="brand" title="ホーム">finoject Financial Regulation Deck</h1>
     <div id="lawList"></div>
     <button id="aboutLink" onclick="showAbout()" title="出典・更新頻度・AI要約・免責">About</button>
-    <div id="sideLinks"><a href="https://www.finoject.com/" target="_blank" rel="noopener">finoject.com ↗</a><a href="https://www.finoject.com/data/" target="_blank" rel="noopener">公開データ ↗</a></div>
   </nav>
   <div id="sideSplit" title="ドラッグで法令一覧の幅を調整"></div>
 
   <main id="main">
     <header id="top">
-      <a id="brandLogo" href="https://www.finoject.com/" target="_blank" rel="noopener" aria-label="株式会社finoject コーポレートサイト" title="finoject コーポレートサイトを開く"></a>
+      <span id="brandLogo" role="img" aria-label="finoject" title="finoject"></span>
       <div class="topbtns" data-nosnippet>
         <button id="burger">☰ 法令</button>
         <button id="home">ホーム</button>
@@ -730,7 +720,6 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
         <button id="expMd" title="Markdown出力">Markdown</button>
         <button id="expJson" title="JSON出力">JSON</button>
         <button id="expPrint" title="印刷・PDF">印刷</button>
-        <button id="expUrl" title="この法令を開くURLをコピー">URL</button>
       </div>
       <input id="search" placeholder="法令内検索" class="hidden">
       <div id="pctl" class="hidden" data-nosnippet>
@@ -1200,10 +1189,8 @@ function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>'
 
 async function boot(){
   try{ LAST_VISIT = localStorage.getItem('lastVisitTs'); localStorage.setItem('lastVisitTs', new Date().toISOString()); }catch(e){}   // 前回訪問時刻を控え、今回の訪問時刻を記録（以降の差分＝「未読」判定に使う）
-  const svcP = loadServices();   // 支援ページの名前（失敗しても本体は動く）
-  loadDataset();                 // 「このDeckについて」用。待たない
+  loadDataset();                 // 「About」用。待たない
   INDEX = await (await fetch('./data/index.json?t='+Date.now())).json();
-  await svcP;
   fetch('./data/diff/index.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{   // 改正差分インデックス（失敗時は無効化）
     if(j&&j.diffs){ DIFF_INDEX={}; j.diffs.forEach(d=>DIFF_INDEX[d.law_id]=d); if(CUR)refreshDiffBtn(); renderPortalTop&&renderPortalTop(); }
   }).catch(()=>{});
@@ -1285,18 +1272,6 @@ async function onPopState(){
   const iq = q.get('i'); const seq = (iq!=null && /^\d+$/.test(iq)) ? +iq : null;
   if (law) await openLaw(law, art, para, seq, true); else goHome(true);
 }
-// ===== 本体サイトへの控えめな導線 =====
-function deckFooterHtml(){
-  return `<footer class="deck-footer" data-nosnippet>`
-    + `<a href="https://www.finoject.com/" target="_blank" rel="noopener">運営：株式会社finoject</a>`
-    + `<a href="https://www.finoject.com/insights/" target="_blank" rel="noopener">週次金融規制レポート（Insights）</a>`
-    + `<a href="https://www.finoject.com/data/" target="_blank" rel="noopener">公開データ（JSON・CSV）</a>`
-    + `<a href="https://www.finoject.com/services/" target="_blank" rel="noopener">ご支援領域</a>`
-    + `<a href="https://www.finoject.com/contact/" target="_blank" rel="noopener">規制・実務のご相談</a></footer>`;
-}
-// 法令ごとに関係する支援ページ。名前とURLは data/services.json（build-static.js が www の支援領域の構造化データから生成）から取る。
-// ここに持つのは「どの法令にどの支援を出すか」の対応だけ（キー＝ /services/<slug>/ の slug）。
-let SERVICES = null;   // { slug: {name, url} }
 // データの説明（data/dataset.json・deck の事実の原本）。「このDeckについて」の出典・更新頻度はここから出す。
 let DATASET = null;
 function loadDataset(){
@@ -1304,41 +1279,13 @@ function loadDataset(){
 }
 let REG_SOURCE_NAMES = [];   // 規制動向の巡回先（reg-monitor の data.json の sources から）
 let REG_HAS_DIET = false;    // 衆議院の議案情報を集めているか（data.json に dietbills があるか）
-function loadServices(){
-  return fetch('./data/services.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{
-    if(!j || !Array.isArray(j.services)) return;
-    const m={}; for(const sv of j.services){
-      if(!sv || typeof sv.url!=='string' || typeof sv.name!=='string' || !sv.name) continue;
-      const k=(/^https:\/\/www\.finoject\.com\/services\/([a-z0-9-]+)\/$/.exec(sv.url)||[])[1];
-      if(k) m[k]={name:sv.name,url:sv.url};
-    }
-    SERVICES=m;
-  }).catch(()=>{});
-}
-function relSvcKeys(d){
-  const id = d.law_id, t = d.title || '';
-  const g = ((INDEX && INDEX.laws.find(l=>l.law_id===id)) || {}).group || '';
-  if (/電子決済手段/.test(t)) return ['stablecoin'];
-  if (/暗号資産/.test(t)) return ['crypto-asset'];
-  if (g==='資金決済' || /資金移動|前払式/.test(t)) return ['license-registration'];
-  if (g==='金商法' || id==='fsa-kantoku-kinsho') return ['security-token','compliance'];
-  if (g==='犯収法' || g==='外為法') return ['aml-compliance'];
-  if (['銀行法','信託業法','貸金業法','金サ法'].includes(g) || id==='fsa-kantoku-city' || id==='fsa-kantoku-chusho') return ['risk-management','compliance'];
-  return ['compliance'];
-}
-function relSvcHtml(d){
-  if (!d || !SERVICES) return '';
-  const links = relSvcKeys(d).map(k=>SERVICES[k]).filter(Boolean)
-    .map(sv=>`<a href="${escA(sv.url)}" target="_blank" rel="noopener">${esc(sv.name)} ↗</a>`).join('');
-  return links ? `<div class="relsvc" data-nosnippet>関連する支援：${links}</div>` : '';
-}
 function resetSideGroups(){ localStorage.removeItem('sideGroupOrder'); renderSidebar(); }
 function renderSidebar(){
   const byG = {};
   for (const l of INDEX.laws){ (byG[l.group]=byG[l.group]||[]).push(l); }
   const order = sideGroupOrder(byG);
   const custom = !!localStorage.getItem('sideGroupOrder');
-  let html = `<div class="sgrphint" data-nosnippet><span aria-hidden="true">⠿</span> でグループを並び替え${custom?' <button class="sgreset" onclick="resetSideGroups()">既定に戻す</button>':''}</div>`;
+  let html = `<div class="sgrphint" data-nosnippet>⠿ でグループを並び替え${custom?' <button class="sgreset" onclick="resetSideGroups()">既定に戻す</button>':''}</div>`;
   for (const g of order){
     if(!byG[g]) continue;
     let inner = `<div class="grp"><span class="sgrip" draggable="true" title="ドラッグでグループを並び替え" aria-hidden="true" data-nosnippet>⠿</span>${esc(GLABEL[g]||g)}</div>`;
@@ -1931,7 +1878,7 @@ function renderDoc(kw){
   const navBox = ai ? `<nav id="artnav"><div class="nvtop">条文<button class="nvtg" title="条番号レールを隠す">‹</button></div>${nav}</nav>`
                     + `<button id="navShow" title="条番号レールを表示">›</button>` : '';
   $('#doc').innerHTML = `<div class="wrap">${panel}${statusBar}<div id="lawview" class="hidden"></div>`
-    + `<div id="artsplit"${navOpen?'':' class="navoff"'}>${navBox}<div id="artbody">${html}${k?'':relSvcHtml(CUR)}</div></div></div>`;
+    + `<div id="artsplit"${navOpen?'':' class="navoff"'}>${navBox}<div id="artbody">${html}</div></div></div>`;
   curMaxDepth = effMaxDepth(RPC);   // この描画での実効最大カッコ深さ（applyParenが使用）
   applyParen();          // カッコ折り畳み状態を再適用（CSSクラス1発）
   observeGloss();        // 定義語の遅延マーキング（表示中の条文だけ処理＝高速）
@@ -2064,7 +2011,6 @@ function showHome(){
   $('#doc').innerHTML = `<div class="wrap home">
     <div class="layoutbar" data-nosnippet><b aria-hidden="true">⠿</b> 並び替え　<b>✕</b> 非表示<button class="lreset" onclick="resetHomeLayout()">既定</button>${hiddenChips}</div>
     <div id="homeSecs">${secHtml}</div>
-    ${deckFooterHtml()}
   </div>`;
   setupSecDrag();
   renderQsChips();
@@ -2461,9 +2407,7 @@ function showAbout(){
     + `<dt>AI要約・解説</dt><dd>Claude（Anthropic）による<b>便宜的な</b>補助です。誤りを含む可能性があり、<b>正文は必ず e-Gov 原文・専門家でご確認ください</b>。</dd>`
     + `<dt>免責</dt><dd>情報提供を目的とし、法的助言ではありません。内容の正確性・完全性・最新性を保証しません。</dd>`
     + `</dl>`
-    + `<div class="methcr">本Deckは、株式会社finoject が自らの実務で用いる道具を公開したものです。暗号資産・ステーブルコイン・トークンの制度設計や規制対応のご相談は <a href="https://www.finoject.com" target="_blank" rel="noopener">finoject.com ↗</a> へ。`
-    + `<div class="methlinks"><a href="https://www.finoject.com/services/" target="_blank" rel="noopener">ご支援領域 ↗</a>　<a href="https://www.finoject.com/data/" target="_blank" rel="noopener">公開データ（JSON・CSV）↗</a>　<a href="https://www.finoject.com/contact/" target="_blank" rel="noopener">お問い合わせ ↗</a></div>`
-    + `ⓒ finoject, Inc.</div></div>`;
+    + `<div class="methcr">本Deckは、株式会社finoject が自らの実務で用いる道具を公開したものです。暗号資産・ステーブルコイン・トークンの制度設計や規制対応のご相談は <a href="https://www.finoject.com" target="_blank" rel="noopener">finoject.com ↗</a> へ。　ⓒ finoject, Inc.</div></div>`;
 }
 function goHome(fromHistory){
   _navSeq++;                                                        // 読み込み途中の openLaw を無効にする
@@ -2639,15 +2583,6 @@ function exportLaw(fmt){
 $('#expMd').addEventListener('click', ()=>exportLaw('md'));
 $('#expJson').addEventListener('click', ()=>exportLaw('json'));
 $('#expPrint').addEventListener('click', ()=>{ closeLawView && closeLawView(); window.print(); });
-// 表示中の法令のURLをコピー（共有用）。コピーできたら1.5秒だけ「コピー済」にする
-let _expUrlTimer = null;
-$('#expUrl').addEventListener('click', async ()=>{
-  const b = $('#expUrl'); const url = location.href; const tip = 'この法令を開くURLをコピー';
-  clearTimeout(_expUrlTimer);
-  try { await navigator.clipboard.writeText(url); b.textContent = 'コピー済'; b.title = tip; }
-  catch(e){ b.textContent = '失敗'; b.title = url; }                 // コピーできない環境では、URLを吹き出しで見せる
-  _expUrlTimer = setTimeout(()=>{ b.textContent = 'URL'; b.title = tip; }, 1500);
-});
 
 // 表示は「実務者（全部表示）」固定。学習者モード切替ボタンは廃止（Bloomberg的に不要・三根さん指示2026-06-20）。
 document.body.classList.remove('mode-learner');

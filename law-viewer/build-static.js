@@ -1,8 +1,7 @@
 // 公開物のうち「事実」を含むものを、原本から作り直す（crawl.yml で fetcher・検証のあとに実行）。
 //   原本 = data/dataset.json（fetcher.js が毎回書く。件数・説明・更新頻度・配布先・利用条件）
 //          data/index.json（法令の一覧）
-//          www.finoject.com の支援領域の構造化データ（OfferCatalog #services）
-//   生成 = sitemap.xml / index.html の説明文・OGP・JSON-LD（build:meta の目印の間）/ llms.txt / data/services.json
+//   生成 = sitemap.xml / index.html の説明文・OGP・JSON-LD（build:meta の目印の間）/ llms.txt
 // 件数・名称・説明を手で書かない（2026-12-18 三根さん「いつもそうしろ」）。
 // 同じ原本からは常に同じ中身になる（実行時刻を入れない）＝原本が動かない回はコミットに差分が出ない。
 const fs = require('fs');
@@ -186,46 +185,6 @@ function buildLlms(ds, f) {
   return lines.join('\n');
 }
 
-// ---------- data/services.json（www の支援領域から） ----------
-async function buildServices() {
-  const r = await fetch(WWW, { headers: { 'User-Agent': 'finoject-deck-build/1.0' }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error('www の取得に失敗 HTTP ' + r.status);
-  const html = await r.text();
-  const out = [];
-  for (const m of html.matchAll(/<script\b[^>]*\btype=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
-    let j; try { j = JSON.parse(m[1]); } catch (e) { continue; }
-    const walk = o => {
-      if (!o || typeof o !== 'object') return;
-      if (Array.isArray(o)) { o.forEach(walk); return; }
-      if (o['@id'] === WWW + '#services' && Array.isArray(o.itemListElement)) {
-        for (const it of o.itemListElement) {
-          const s = it && (it.itemOffered || it);
-          if (s && typeof s.name === 'string' && s.name.trim() && typeof s.url === 'string' && /^https:\/\/www\.finoject\.com\/services\/[a-z0-9-]+\/$/.test(s.url)) out.push({ name: s.name, url: s.url });
-        }
-      }
-      Object.values(o).forEach(walk);
-    };
-    walk(j);
-  }
-  const uniq = [...new Map(out.map(s => [s.url, { name: s.name.trim(), url: s.url }])).values()];
-  if (uniq.length < 3) throw new Error('www の支援領域（#services）が読めない（' + uniq.length + '件）');
-  // index.html の relSvcKeys() が使う slug が www に全部あるか（改名・削除で黙ってリンクが消えないように）
-  const have = new Set(uniq.map(s => s.url.split('/').slice(-2, -1)[0]));
-  const missing = usedSlugs().filter(k => !have.has(k));
-  if (missing.length) console.log('::warning::www の支援領域に無い slug を index.html が使っている: ' + missing.join(', '));
-  return JSON.stringify({ source: WWW + '#services', services: uniq }, null, 2) + '\n';
-}
-
-function usedSlugs() {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const a = html.indexOf('function relSvcKeys(');
-  const b = a < 0 ? -1 : html.indexOf('\n}', a);
-  if (a < 0 || b < 0) { console.log('::warning::index.html に relSvcKeys が見つからない'); return []; }
-  const body = html.slice(a, b);
-  const lists = [...body.matchAll(/return\s*\[([^\]]*)\]/g)].map(m => m[1]).join(',');
-  return [...new Set([...lists.matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]))];
-}
-
 (async () => {
   const { ds, laws } = loadMasters();
   const f = facts(ds);
@@ -237,12 +196,6 @@ function usedSlugs() {
     ['index.html', ip, replaceMeta(fs.readFileSync(ip, 'utf8'), buildMeta(ds, f))],
     ['llms.txt', path.join(ROOT, 'llms.txt'), buildLlms(ds, f)]
   ];
-  // 支援領域は www が落ちていても本体の生成は止めない（前回の data/services.json を使い続ける）
-  try {
-    outs.push(['data/services.json', path.join(DATA, 'services.json'), await buildServices()]);
-  } catch (e) {
-    console.log('::warning::支援領域の取得に失敗（前回の data/services.json のまま）: ' + e.message);
-  }
   const changed = outs.filter(([, file, text]) => writeIfChanged(file, text)).map(([name]) => name);
   console.log(`✓ 原本から生成（法令${f.laws}本＋監督指針・事務ガイドライン${f.guides}本、sitemap ${sm.n}URL）。変更: ${changed.join(', ') || 'なし'}`);
 })().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
