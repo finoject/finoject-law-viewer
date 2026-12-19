@@ -1,6 +1,19 @@
 {
-  "generatedAt": "2026-12-18T10:47:18.175Z",
+  "generatedAt": "2026-12-19T01:39:27.109Z",
   "diffs": [
+    {
+      "law_id": "419AC0000000022",
+      "title": "犯罪による収益の移転防止に関する法律",
+      "group": "犯収法",
+      "type": "法律",
+      "to_updated": "2026-12-18T13:55:41+09:00",
+      "generatedAt": "2026-12-19T01:39:16.780Z",
+      "counts": {
+        "changed": 0,
+        "added": 3,
+        "deleted": 1
+      }
+    },
     {
       "law_id": "415CO0000000507",
       "title": "個人情報の保護に関する法律施行令",
@@ -206,19 +219,6 @@
       "counts": {
         "changed": 1,
         "added": 0,
-        "deleted": 0
-      }
-    },
-    {
-      "law_id": "419AC0000000022",
-      "title": "犯罪による収益の移転防止に関する法律",
-      "group": "犯収法",
-      "type": "法律",
-      "to_updated": "2026-07-28T11:27:01+09:00",
-      "generatedAt": "2026-08-11T23:21:47.092Z",
-      "counts": {
-        "changed": 0,
-        "added": 1,
         "deleted": 0
       }
     },
