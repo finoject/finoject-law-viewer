@@ -88,7 +88,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,62);
+assert.equal(external.length,63);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,5613);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -101,7 +101,13 @@ assert.equal(dest(2286)[0][0],rows[5729][0]);
 assert.equal(dest(5729)[0][0],'507M60000002021');
 for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json').references)){
   assert.ok(['施行期日','未特定'].includes(notes[id][0]));
-  assert.deepEqual(notes[id][2],refs);
+  const selected=individual.dateSelection[id];
+  if(selected){
+    assert.equal(notes[id][0],'施行期日');
+    assert.equal(selected.length,1);
+    assert.ok(refs.some(v=>JSON.stringify(v)===JSON.stringify(selected[0])));
+  }
+  assert.deepEqual(notes[id][2],selected||refs);
   for(const [number,title] of refs){
     assert.match(number,/^\d{10}$/);
     assert.match(title,/施行期日を定める政令 .*政令第\d+号$/);
@@ -132,3 +138,41 @@ for(const id of [4538,4548]){
 }
 assert.equal(dest(5393)[0][2],7);
 for(const id of [2290,4704,5437])assert.equal(dest(id).length,0);
+
+assert.equal(Object.keys(individual.dateSelection).length,23);
+for(const [id,num] of [[2612,100],[2613,347],[2614,246],[3109,187],[3110,63]]){
+  assert.ok(notes[id][2][0][1].endsWith('政令第'+num+'号'));
+}
+let receipts=0;
+assert.equal(Object.keys(individual.citations).length,1981);
+for(const [id,[[a,p,path,offset],proofs]] of Object.entries(individual.citations)){
+  const [k,i,para,,word,,targets]=rows[id];
+  assert.equal(notes[id][0],'条項の明示引用');
+  assert.equal(blocks[k][i].num,'第'+a.replace('_','条の').replaceAll('_','の')+(a.includes('_')?'':'条'));
+  assert.equal(+p,para);
+  assert.ok(typeof path==='string' && offset>=0);
+  assert.equal(targets.length,proofs.length);
+  for(const [j,[key,b,h]] of targets.entries()){
+    const [alias,term]=proofs[j];
+    const phrase=word+'で定める'+term;
+    assert.ok(alias && term && blocks[k][i].body.includes(phrase),'Source '+id);
+    const paragraphs=blocks[key][b].body.split(/\n(?=\d+[ 　])/);
+    assert.ok(paragraphs[h-1]?.includes(phrase),'Target '+id);
+    receipts++;
+  }
+}
+assert.equal(receipts,2084);
+for(const [id,num,p] of [[454,'第1条の4',1],[464,'第1条の7の4',1],[2069,'第59条',1],[2083,'第63条',1],[2912,'第7条',2],[2914,'第7条',3],[3143,'第4条',1],[3477,'第34条の50',1],[4502,'第15条',1],[4507,'第17条',6],[4511,'第17条',6]]){
+  assert.deepEqual(dest(id).map(d=>d.slice(1)),[[num,p]]);
+}
+console.log('Verified',receipts,'express citations');
+for(const [first,article] of [[5586,'23'],[5594,'26の4'],[5598,'26の9'],[5602,'26の14'],[5606,'26の20']]){
+  for(const offset of [0,1]){
+    assert.equal(notes[first+offset][0],'読替後');
+    assert.deepEqual(dest(first+offset),[['358M50000040040','第'+article.replace(/^[0-9]+/, '$&条'),5+offset]]);
+  }
+}
+for(const n of [5522,5525,5527,5528,5530])
+  assert.deepEqual(dest(n),[['503M60000002035','第6条',n===5527?1:2]]);
+for(const n of [4950,4951,4952])
+  assert.deepEqual(dest(n),[['416M60000002107','第61条',n-4949]]);

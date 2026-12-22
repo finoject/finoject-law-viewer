@@ -21,6 +21,17 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
  for idx,(kind,detail,targets) in data['updates'].items():
   n=int(idx)
   refs=notes.get(n,[])[2:]
+  if idx in data['dateSelection']:
+   selected=data['dateSelection'][idx]
+   if kind!='施行期日' or len(selected)!=1 or selected[0] not in refs[0]:
+    raise ValueError('Unexpected commencement order '+idx)
+   refs=[selected]
+  if kind=='条項の明示引用':
+   source,receipts=data['citations'][idx]
+   if len(receipts)!=len(targets) or not targets or str(out[n][2])!=source[1]:
+    raise ValueError('Invalid express reference '+idx)
+   if any(not alias or not phrase for alias,phrase in receipts):
+    raise ValueError('Missing definition or object '+idx)
   notes[n]=[kind,detail]+refs
   for special in ('supplement','court'):
    if idx in data[special]:
