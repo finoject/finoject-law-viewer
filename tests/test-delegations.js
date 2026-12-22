@@ -85,7 +85,7 @@ assert.equal(dest(5163)[0][2],7);
 assert.equal(dest(2286)[0][0],rows[5729][0]);
 assert.equal(dest(5729)[0][0],'507M60000002021');
 for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json').references)){
-  assert.equal(notes[id][0],'未特定');
+  assert.ok(['施行期日','未特定'].includes(notes[id][0]));
   assert.deepEqual(notes[id][2],refs);
   for(const [number,title] of refs){
     assert.match(number,/^\d{10}$/);
@@ -104,3 +104,9 @@ assert.deepEqual(dest(2654),dest(2683));
 for(const id of [1661,1684,5263])assert.deepEqual(dest(id),[['339CO0000000029','第1条',0],['339CO0000000029','第2条',0]]);
 for(const id of [4801,4802])assert.deepEqual(dest(id),[['339CO0000000028','第1条',0],['339CO0000000028','第2条',0]]);
 assert.equal(dest(3432)[0][2],3);
+assert.equal(notes[4398][0],'施行期日');
+assert.deepEqual(notes[4398][2].map(x=>x[0]),['0000140959']);
+assert.equal(notes[4247][2][0][0],'0000156561');
+assert.equal(notes[339][0],'未特定');
+assert.equal(notes[339][2],undefined);
+assert.equal(notes[4413][2].length,3);
