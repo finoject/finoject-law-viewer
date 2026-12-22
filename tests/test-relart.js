@@ -108,6 +108,41 @@ t('resolveRel が位置(seq)を返し、リンクに載せられる', () => {
   assert.strictEqual(typeof r.art, 'string', 'art は条番号の文字列であるべき');
 });
 
+// 横断検索と実務影響の逆引きで使うリンク。検索結果の順位と文書内の位置は異なる。
+const searchLinks = new Function(grab('searchLinks') + '; return searchLinks;')();
+t('附則だけが一致しても、本則・別表を含む元の文書での位置を渡す', () => {
+  const blocks = [
+    { t:'h' }, { num:'第2条' }, { num:'別表', ap:true },
+    { t:'h' }, { num:'第2条', cap:'廃止' }, { num:'第2条', cap:'経過措置' }
+  ];
+  const hits = searchLinks(SHIKIN, blocks, b=>!!b.cap);
+  assert.deepStrictEqual(hits.map(h=>new URLSearchParams(h.href).get('i')), ['2','3']);
+  assert.strictEqual(hits[0].b, blocks[4]);
+});
+t('収録全文書で、検索リンクが元のブロックを一意に指す', () => {
+  const dir = path.join(__dirname, '..', 'law-viewer-site', 'data');
+  const { laws } = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
+  for (const { law_id } of laws){
+    const { blocks } = JSON.parse(fs.readFileSync(path.join(dir, law_id+'.json'), 'utf8'));
+    const entries = blocks.filter(b=>b.t!=='h');
+    const hits = searchLinks(law_id, blocks, ()=>true);
+    assert.strictEqual(hits.length, entries.length);
+    const first = new Map();
+    hits.forEach(({ b, href }, i)=>{
+      const q = new URLSearchParams(href);
+      assert.strictEqual(b, entries[i]);
+      assert.strictEqual(q.get('law'), law_id);
+      assert.strictEqual(q.get('art'), b.num);
+      if (!first.has(b.num)) {
+        first.set(b.num, i);
+        assert.ok(!q.has('i'), '最初の出現は既存のURLを維持');
+      }
+      const target = q.has('i') ? Number(q.get('i')) : first.get(q.get('art'));
+      assert.strictEqual(target, i, law_id + ' ' + b.num);
+    });
+  }
+});
+
 // ---- 条ジャンプ(scrollTo)の安全側の挙動（2026-09-17 grok の再レビュー指摘への対応）----
 // 位置(i=)が指定されているのに該当要素が無いとき、番号一致で別の条へ黙って飛ばないこと。
 t('位置指定が外れたとき、同じ条番号が複数あるなら番号一致へ落とさない', () => {

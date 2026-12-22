@@ -1393,7 +1393,7 @@ async function openLaw(id, artNum, para, seq, fromHistory){
       if (!t) t = (seq!=null && hits.length > 1) ? null : hits[0];
       if (!t) return false;
       // 位置指定と番号が食い違う要素に当たったら採用しない（URLの i= が古い版のものだった場合）
-      if (seq!=null && t.dataset.num !== dec && hits.length) return false;
+      if (seq!=null && t.dataset.num !== dec) return false;
       t.classList.add('target');
       const pa = para && (t.querySelector('[id="'+CSS.escape(dec)+':p'+para+'"]') || document.getElementById(dec + ':p' + para));
       if (pa){ pa.classList.add('hit'); pa.scrollIntoView({block:'center'}); } else { t.scrollIntoView({block:'start'}); }
@@ -2313,6 +2313,23 @@ function setGScope(s){ gScope=s; renderGlobalResults(); }
 function toggleGChanged(){ gChangedOnly=!gChangedOnly; renderGlobalResults(); }
 function setGSort(s){ gSort=s; renderGlobalResults(); }
 function lawUpdated(l){ return ((cache[l.law_id]&&cache[l.law_id].updated)||l.updated||''); }   // e-Gov反映日（並べ替え/表示用）
+// 条番号だけのリンクは最初の同番号に着地する。2件目以降は文書内の位置も渡す。
+// renderDoc の data-di と同じく、見出しを除き、検索に一致しない条や別表も数える。
+function searchLinks(lawId, blocks, matches){
+  const seen = new Set(), hits = [];
+  let di = -1;
+  for (const b of blocks){
+    if (b.t === 'h') continue;
+    di++;
+    const repeated = seen.has(b.num);
+    seen.add(b.num);
+    if (!matches(b)) continue;
+    const href = '?law=' + encodeURIComponent(lawId) + '&art=' + encodeURIComponent(b.num)
+      + (repeated ? '&i=' + di : '');
+    hits.push({ b, href });
+  }
+  return hits;
+}
 // 横断検索の結果を、種別（法令/ガイドライン）・更新ありで絞り込んで描画（“多すぎる”を選別支援）
 function renderGlobalResults(){
   const q=gLastQ; if(!q) return;
@@ -2321,7 +2338,7 @@ function renderGlobalResults(){
   const rows=[]; let lawHits=0, guideHits=0;
   for (const l of orderedLaws()){
     const d=cache[l.law_id]; if(!d) continue;
-    const hits=d.blocks.filter(b=>b.t!=='h' && matchSearch(searchText(b), sq));
+    const hits=searchLinks(l.law_id, d.blocks, b=>matchSearch(searchText(b), sq));
     if(!hits.length) continue;
     const isGuide=(l.group==='ガイドライン');
     isGuide ? guideHits+=hits.length : lawHits+=hits.length;
@@ -2335,8 +2352,8 @@ function renderGlobalResults(){
     if(gChangedOnly && !r.changed) continue;
     const upd=lawUpdated(r.l).slice(0,10);
     html += `<div class="gsec"><span class="gtype">${esc(r.l.type||r.l.group||'')}</span>${esc(r.l.title)} <span>(${r.hits.length}件)</span>${upd?`<span class="gdate">${esc(upd)}</span>`:''}${r.changed?'<span class="gupd">更新</span>':''}</div>`;
-    for (const b of r.hits){ total++;
-      html += `<a class="ghit" href="?law=${r.l.law_id}&art=${encodeURIComponent(b.num)}" target="_blank" rel="noopener">`
+    for (const { b, href } of r.hits){ total++;
+      html += `<a class="ghit" href="${href}" target="_blank" rel="noopener">`
         + `<span class="gnum">${esc(b.num)}</span><span class="gcap">${esc(b.cap||'')}</span>`
         + `<span class="gsnip">${gSnippet(blockPlainText(b),sq.terms)}</span></a>`;   // 表セルだけに一致した別表でも文脈を出す
     }
@@ -2367,13 +2384,13 @@ async function reverseLookup(label){
   const re=tag.re; let html='', total=0, lawN=0;
   for (const l of orderedLaws()){
     const d=cache[l.law_id]; if(!d) continue;
-    const hits=d.blocks.filter(b=> b.t!=='h' && b.num && re.test(searchText(b)));
+    const hits=searchLinks(l.law_id, d.blocks, b=>b.num && re.test(searchText(b)));
     if(!hits.length) continue;
     lawN++;
     html += `<div class="gsec">${esc(l.title)} <span>(${hits.length}件)</span></div>`;
-    for (const b of hits){ total++;
+    for (const { b, href } of hits){ total++;
       const m=(b.body||'').match(re);
-      html += `<a class="ghit" href="?law=${l.law_id}&art=${encodeURIComponent(b.num)}" target="_blank" rel="noopener">`
+      html += `<a class="ghit" href="${href}" target="_blank" rel="noopener">`
         + `<span class="gnum">${esc(b.num)}</span><span class="gcap">${esc(b.cap||'')}</span>`
         + `<span class="gsnip">${m?gSnippet(b.body,[m[0]]):''}</span></a>`;
     }
