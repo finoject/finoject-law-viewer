@@ -50,8 +50,11 @@ const post = (bodyObj, headers) => new Request(AI, { method: 'POST',
 console.log('【/ai】');
 let r = await worker.fetch(new Request(AI), ENV);
 let j = await r.json();
-ok(j.deployed === '2026-12-04', 'GET のヘルスチェックが新しい版を返す', j.deployed);
+ok(j.deployed === '2026-12-23', 'GET のヘルスチェックが新しい版を返す', j.deployed);
 
+const origin = 'https://deck.finoject.com';
+const preflight = await worker.fetch(new Request(AI, { method:'OPTIONS', headers:{ origin, 'access-control-request-method':'POST', 'access-control-request-headers':'content-type' } }), ENV);
+ok(preflight.status === 204 && preflight.headers.get('access-control-allow-origin') === origin && preflight.headers.get('access-control-allow-headers').includes('content-type'), 'Deck 本番からの事前確認を許可');
 r = await worker.fetch(post({ task: 'zzz' }), ENV);
 ok(r.status === 400, '未知の task は400');
 
@@ -80,6 +83,11 @@ ok(JSON.parse(calls[0].init.body).model === 'claude-haiku-4-5', 'update は haik
 calls = [];
 await worker.fetch(post({ task: 'update', payload: { title: 'x', body: 'y' } }), ENV);
 ok(calls.length === 0, '同じ入力の2回目はキャッシュで上流を呼ばない');
+
+const deckReply = await worker.fetch(post({ task:'update', payload:{ title:'x', body:'y' } }, {origin}), ENV);
+ok(deckReply.headers.get('access-control-allow-origin') === origin && calls.length === 0, 'Deck 本番にキャッシュを返す');
+await worker.fetch(post({ task:'update', payload:{ title:'x', body:'y' } }), {...ENV, CLAUDE_MODEL:'alternate'});
+ok(calls.length === 1 && JSON.parse(calls[0].init.body).model === 'alternate', '同じ本文・同じタスクでもモデル変更後は再取得');
 
 // キャッシュ：モデルが違えば別のキー（briefing と update を取り違えない）
 const sameBody = { task: 'briefing', payload: { title: 'x', body: 'y' } };

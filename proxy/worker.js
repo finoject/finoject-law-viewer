@@ -21,7 +21,7 @@ const ALLOW = ['fsa.go.jp', 'boj.or.jp', 'jpx.co.jp', 'jsda.or.jp', 'jvcea.or.jp
 // /ai を叩けるオリジン。以前は '*' だったため、誰のサイトからでもブラウザ経由でこのWorkerの
 // Anthropic APIキーに課金できた。CORSはcurl等の非ブラウザ呼び出しを止めないので、
 // 下の入力サイズ上限・キャッシュ・（設定時の）レート制限と合わせて多層で抑える。
-const AI_ORIGINS = ['https://finoject.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];
+const AI_ORIGINS = ['https://deck.finoject.com', 'https://finoject.github.io', 'http://localhost:8080', 'http://127.0.0.1:8080'];
 const AI_BASE = { 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type, x-briefing-token', 'vary': 'origin' };
 function aiCors(request) {
   const o = request.headers.get('origin') || '';
@@ -45,7 +45,7 @@ async function handleAI(request, env) {
   const rawKey = (env && env.ANTHROPIC_API_KEY) || '';
   const KEY = rawKey.replace(/\s/g, '');   // 途中も含め全ての空白・改行を除去（"Invalid header value" 対策。APIキーに空白は含まれない）
   if (request.method === 'GET') {          // ブラウザで開ける簡易ヘルスチェック（鍵の内部情報は出さない）
-    return aiJson({ ok: true, deployed: '2026-12-04', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
+    return aiJson({ ok: true, deployed: '2026-12-23', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
   }
   if (request.method !== 'POST') return aiJson({ error: 'method not allowed' }, 405, null, CORS);
   if (!KEY) return aiJson({ error: 'ANTHROPIC_API_KEY not configured on the worker' }, 500, null, CORS);

@@ -71,7 +71,7 @@ t('リダイレクト後の最終URLも許可リストで検証している', ()
 // ---- 2026-09-17 codex の修正後レビューで指摘された点 ----
 t('キャッシュキーにモデルとプロンプト版を含めている', () => {
   assert.ok(/const PROMPT_REV = /.test(src), 'プロンプト版の定数がありません');
-  assert.ok(/const cacheSeed = `\$\{PROMPT_REV\}\|\$\{env\.CLAUDE_MODEL/.test(src),
+  assert.ok(/const cacheSeed = `\$\{PROMPT_REV\}\|\$\{MODEL\}\|\$\{rawBody\}/.test(src),
     'キャッシュキーが本文のハッシュだけです（モデル/プロンプトを変えても旧応答が返ります）');
   assert.ok(/digest\('SHA-256', new TextEncoder\(\)\.encode\(cacheSeed\)\)/.test(src),
     'ハッシュの対象が cacheSeed になっていません');
