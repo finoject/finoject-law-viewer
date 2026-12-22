@@ -65,15 +65,30 @@ assert.deepEqual(dest(5715),[['403M50000400049','第14条の2',1]]);
 assert.deepEqual(dest(1477),[['419M60000002052','第239条の2',2]]);
 assert.deepEqual(dest(1479),[['419M60000002052','第239条の2',1]]);
 assert.equal(dest(2977).length,5);
+const individual=require('../law-viewer/individual-links.json');
+assert.equal(Object.keys(individual.updates).length,3995);
+for(const [id,[kind,why,ts]] of Object.entries(individual.updates)){
+  assert.ok(why && !proof[id]);
+  assert.deepEqual(notes[id].slice(0,2),[kind,why]);
+  assert.deepEqual(rows[id][6],ts);
+}
+for(const type of ['court','supplement']){
+  for(const [id,data] of Object.entries(individual[type])){
+    assert.deepEqual(notes[id][3],[type,...data]);
+    if(type==='court')assert.match(data[2],/^https:\/\/www\.courts\.go\.jp\//);
+    else assert.ok(meta[data[0]] && data[1]>0 && data[2]);
+  }
+}
+for(const id of [1341,1342,1343])assert.deepEqual(dest(id),[['419M60000002052','第'+(176+id-1341)+'条',1]]);
 for (const [id, held] of Object.entries(require('../law-viewer/pending-links.json'))) {
   for(const candidate of held) {
-    const checked=require('../law-viewer/checked-links.json').updates[id];
+    const checked=individual.updates[id]||require('../law-viewer/checked-links.json').updates[id];
     if(checked?.[2].some(t=>JSON.stringify(t)===JSON.stringify(candidate))) continue;
     assert.ok(!rows[id][6].some(t=>JSON.stringify(t)===JSON.stringify(candidate)), 'Unreviewed link '+id);
   }
 }
 
-assert.equal(external.length,59);
+assert.equal(external.length,62);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,5613);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -110,3 +125,10 @@ assert.equal(notes[4247][2][0][0],'0000156561');
 assert.equal(notes[339][0],'未特定');
 assert.equal(notes[339][2],undefined);
 assert.equal(notes[4413][2].length,3);
+
+for(const id of [4538,4548]){
+  assert.equal(dest(id)[0][2],1);
+  assert.deepEqual(dest(id+1),[[...dest(id)[0].slice(0,2),2]]);
+}
+assert.equal(dest(5393)[0][2],7);
+for(const id of [2290,4704,5437])assert.equal(dest(id).length,0);

@@ -3,7 +3,7 @@
  // Saved occurrence IDs are pinned to the original 68 instruments. New IDs are append-only.
  const [meta,items,notes,headings,external,proof,syntax]=window.DeckMap, forward={},reverse={}, cache={},storage='deck.paths.'+Object.values(meta).slice(0,68).map(m=>m[1]).join('-');
  const status=n=>notes[n]?.[0]||proof[n]?.[0]||(items[n][6].length?'委任先候補':'未特定');
- const related=n=>['関連条文','引用項に差異'].includes(status(n));
+ const related=n=>['関連条文','引用項に差異','読替前','既存規定の参照'].includes(status(n));
  const unresolved=n=>['未特定','包括委任'].includes(status(n));
  const explanation=n=>{
    if(notes[n])return notes[n][1];
@@ -174,6 +174,23 @@
        scroll.querySelectorAll('.dgWord').forEach(v=>{if(+v.dataset.link===n)v.setAttribute('aria-expanded','true');v.onclick=()=>{const y=document.querySelector('#artbody [data-link="'+v.dataset.link+'"]');if(y)show(y,+v.dataset.link)}});
      }
      let copy=path.join(' → ')+'\n'+s+'\n'+url(src)+'\n'+status(n)+'　'+explanation(n);
+     const extra=notes[n]?.[3];
+     if(extra){
+       const [type,ref,arg,value]=extra;
+       const supp=type==='supplement';
+       if(supp)await get(ref);
+       if(!c.isConnected)return;
+       const box=el('div',c.box,null,'dgExtra');
+       const title=supp?meta[ref][2]+' 附則第'+arg+'項':ref;
+       el('h3',box,title);
+       el('div',box,supp?value:arg,'dgText');
+       if(supp)link(box,[ref]);
+       else{
+         const l=el('a',box,'裁判所（PDF）↗');
+         l.href=value;l.target='_blank';l.rel='noopener noreferrer';
+       }
+       copy+='\n→ '+title+'\n'+(supp?url([ref]):value);
+     }
      for(const r of targets){
        const [a,b,h]=r;
        let bs;
@@ -222,7 +239,7 @@
      try{const a=saved().filter(n=>items[n]);await Promise.all([...new Set(a.map(n=>items[n][0]))].map(get));list(b,a,'保存した委任')}catch(e){bar.textContent=e.message}
    });
    function inverse(host,inv,all=false){
-     return btn(host,(all?'法令全体の':'')+(inv.every(n=>related(n))?'関連元 ':inv.some(n=>proof[n]||status(n)==='引用・語句一致')?'委任元候補 ':'委任元 ')+inv.length,async b=>{
+     return btn(host,(all?'法令全体の':'')+(inv.every(n=>related(n))?'関連元 ':inv.some(n=>proof[n]||['引用・語句一致','条文照合','対応範囲','参照元経由'].includes(status(n)))?'委任元候補 ':'委任元 ')+inv.length,async b=>{
        try{
          await Promise.all([...new Set(inv.map(n=>items[n][0]))].map(get));
          list(b,inv,'参照元を選択');
