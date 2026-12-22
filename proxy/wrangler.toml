@@ -17,3 +17,5 @@ main = "worker.js"
 compatibility_date = "2026-06-19"
 account_id = "afe34b8f20e4ba69f16d4ebae0218bd3"
 workers_dev = true
+# 認証導入前の旧版も含め、個別バージョンの外部公開を無効にする。
+preview_urls = false
