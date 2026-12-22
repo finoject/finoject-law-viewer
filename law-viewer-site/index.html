@@ -686,6 +686,17 @@
   body.light .ai-by,body.light .ai-note,body.light .mksrc,body.light .feedmeta,body.light .grpdesc{ color:#6E7A85; }
   body.light .fchip,body.light .qsadd{ background:#fff; color:var(--accent); border-color:var(--line); }
   body.light .ghit:hover,body.light .qsadd:hover,body.light #toReg:hover,body.light .qschip:hover,body.light .gfchip:hover,body.light .fchipbtn:hover,body.light .law:hover{ background:#F7F7F5; }
+
+@media screen {
+  #artbody .art { --reading-pad: clamp(7px,1vw,14px); }
+  body[data-design="line"] #artbody .art { padding:18px var(--reading-pad);border-bottom:1px solid #8fa6ba55 }
+  body[data-design="line"] #artbody .art.target { background:rgba(48,183,157,.055);box-shadow:inset 3px 0 #269785;border-radius:3px }
+  body[data-design="line"].light #artbody .art.target { background:rgba(12,152,134,.025) }
+  body[data-design="frame"] #artbody .art { padding:17px var(--reading-pad);border:1px solid #8299b86b;margin:6px 0;border-radius:7px }
+  body[data-design="stripe"] #artbody .art { padding:18px var(--reading-pad) }
+  body[data-design="stripe"] #artbody .art:nth-child(even of .art):not(.target) { background-color:#719ac01a }
+  #articleStyle { font:inherit;color:inherit;border:1px solid #8ca4b7;padding:4px;background:var(--panel);border-radius:5px;max-width:100% }
+}
 </style>
 <!-- GA4。www.finoject.com と同じプロパティ（G-QF470VDT5F）で測る。
      別ドメインなので、www との行き来を1セッションで見るには
@@ -729,6 +740,12 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
         <button data-pa="more" title="一段戻す">＋ 戻す</button>
         <button data-pa="skel" title="基本構造（カッコ省略）｜ \ キー">基本構造</button>
         <span id="pctl-state"></span>
+        <select id="articleStyle" aria-label="条の区切り（全法令共通）" title="条の区切り（全法令共通）">
+          <option value="line">条の区切り　余白＋左線</option>
+          <option value="plain">条の区切り　罫線のみ</option>
+          <option value="frame">条の区切り　各条に枠</option>
+          <option value="stripe">条の区切り　交互に地色</option>
+        </select>
       </div>
     </header>
     <div id="doc"><div class="wrap"><div class="hint">← 法令選択</div></div></div>
@@ -1187,6 +1204,27 @@ function renderPortalTop(){
 const $ = s => document.querySelector(s);
 function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 
+// One reading preference across all documents. Preserve the visible article on change.
+const readingStyle=document.getElementById('articleStyle');
+try {
+  const v=localStorage.getItem('deck.readingStyle');
+  if(['plain','line','frame','stripe'].includes(v))readingStyle.value=v;
+} catch {}
+document.body.dataset.design=readingStyle.value;
+readingStyle.onchange=()=>{
+  const doc=document.getElementById('doc'), top=doc.getBoundingClientRect().top;
+  const arts=doc.querySelectorAll('#artbody .art');
+  let lo=0,hi=arts.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(arts[mid].getBoundingClientRect().bottom<=top) lo=mid+1; else hi=mid;
+  }
+  const anchor=arts[lo];
+  const y=anchor?.getBoundingClientRect().top;
+  document.body.dataset.design=readingStyle.value;
+  if(anchor)doc.scrollTop+=anchor.getBoundingClientRect().top-y;
+  try{localStorage.setItem('deck.readingStyle',readingStyle.value)}catch{}
+};
 async function boot(){
   try{ LAST_VISIT = localStorage.getItem('lastVisitTs'); localStorage.setItem('lastVisitTs', new Date().toISOString()); }catch(e){}   // 前回訪問時刻を控え、今回の訪問時刻を記録（以降の差分＝「未読」判定に使う）
   loadDataset();                 // 「About」用。待たない
