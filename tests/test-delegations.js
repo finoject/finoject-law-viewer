@@ -73,7 +73,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,57);
+assert.equal(external.length,59);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,5613);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -101,3 +101,6 @@ assert.deepEqual(dest(5620),dest(5618));
 assert.equal(dest(5621)[0][2],6);
 assert.equal(dest(3837)[0][1],'第226条');
 assert.deepEqual(dest(2654),dest(2683));
+for(const id of [1661,1684,5263])assert.deepEqual(dest(id),[['339CO0000000029','第1条',0],['339CO0000000029','第2条',0]]);
+for(const id of [4801,4802])assert.deepEqual(dest(id),[['339CO0000000028','第1条',0],['339CO0000000028','第2条',0]]);
+assert.equal(dest(3432)[0][2],3);
