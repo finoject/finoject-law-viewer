@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>finoject Financial Regulation Deck｜金融法令・金融庁監督指針の横断検索・改正差分データベース</title>
 <!-- build:meta:start（build-static.js が data/dataset.json から生成。手で直さない） -->
-<meta name="description" content="金融関係の法令32本と、金融庁の監督指針・事務ガイドライン7本（計39本）を条項単位で横断検索できる無料のデータベース。e-Gov法令API（デジタル庁）と金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
+<meta name="description" content="金融関係の法令40本と、金融庁の監督指針・事務ガイドライン7本（計47本）を条項単位で横断検索できる無料のデータベース。e-Gov法令API（デジタル庁）と金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="finoject Financial Regulation Deck">
 <meta property="og:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta property="og:description" content="法令32本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta property="og:description" content="法令40本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta property="og:url" content="https://deck.finoject.com/">
 <meta property="og:image" content="https://deck.finoject.com/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@finoject">
 <meta name="twitter:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta name="twitter:description" content="法令32本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta name="twitter:description" content="法令40本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta name="twitter:image" content="https://deck.finoject.com/ogp.png">
 <script type="application/ld+json">
 {
@@ -35,9 +35,9 @@
       "browserRequirements": "Requires JavaScript",
       "inLanguage": "ja",
       "isAccessibleForFree": true,
-      "description": "日本の金融関係の法令32本（法律・政令・内閣府令・命令・省令・規則）と、金融庁の監督指針・事務ガイドライン7本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
+      "description": "日本の金融関係の法令40本（法律・政令・内閣府令・規則・命令・省令）と、金融庁の監督指針・事務ガイドライン7本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
       "featureList": [
-        "法令・監督指針・事務ガイドライン39本の横断全文検索",
+        "法令・監督指針・事務ガイドライン47本の横断全文検索",
         "条文の入れ子のカッコを段階的に折り畳む表示",
         "1日3回の自動巡回による改正差分の検出と新旧対照",
         "日本の当局・自主規制機関の新着公表の一覧",
@@ -65,7 +65,7 @@
       "@type": "Dataset",
       "@id": "https://deck.finoject.com/#dataset",
       "name": "finoject Financial Regulation Deck データセット",
-      "description": "日本の金融規制の条文データ。法律・政令・内閣府令・命令・省令・規則と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と金融庁の公表ページ。1日3回更新している。",
+      "description": "日本の金融規制の条文データ。法律・政令・内閣府令・規則・命令・省令と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と金融庁の公表ページ。1日3回更新している。",
       "url": "https://deck.finoject.com/",
       "inLanguage": "ja",
       "isAccessibleForFree": true,
@@ -752,6 +752,9 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
   </main>
 </div>
 
+<link rel="stylesheet" href="./delegation.css">
+<script defer src="./delegation-data.js"></script>
+<script defer src="./delegation.js"></script>
 <script>
 const G_ORDER = ['金商法','資金決済','貸金業法','信託業法','金サ法','犯収法','外為法','銀行法','会社法','個人情報','ガイドライン'];
 // サイドバーのグループ見出しの表示名（内部キーG_ORDER/groupは変更しない＝LAW_OF等に影響させない）
@@ -773,6 +776,14 @@ const GDESC = {
 };
 // 各府令・施行令・ガイドラインの本文中「法」が指す親法令（law_id）。新規追加時はここに対応を足す。
 const LAW_OF = {
+  '422M60000002005':'421AC0000000059',
+  '422M60000002006':'421AC0000000059',
+  '422M60000002008':'421AC0000000059',
+  '422M60000012004':'421AC0000000059',
+  '422M60000012005':'421AC0000000059',
+  '505M60000002049':'421AC0000000059',
+  '505M60000042003':'421AC0000000059',
+  '508M60000002050':'421AC0000000059',
   '422CO0000000019':'421AC0000000059', '429M60000002007':'421AC0000000059', '422M60000002004':'421AC0000000059',
   '422M60000002003':'421AC0000000059', '505M60000002048':'421AC0000000059',
   '420CO0000000020':'419AC0000000022', '420M60000F5A001':'419AC0000000022',
@@ -1375,6 +1386,7 @@ function freshnessHtml(){
     : `<span class="fresh" title="この時刻に自動取得・反映しました">最終確認 ${jstStamp(g)} JST</span>`;
 }
 async function openLaw(id, artNum, para, seq, fromHistory){
+  window.DeckCloseDelegation?.();
   const tok = ++_navSeq;
   // 大きな法令は読み込み/描画に時間がかかるためローディング表示（キャッシュ済みなら出さない）
   if (!cache[id]){ $('#lawTitle').textContent='読み込み中…'; $('#exportBox').classList.add('hidden');   // 読み込み中に前の法令を書き出させない
@@ -1778,7 +1790,7 @@ function markGlossary(artEl){
   const art=artEl.dataset.num, sc=GLOSS_ARTSCOPE[art];
   const tns=[]; const w=document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT, { acceptNode(n){
     const p=n.parentElement; if(!p||!n.nodeValue) return NodeFilter.FILTER_REJECT;
-    if(p.closest('a,.gloss,mark,.cap,.el')) return NodeFilter.FILTER_REJECT;
+    if(p.closest('a,.gloss,mark,.cap,.el,.dgWord')) return NodeFilter.FILTER_REJECT;
     _glossRe.lastIndex=0; return _glossRe.test(n.nodeValue)? NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; } });
   let n; while((n=w.nextNode())) tns.push(n);
   for(const tn of tns){ const s=tn.nodeValue, frag=document.createDocumentFragment(); let last=0,m; _glossRe.lastIndex=0;
@@ -1917,6 +1929,7 @@ function renderDoc(kw){
                     + `<button id="navShow" title="条番号レールを表示">›</button>` : '';
   $('#doc').innerHTML = `<div class="wrap">${panel}${statusBar}<div id="lawview" class="hidden"></div>`
     + `<div id="artsplit"${navOpen?'':' class="navoff"'}>${navBox}<div id="artbody">${html}</div></div></div>`;
+  window.DeckDelegation?.(CUR,document.getElementById("artbody"));
   curMaxDepth = effMaxDepth(RPC);   // この描画での実効最大カッコ深さ（applyParenが使用）
   applyParen();          // カッコ折り畳み状態を再適用（CSSクラス1発）
   observeGloss();        // 定義語の遅延マーキング（表示中の条文だけ処理＝高速）
@@ -2034,6 +2047,7 @@ function homeSections(){
   ];
 }
 function showHome(){
+  window.DeckCloseDelegation?.();
   const secs = homeSections();
   let order = []; try{ order = JSON.parse(localStorage.getItem('homeOrder')||'[]'); }catch(e){}
   let hidden = []; try{ hidden = JSON.parse(localStorage.getItem('homeHidden')||'[]'); }catch(e){}

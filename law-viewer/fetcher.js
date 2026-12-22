@@ -21,6 +21,14 @@ const TARGETS = [
   { law_id:'422M60000002004', group:'資金決済', type:'内閣府令' }, // 資金移動業者に関する内閣府令
   { law_id:'422M60000002003', group:'資金決済', type:'内閣府令' }, // 前払式支払手段に関する内閣府令
   { law_id:'505M60000002048', group:'資金決済', type:'内閣府令' }, // 電子決済手段等取引業者に関する内閣府令
+  { law_id:'422M60000002005', group:'資金決済', type:'内閣府令' }, // 資金清算機関に関する内閣府令
+  { law_id:'422M60000002006', group:'資金決済', type:'内閣府令' }, // 認定資金決済事業者協会に関する内閣府令
+  { law_id:'422M60000002008', group:'資金決済', type:'内閣府令' }, // 資金移動業等の指定紛争解決機関に関する内閣府令
+  { law_id:'422M60000012004', group:'資金決済', type:'規則' }, // 前払式支払手段発行保証金規則
+  { law_id:'422M60000012005', group:'資金決済', type:'規則' }, // 資金移動業履行保証金規則
+  { law_id:'505M60000002049', group:'資金決済', type:'内閣府令' }, // 為替取引分析業者に関する内閣府令
+  { law_id:'505M60000042003', group:'資金決済', type:'命令' }, // 為替取引分析業者に関する命令
+  { law_id:'508M60000002050', group:'資金決済', type:'内閣府令' }, // 電子決済手段・暗号資産サービス仲介業者に関する内閣府令
   { law_id:'358AC1000000032', group:'貸金業法', type:'法律' },     // 貸金業法（昭和58年法律第32号。ID6文字目は1）
   { law_id:'358CO0000000181', group:'貸金業法', type:'政令' },     // 貸金業法施行令
   { law_id:'358M50000040040', group:'貸金業法', type:'省令' },     // 貸金業法施行規則
@@ -509,6 +517,32 @@ function fetchGuidelines(prevRec, nowIso, laws, changed, report){
   }
 }
 
+// Keep supporting texts outside the sidebar/search index. A new revision must
+// pass the browser's pinned-version check before any old mapping can be used.
+function refreshDelegates(){
+  const folder=path.join(DATA,'delegates');
+  fs.mkdirSync(folder,{recursive:true});
+  const lines=fs.readFileSync(path.join(__dirname,'linked.txt'),'utf8').trim().split(/\r?\n/);
+  for(const line of lines){
+    for(const id of line.trim().split(/\s+/).slice(1)){
+      const dest=path.join(folder,id+'.json');
+      try{
+        const j=JSON.parse(curlText(API+'/law_data/'+id+'?response_format=json',2,true));
+        const ri=j.revision_info;
+        if(j.law_info?.law_id!==id||!ri?.law_revision_id||!ri.law_title)throw Error('invalid revision');
+        const old=fs.existsSync(dest)?JSON.parse(fs.readFileSync(dest,'utf8')):{};
+        if(old.revision_id===ri.law_revision_id)continue;
+        const blocks=extractBlocks(j.law_full_text);
+        const article_count=blocks.filter(b=>b.t==='a'&&!b.ap).length;
+        if(!article_count)throw Error('empty law');
+        fs.writeFileSync(dest, JSON.stringify({...old,law_id:id,title:ri.law_title,
+          revision_id:ri.law_revision_id,updated:ri.updated,article_count,blocks}));
+        console.warn('::warning::委任先の改正を検出。対応関係の再確認が必要 '+id);
+      }catch(e){console.warn('::warning::参照用法令の取得に失敗 '+id);}
+    }
+  }
+}
+
 function main(){
   if (!fs.existsSync(DATA)) fs.mkdirSync(DATA, { recursive:true });
   const idxPath = path.join(DATA, 'index.json');
@@ -551,6 +585,7 @@ function main(){
     }
   }
 
+  refreshDelegates();
   // 金融庁 事務ガイドライン（PDF）を取得して統合
   fetchGuidelines(prevRec, nowIso, laws, changed, report);
   // 金融庁 監督指針（HTML章ページ）を取得して統合
