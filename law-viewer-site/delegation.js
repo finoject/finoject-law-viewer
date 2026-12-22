@@ -1,16 +1,17 @@
 (() => {
  if(!window.DeckMap||window.DeckMap.length!==7)return;
- const [meta,items,notes,headings,external,proof,syntax]=window.DeckMap, forward={},reverse={}, cache={},storage='deck.paths.'+Object.values(meta).map(m=>m[1]).join('-');
+ // Saved occurrence IDs are pinned to the original 68 instruments. New IDs are append-only.
+ const [meta,items,notes,headings,external,proof,syntax]=window.DeckMap, forward={},reverse={}, cache={},storage='deck.paths.'+Object.values(meta).slice(0,68).map(m=>m[1]).join('-');
  const status=n=>notes[n]?.[0]||proof[n]?.[0]||(items[n][6].length?'委任先候補':'未特定');
  const unresolved=n=>['未特定','包括委任'].includes(status(n));
  const explanation=n=>{
    if(notes[n])return notes[n][1];
    const r=items[n];
    if(proof[n]){
-     const why=status(n)==='関連条文'?'引用元が一致した関連条文です。委任先とは限りません。':'受け側の引用条項と委任語句から機械的に抽出した候補です。';
+     const why=status(n)==='引用・語句一致'?'受け側の引用条項と委任語句、前後の文言を機械照合した候補です。適用条件は本文をご確認ください。':status(n)==='読替規定候補'?'同じ条項を受ける読替規定の候補です。':status(n)==='関連条文'?'引用元が一致した関連条文です。委任先とは限りません。':'受け側の引用条項と委任語句から機械的に抽出した候補です。';
      return why+'　照合箇所　'+[...new Set(proof[n][1])].join('、');
    }
-   if(r[6].length)return '';
+   if(r[6].length)return '条文の内容を照合した候補です。適用範囲と例外は原文をご確認ください。';
    if(r[7])return '附則の施行期日・経過措置等です。同番号の本則には結び付けていません。';
    if(r[3])return '表中の語句です。読替え前後などの関係を特定できないため、候補を表示していません。';
    return '収録資料と追加で照合した関連法令から、対応条文を絞り込めませんでした。';
@@ -19,7 +20,7 @@
  const key=(k,i)=>k+':'+i;
  const add=(m,x,n)=>(m[x]??=[]).push(n);
  items.forEach(([k,i,,,,,ts],n)=>{
-   add(forward,key(k,i),n);
+   if(n===5727||n===5728)(forward[key(k,i)]??=[]).unshift(n);else add(forward,key(k,i),n);
    for(const [a,b] of ts)if(!reverse[key(a,b)]?.includes(n))add(reverse,key(a,b),n);
  });
  const panel=document.createElement('aside');
@@ -78,7 +79,7 @@
  function word(host,n){
    const r=items[n],x=btn(host,r[4],()=>show(x,n),'dgWord');
    x.dataset.link=n;x.title=status(n)==='未特定'?'未特定の理由を表示':status(n)+'を表示';
-   if(unresolved(n))x.dataset.missing='';
+   if(unresolved(n)||status(n)==='関連条文')x.dataset.missing='';
    x.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches&&!panel.children.length)timer=setTimeout(()=>show(x,n,true),360)};
    x.onmouseleave=()=>clearTimeout(timer);
    return x;
@@ -132,14 +133,14 @@
      results.replaceChildren();
      for(const n of nums){
        const [k,i,p,t,,s,ts,sup]=items[n];
-       if(mode==='保存'&&!saved().includes(n)||mode==='未特定'&&!unresolved(n)||mode==='再委任'&&!ts.some(([a,b,r])=>forward[key(a,b)]?.some(j=>(!r||items[j][2]===r)&&items[j][6].length)))continue;
+       if(mode==='保存'&&!saved().includes(n)||mode==='未特定'&&!unresolved(n)||mode==='関連条文'&&status(n)!=='関連条文'||mode==='再委任'&&!ts.some(([a,b,r])=>forward[key(a,b)]?.some(j=>(!r||items[j][2]===r)&&items[j][6].length)))continue;
        const label=name([k,i,p])+(t?' 表':'')+' ｜'+status(n);
        if(!(label+s).includes(q.value))continue;
        const row=btn(results,label,b=>show(b,n),'dgCtrl dgRow');el('small',row,s);
      }
      if(!results.children.length)el('p',results,'該当なし');
    }
-   for(const f of ['すべて','再委任','未特定','保存'])btn(filters,f,()=>{mode=f;draw()});
+   for(const f of ['すべて','再委任','関連条文','未特定','保存'])btn(filters,f,()=>{mode=f;draw()});
    q.oninput=draw;draw();q.focus();
  }
  async function show(x,n,hover=false){
@@ -160,7 +161,7 @@
      const path=x.closest('.dgText')?.path||[label];
      if(x.closest('#artbody .art')&&targets.length){
        const origin=el('div',c,null,'dgOrigin dgCard');
-       el('header',origin,'委任元');
+       el('header',origin,status(n)==='関連条文'?'参照元':'委任元');
        const scroll=el('div',origin,null,'dgScroll');
        el('h3',scroll,label);body(scroll,cache[k][i],k,i,p);
        scroll.querySelectorAll('.dgWord').forEach(v=>{if(+v.dataset.link===n)v.setAttribute('aria-expanded','true');v.onclick=()=>{const y=document.querySelector('#artbody [data-link="'+v.dataset.link+'"]');if(y)show(y,+v.dataset.link)}});
@@ -208,7 +209,7 @@
    const nums=items.map((r,n)=>n).filter(n=>items[n][0]===k);
    if(nums.length){
      btn(bar,'委任先一覧 '+nums.length,b=>list(b,nums,'委任先一覧'));
-     el('span',bar,'緑の下線で委任先などを表示　茶色は未特定・包括委任');
+     el('span',bar,'緑の下線で委任先などを表示　茶色は未特定・包括委任・関連条文');
    }
    btn(bar,'保存した委任',async b=>{
      try{const a=saved().filter(n=>items[n]);await Promise.all([...new Set(a.map(n=>items[n][0]))].map(get));list(b,a,'保存した委任')}catch(e){bar.textContent=e.message}

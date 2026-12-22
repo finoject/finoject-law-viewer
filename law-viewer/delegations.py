@@ -57,6 +57,8 @@ from crosslinks import extend
 extras,audit,stats,pattern=extend(meta,out,notes,headings)
 for k,c in stats.items():print(meta[k][2][:9],sum(c.values()),c['条項照合候補'],c['関連条文'])
 brief={j:[kind, [a[0] for a in v]] for j,(kind,v) in audit.items()}
+from review import review
+pattern=review(meta,out,notes,headings,extras,brief,pattern)
 (site/'delegation-data.js').write_text('window.DeckMap='+json.dumps([meta,out,notes,headings,sorted(extras),brief,pattern],ensure_ascii=False,separators=(',',':'))+';\n')
 for kind in ['本則','附則','表']:
  a=[r for r in out if ('表' if r[3] else '附則' if r[7] else '本則')==kind]

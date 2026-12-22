@@ -311,6 +311,11 @@ function extractBlocks(root){
       return;
     }
     if (APPDX_LABEL[tag]){ blocks.push(appdxBlock(n, tag)); return; }   // 別表・様式等（内部に条文は無いので降りない）
+    // Some short instruments consist of paragraphs without numbered articles.
+    if(tag==='MainProvision' && n.children?.some(c=>c.tag==='Paragraph') && n.children.every(c=>c.tag==='Paragraph')){
+      walk({tag:'Article',children:[{tag:'ArticleTitle',children:['本則']},...n.children]});
+      return;
+    }
     if (tag === 'Article'){
       const at  = (n.children||[]).find(c => c && c.tag === 'ArticleTitle');
       const cap = (n.children||[]).find(c => c && c.tag === 'ArticleCaption');
