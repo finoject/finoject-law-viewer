@@ -4,13 +4,7 @@
 //   cd ~/Vault/ClaudeCode/finoject-law-viewer && node proxy/worker.test.mjs
 //   最後の行が「失敗 0」なら合格。失敗が出たらデプロイしない。
 //
-// worker.js は ES module（export default）だが、このディレクトリに package.json を置くと
-// wrangler の扱いが変わるので置いていない。拡張子 .js のままでは Node が CommonJS として
-// 読むため、ファイルを読んで data: URL として import している。
-import fs from 'node:fs';
-
-const SRC = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
-const worker = (await import('data:text/javascript;base64,' + Buffer.from(SRC).toString('base64'))).default;
+import worker from './worker.js';
 
 let fail = 0, pass = 0;
 const ok = (cond, name, extra) => { if (cond) { pass++; console.log('  OK   ' + name); }
@@ -50,7 +44,7 @@ const post = (bodyObj, headers) => new Request(AI, { method: 'POST',
 console.log('【/ai】');
 let r = await worker.fetch(new Request(AI), ENV);
 let j = await r.json();
-ok(j.deployed === '2026-12-23', 'GET のヘルスチェックが新しい版を返す', j.deployed);
+ok(j.deployed === '2026-12-23b', 'GET のヘルスチェックが新しい版を返す', j.deployed);
 
 const origin = 'https://deck.finoject.com';
 const preflight = await worker.fetch(new Request(AI, { method:'OPTIONS', headers:{ origin, 'access-control-request-method':'POST', 'access-control-request-headers':'content-type' } }), ENV);
@@ -64,6 +58,13 @@ r = await worker.fetch(post({ task: 'briefing', payload: { weekLabel: 'W1' } }),
 ok(r.status === 403, 'BRIEFING_TOKEN 不一致は403');
 ok(calls.length === 0, '403のとき上流を呼んでいない');
 
+for (const headers of [{}, {'x-briefing-token':'invalid'}]) {
+  const noSecret = {ANTHROPIC_API_KEY:'test'};
+  r=await worker.fetch(post({task:'briefing',payload:{}},headers),noSecret);
+  ok(r.status===403 && !calls.length,'シークレット未設定でも認証必須');
+  r=await worker.fetch(new Request('https://w.example.com/briefing/auth',{method:'POST',headers}),noSecret);
+  ok(r.status===403 && !calls.length,'検証ルートも同じ認証を要求');
+}
 // briefing: トークン一致
 calls = [];
 r = await worker.fetch(post({ task: 'briefing', payload: { weekLabel: 'W1', overseas: [{ t: 1 }] } }, { 'x-briefing-token': 'tok123' }), ENV);

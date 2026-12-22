@@ -21,3 +21,11 @@ const PROXY_BASE = 'https://finoject-proxy.xxxx.workers.dev';
 
 ## セキュリティ
 オープンプロキシ化を防ぐため、中継先は監視対象6機関のドメイン（`fsa.go.jp`/`boj.or.jp`/`jpx.co.jp`/`jsda.or.jp`/`jvcea.or.jp`/`jicpa.or.jp`）のみに制限している。他ドメインは 403。
+
+## Chaindetective 週次の認証
+
+金曜定例は母艦で収集のみを実行し、原稿作成後にSlack連携から投稿する。Workerの週次生成を使うのは手動予備の finoject/finoject-reg-monitor の chaindetective-weekly.yml。定例と同時に投稿しない。
+
+GitHub Actions が都度発行する OIDC トークンを Worker が検証する。固定の BRIEFING_TOKEN は本番では不要。手動予備の接続だけ確認するときは main で auth_only と dry_run を両方 true にし、収集・生成・投稿のステップが skipped であることを確認する。認証確認先は POST /briefing/auth。成功時は204、認証不可なら403。通常の要約・条文解説は対象外。
+
+更新前は proxy で npm ci、node briefing-auth.test.mjs、node worker.test.mjs を実行する。

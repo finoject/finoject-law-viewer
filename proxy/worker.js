@@ -1,3 +1,4 @@
+import { allowBriefing } from './briefing-auth.js';
 // finoject 法令ビューア用 ページ埋め込みプロキシ（Cloudflare Worker・無料枠で動作）
 // 目的: 金融庁・日銀・JPX 等は X-Frame-Options: SAMEORIGIN で iframe 埋め込みを拒否するため、
 //       このプロキシ経由で取得し、埋め込み拒否ヘッダを除去して同オリジンで返すことで、
@@ -45,7 +46,7 @@ async function handleAI(request, env) {
   const rawKey = (env && env.ANTHROPIC_API_KEY) || '';
   const KEY = rawKey.replace(/\s/g, '');   // 途中も含め全ての空白・改行を除去（"Invalid header value" 対策。APIキーに空白は含まれない）
   if (request.method === 'GET') {          // ブラウザで開ける簡易ヘルスチェック（鍵の内部情報は出さない）
-    return aiJson({ ok: true, deployed: '2026-12-23', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
+    return aiJson({ ok: true, deployed: '2026-12-23b', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
   }
   if (request.method !== 'POST') return aiJson({ error: 'method not allowed' }, 405, null, CORS);
   if (!KEY) return aiJson({ error: 'ANTHROPIC_API_KEY not configured on the worker' }, 500, null, CORS);
@@ -65,12 +66,8 @@ async function handleAI(request, env) {
   if (task !== 'update' && task !== 'article' && task !== 'briefing') return aiJson({ error: 'unknown task' }, 400, null, CORS);
   // briefing 以外は従来どおり64KBで切る。ブラウザから来る update / article はこの枠で十分。
   if (task !== 'briefing' && rawBytes.length > AI_MAX_BODY_BYTES) return aiJson({ error: 'payload too large' }, 413, null, CORS);
-  // briefing は高価なモデルを最大2500トークン使う。Worker secret に BRIEFING_TOKEN を設定して
-  // あるときだけ、一致するヘッダを要求する（未設定なら従来どおり通す＝設定するまで動かなくなることはない）。
-  // ★キャッシュ参照より前に置く。後ろに置くと、トークンを持たない相手に前回のレポートが返る。
-  // 秘密の値は登録時に改行が混ざりやすい。ANTHROPIC_API_KEY と同じく前後の空白を落としてから比べる。
-  const wantToken = ((env && env.BRIEFING_TOKEN) || '').trim();
-  if (task === 'briefing' && wantToken && (request.headers.get('x-briefing-token') || '').trim() !== wantToken) {
+  // 認証はキャッシュ照会・AI呼び出しより先に行う。
+  if (task === 'briefing' && !(await allowBriefing(request, env))) {
     return aiJson({ error: 'forbidden' }, 403, null, CORS);
   }
   let MODEL = (env && env.CLAUDE_MODEL) || 'claude-haiku-4-5';   // 既定は最安の Haiku（短い要約/解説に十分）。品質を上げたい時は CLAUDE_MODEL=claude-sonnet-4-6 等を設定
@@ -114,7 +111,7 @@ async function handleAI(request, env) {
     maxTokens = 800;
   } else if (task === 'briefing') {
     // このtaskだけ高コストのモデル(sonnet)を最大2500トークン使う。入口の守りは3つ。
-    // ① 上の BRIEFING_TOKEN 検査（キャッシュ参照より前）② RATE_LIMITER バインディング（設定時）
+    // ① 上の認証（キャッシュ参照より前）② RATE_LIMITER バインディング（設定時）
     // ③ 下の brief() による件数・文字数の頭打ち。CORSの許可オリジン制限はブラウザにしか効かないので、
     //    サーバから叩かれるこの task では数に入れない。
     // Chaindetective（クリプト・ステーブルコインのAML共同センター構想）向け週次ブリーフィング。
@@ -243,6 +240,10 @@ async function handleAI(request, env) {
 export default {
   async fetch(request, env) {
     const reqUrl = new URL(request.url);
+    if (reqUrl.pathname === '/briefing/auth' && request.method === 'POST') {
+      return new Response(null, { status: (await allowBriefing(request, env)) ? 204 : 403,
+        headers: { 'cache-control': 'no-store' } });
+    }
     if (reqUrl.pathname === '/ai') return handleAI(request, env);   // AI解説（Claude）
     const target = reqUrl.searchParams.get('url');
     if (!target) return new Response('missing ?url=', { status: 400 });
