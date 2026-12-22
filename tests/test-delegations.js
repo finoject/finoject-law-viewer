@@ -26,7 +26,7 @@ for (const [n,[k,i,p,t,word,context,targets,sup]] of rows.entries()){
     if(q>1)assert.match(blocks[a][b].body,new RegExp('^'+q+'[ 　]','m'));
   }
 }
-assert.equal(rows.length,5729);
+assert.equal(rows.length,5738);
 assert.equal(Object.keys(meta).length-external.length,40);
 for(const k of Object.keys(meta))assert.ok(rows.some(r=>r[0]===k||r[6].some(x=>x[0]===k)),meta[k][2]);
 function route(k,num,p,word){
@@ -66,5 +66,38 @@ assert.deepEqual(dest(1477),[['419M60000002052','第239条の2',2]]);
 assert.deepEqual(dest(1479),[['419M60000002052','第239条の2',1]]);
 assert.equal(dest(2977).length,5);
 for (const [id, held] of Object.entries(require('../law-viewer/pending-links.json'))) {
-  for(const candidate of held) assert.ok(!rows[id][6].some(t=>JSON.stringify(t)===JSON.stringify(candidate)), 'Unreviewed link '+id);
+  for(const candidate of held) {
+    const checked=require('../law-viewer/checked-links.json').updates[id];
+    if(checked?.[2].some(t=>JSON.stringify(t)===JSON.stringify(candidate))) continue;
+    assert.ok(!rows[id][6].some(t=>JSON.stringify(t)===JSON.stringify(candidate)), 'Unreviewed link '+id);
+  }
 }
+
+assert.equal(external.length,57);
+assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,5613);
+assert.equal(dest(1216).length,18);
+assert.equal(dest(1224).length,13);
+for(const j of [3012,3013,3014])assert.deepEqual(dest(j),[['420CO0000000020','第12条',j-3011]]);
+for(const j of [4201,4202,4203,4204,4205,4206,4207])assert.equal(dest(j)[0][1],'第220条');
+assert.equal(notes[4912][0],'引用項に差異');
+assert.equal(dest(5091).length,1);
+assert.equal(dest(5163)[0][2],7);
+assert.equal(dest(2286)[0][0],rows[5729][0]);
+assert.equal(dest(5729)[0][0],'507M60000002021');
+for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json').references)){
+  assert.equal(notes[id][0],'未特定');
+  assert.deepEqual(notes[id][2],refs);
+  for(const [number,title] of refs){
+    assert.match(number,/^\d{10}$/);
+    assert.match(title,/施行期日を定める政令 .*政令第\d+号$/);
+  }
+}
+assert.equal(dest(715).length,2);
+assert.equal(dest(716)[0][1],'第18条の2');
+assert.equal(dest(4586)[0][2],6);
+assert.equal(dest(4588)[0][2],7);
+assert.deepEqual(dest(5619),dest(5618));
+assert.deepEqual(dest(5620),dest(5618));
+assert.equal(dest(5621)[0][2],6);
+assert.equal(dest(3837)[0][1],'第226条');
+assert.deepEqual(dest(2654),dest(2683));

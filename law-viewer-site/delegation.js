@@ -3,12 +3,13 @@
  // Saved occurrence IDs are pinned to the original 68 instruments. New IDs are append-only.
  const [meta,items,notes,headings,external,proof,syntax]=window.DeckMap, forward={},reverse={}, cache={},storage='deck.paths.'+Object.values(meta).slice(0,68).map(m=>m[1]).join('-');
  const status=n=>notes[n]?.[0]||proof[n]?.[0]||(items[n][6].length?'委任先候補':'未特定');
+ const related=n=>['関連条文','引用項に差異'].includes(status(n));
  const unresolved=n=>['未特定','包括委任'].includes(status(n));
  const explanation=n=>{
    if(notes[n])return notes[n][1];
    const r=items[n];
    if(proof[n]){
-     const why=status(n)==='引用・語句一致'?'受け側の引用条項と委任語句、前後の文言を機械照合した候補です。適用条件は本文をご確認ください。':status(n)==='読替規定候補'?'同じ条項を受ける読替規定の候補です。':status(n)==='関連条文'?'引用元が一致した関連条文です。委任先とは限りません。':'受け側の引用条項と委任語句から機械的に抽出した候補です。';
+     const why=status(n)==='引用・語句一致'?'受け側の引用条項と委任語句、前後の文言を機械照合した候補です。適用条件は本文をご確認ください。':status(n)==='読替規定候補'?'同じ条項を受ける読替規定の候補です。':related(n)?'引用元が一致した関連条文です。委任先とは限りません。':'受け側の引用条項と委任語句から機械的に抽出した候補です。';
      return why+'　照合箇所　'+[...new Set(proof[n][1])].join('、');
    }
    if(r[6].length)return '条文の内容を照合した候補です。適用範囲と例外は原文をご確認ください。';
@@ -79,7 +80,7 @@
  function word(host,n){
    const r=items[n],x=btn(host,r[4],()=>show(x,n),'dgWord');
    x.dataset.link=n;x.title=status(n)==='未特定'?'未特定の理由を表示':status(n)+'を表示';
-   if(unresolved(n)||status(n)==='関連条文')x.dataset.missing='';
+   if(unresolved(n)||related(n))x.dataset.missing='';
    x.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches&&!panel.children.length)timer=setTimeout(()=>show(x,n,true),360)};
    x.onmouseleave=()=>clearTimeout(timer);
    return x;
@@ -133,7 +134,7 @@
      results.replaceChildren();
      for(const n of nums){
        const [k,i,p,t,,s,ts,sup]=items[n];
-       if(mode==='保存'&&!saved().includes(n)||mode==='未特定'&&!unresolved(n)||mode==='関連条文'&&status(n)!=='関連条文'||mode==='再委任'&&!ts.some(([a,b,r])=>forward[key(a,b)]?.some(j=>(!r||items[j][2]===r)&&items[j][6].length)))continue;
+       if(mode==='保存'&&!saved().includes(n)||mode==='未特定'&&!unresolved(n)||mode==='関連条文'&&!related(n)||mode==='再委任'&&!ts.some(([a,b,r])=>forward[key(a,b)]?.some(j=>(!r||items[j][2]===r)&&items[j][6].length)))continue;
        const label=name([k,i,p])+(t?' 表':'')+' ｜'+status(n);
        if(!(label+s).includes(q.value))continue;
        const row=btn(results,label,b=>show(b,n),'dgCtrl dgRow');el('small',row,s);
@@ -156,12 +157,18 @@
      const jump=(h,r)=>external.includes(meta[r[0]][0])?el('small',h,'参照用法令（一覧外）'):btn(h,'本文へ',()=>{dismiss();openLaw(meta[r[0]][0],cache[r[0]][r[1]]?.num,r[2]||null,r[1]<0?null:r[1])});
      jump(a,src);link(a,src);
      if(explanation(n))el('p',c.box,explanation(n));
+     for(const [id,title] of notes[n]?.[2]||[]){
+       if(!/^\d{10}$/.test(id))continue;
+       const l=el('a',el('p',c.box),'索引候補　'+title+'（国立国会図書館 ↗）');
+       l.href='https://hourei.ndl.go.jp/simple/detail?lawId='+id;
+       l.target='_blank';l.rel='noopener noreferrer';
+     }
      if(status(n)==='未特定')el('small',c.box,'対応条文の存在を否定するものではありません。');
      if(targets.some(t=>t[0]==='X'))el('p',c.box,'法第63条の41第2項により、第2条第21項第1号の行為を業として行う場合は共同命令、それ以外は内閣府令。');
      const path=x.closest('.dgText')?.path||[label];
      if(x.closest('#artbody .art')&&targets.length){
        const origin=el('div',c,null,'dgOrigin dgCard');
-       el('header',origin,status(n)==='関連条文'?'参照元':'委任元');
+       el('header',origin,related(n)?'参照元':'委任元');
        const scroll=el('div',origin,null,'dgScroll');
        el('h3',scroll,label);body(scroll,cache[k][i],k,i,p);
        scroll.querySelectorAll('.dgWord').forEach(v=>{if(+v.dataset.link===n)v.setAttribute('aria-expanded','true');v.onclick=()=>{const y=document.querySelector('#artbody [data-link="'+v.dataset.link+'"]');if(y)show(y,+v.dataset.link)}});
@@ -215,7 +222,7 @@
      try{const a=saved().filter(n=>items[n]);await Promise.all([...new Set(a.map(n=>items[n][0]))].map(get));list(b,a,'保存した委任')}catch(e){bar.textContent=e.message}
    });
    function inverse(host,inv,all=false){
-     return btn(host,(all?'法令全体の':'')+(inv.every(n=>status(n)==='関連条文')?'関連元 ':inv.some(n=>proof[n])?'委任元候補 ':'委任元 ')+inv.length,async b=>{
+     return btn(host,(all?'法令全体の':'')+(inv.every(n=>related(n))?'関連元 ':inv.some(n=>proof[n]||status(n)==='引用・語句一致')?'委任元候補 ':'委任元 ')+inv.length,async b=>{
        try{
          await Promise.all([...new Set(inv.map(n=>items[n][0]))].map(get));
          list(b,inv,'参照元を選択');

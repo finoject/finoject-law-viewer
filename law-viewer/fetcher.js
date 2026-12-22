@@ -528,6 +528,8 @@ function refreshDelegates(){
   const folder=path.join(DATA,'delegates');
   fs.mkdirSync(folder,{recursive:true});
   const lines=fs.readFileSync(path.join(__dirname,'linked.txt'),'utf8').trim().split(/\r?\n/);
+  const checked=JSON.parse(fs.readFileSync(path.join(__dirname,'checked-links.json'),'utf8'));
+  lines.push('checked '+Object.keys(checked.additional).join(' '));
   for(const line of lines){
     for(const id of line.trim().split(/\s+/).slice(1)){
       const dest=path.join(folder,id+'.json');
