@@ -406,6 +406,13 @@ for(const id of [6237,6319,6334,6378,6415]){
   assert.ok(notes[id][4].some(([,url])=>url.includes('/415M60000400008/')));
   assert.deepEqual(dest(id),[]);
 }
+for(const id of [5617,5622,5677,5678]){
+  assert.deepEqual(dest(id),[]);
+  assert.ok(notes[id][4].filter(([,url])=>url.startsWith('https://www.boj.or.jp/about/services/tame/youshiki/')).length>=2);
+}
+assert.match(notes[5617][1],/第15項第2号/);
+assert.match(notes[5622][1],/同号イが引用する第15項第1号/);
+assert.match(notes[5678][1],/基準外国為替相場又は裁定外国為替相場/);
 for(const id of [5677,5678]) assert.match(notes[id][1],/外国為替令第21条/);
 assert.match(notes[5319][1],/旧第2条の権限委任は存続しない/);
 assert.equal(notes[5319][4].filter(([,url])=>url.includes('digital.archives.go.jp/img/')).length,3);
