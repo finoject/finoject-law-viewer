@@ -495,6 +495,10 @@ for (const [id, para] of [[6177,12],[6178,14],[6179,15]]) {
   const [,note,,,sources] = notes[id];
   assert.deepEqual(dest(id), []);
   assert.ok(note.includes('附則第34条第'+para+'項'));
+  assert.equal(notes[id][0],'法定の読替表のみ（政令による追加なし）');
+  assert.ok(note.includes('表の'+({12:6,14:4,15:8})[para]+'か所'));
+  assert.match(note,/平成21年1月5日.*第219号第28条/);
+  assert.ok(sources.some(([,url])=>url.endsWith('0000114275')));
   const [register, page] = {12:['投資主名簿','0084'],14:['優先出資者名簿','0038'],15:['優先出資社員名簿','0073']}[para];
   assert.ok(note.includes('本項の表により「'+register+'」'));
   assert.ok(note.includes('平成21年1月4日') && note.includes('1,350本'));
