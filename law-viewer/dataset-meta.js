@@ -2,10 +2,11 @@
 // ここが deck の事実（件数・種別・出どころ・更新頻度・配布先・利用条件）の原本。
 // index.html の説明文・JSON-LD・llms.txt・www の /data/ はこのファイルから生成する（build-static.js・finoject-weekly/sync.py）。
 // 数字と種別は laws から数える。手で直さない（2026-12-18 三根さん「いつもそうしろ」）。
-const GUIDE_TYPES = ['監督指針', '事務ガイドライン'];
+const GUIDE_TYPES = ['監督指針', '事務ガイドライン','ガイドライン','FAQ'];
 const UPDATE_FREQUENCY = '1日3回';   // crawl.yml の cron と合わせる
 const SOURCES = [
   { name: 'e-Gov法令API（デジタル庁）', url: 'https://laws.e-gov.go.jp/' },
+  { name: '個人情報保護委員会の公表ページ', url: 'https://www.ppc.go.jp/' },
   { name: '金融庁の公表ページ', url: 'https://www.fsa.go.jp/' }
 ];
 
@@ -14,7 +15,7 @@ function buildDataset(nowIso, laws) {
   for (const l of laws) byType[l.type] = (byType[l.type] || 0) + 1;
   const lawTypes = Object.keys(byType).filter(t => !GUIDE_TYPES.includes(t) && byType[t] > 0);
   const guideTypes = GUIDE_TYPES.filter(t => byType[t] > 0);
-  const parts = [lawTypes.join('・'), guideTypes.length ? '金融庁の' + guideTypes.join('・') : ''].filter(Boolean);
+  const parts = [lawTypes.join('・'), guideTypes.length ? '金融庁等の' + guideTypes.join('・') : ''].filter(Boolean);
   return {
     name: 'finoject Financial Regulation Deck データセット',
     description: `日本の金融規制の条文データ。${parts.join('と、')}を、`

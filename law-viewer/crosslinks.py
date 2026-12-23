@@ -35,11 +35,12 @@ def noun(v):
  if v.startswith('るとき'):return 'とき'
  return re.split('[はをのにでへが、。及若又並（）」\n 　]|とする|として|という|とき',v.lstrip('る'))[0][:14]
 def extend(meta,out,notes,headings):
+ from expansion import EXPANDED
  ids={v[0]:k for k,v in meta.items()}
  documents={}; extra=set()
  for obj in json.loads((data/'index.json').read_text())['laws']:
   id=obj['law_id']
-  if id.startswith('fsa-'):continue
+  if id.startswith('fsa-') or id in EXPANDED:continue
   documents[id]=json.loads((data/(id+'.json')).read_text())
  parents=dict(re.findall(r"'([0-9A-Z]{15})':'([0-9A-Z]{15})'",(data.parent/'index.html').read_text().split('const LAW_OF = {')[1].split('};')[0]))
  for line in (base/'linked.txt').read_text().splitlines():

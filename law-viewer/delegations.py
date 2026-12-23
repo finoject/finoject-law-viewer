@@ -63,6 +63,8 @@ from checked import apply_checked
 apply_checked(meta,out,notes,headings,extras,brief,pattern)
 from individual import apply_individual
 apply_individual(meta,out,notes,headings,extras,brief,pattern)
+from expansion import expand
+expand(meta,out,notes,headings,extras,pattern)
 (site/'delegation-data.js').write_text('window.DeckMap='+json.dumps([meta,out,notes,headings,sorted(extras),brief,pattern],ensure_ascii=False,separators=(',',':'))+';\n')
 for kind in ['本則','附則','表']:
  a=[r for r in out if ('表' if r[3] else '附則' if r[7] else '本則')==kind]

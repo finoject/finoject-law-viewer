@@ -55,7 +55,7 @@ function facts(ds) {
   const srcNames = ds.sources.map(x => x.name);
   const app = ds.application.endsWith('/') ? ds.application : ds.application + '/';
   const guideTypes = GUIDE_TYPES.filter(t => ds.by_type[t] > 0);
-  const guideLabel = guideTypes.length ? '金融庁の' + guideTypes.join('・') : '';
+  const guideLabel = guideTypes.length ? '金融庁等の' + guideTypes.join('・') : '';
   return { total: ds.law_count, laws: ds.law_count - guides, guides, guideTypes, guideLabel, lawTypes, srcNames, app,
     free: ds.usage.price === '無料', price: ds.usage.price, freq: ds.update_frequency };
 }

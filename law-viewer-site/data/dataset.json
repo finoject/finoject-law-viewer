@@ -1,22 +1,24 @@
 {
   "name": "finoject Financial Regulation Deck データセット",
-  "description": "日本の金融規制の条文データ。法律・政令・内閣府令・規則・命令・省令と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と金融庁の公表ページ。1日3回更新している。",
+  "description": "日本の金融規制の条文データ。法律・政令・内閣府令・規則・命令・省令と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と個人情報保護委員会の公表ページと金融庁の公表ページ。1日3回更新している。",
   "publisher": "株式会社finoject",
   "homepage": "https://www.finoject.com/deck/",
   "application": "https://deck.finoject.com/",
-  "updated": "2026-12-22T12:02:30.484Z",
+  "updated": "2026-12-23T02:23:52.190Z",
   "update_frequency": "1日3回",
-  "law_count": 47,
-  "article_count": 11088,
+  "law_count": 65,
+  "article_count": 14332,
   "by_type": {
-    "法律": 10,
+    "法律": 14,
     "政令": 10,
-    "内閣府令": 10,
+    "内閣府令": 15,
     "規則": 3,
-    "命令": 2,
-    "省令": 5,
-    "監督指針": 3,
-    "事務ガイドライン": 4
+    "命令": 3,
+    "省令": 7,
+    "監督指針": 5,
+    "事務ガイドライン": 4,
+    "ガイドライン": 3,
+    "FAQ": 1
   },
   "files": {
     "index": "https://deck.finoject.com/data/index.json",
@@ -43,12 +45,17 @@
   },
   "source": [
     "https://laws.e-gov.go.jp/",
+    "https://www.ppc.go.jp/",
     "https://www.fsa.go.jp/"
   ],
   "sources": [
     {
       "name": "e-Gov法令API（デジタル庁）",
       "url": "https://laws.e-gov.go.jp/"
+    },
+    {
+      "name": "個人情報保護委員会の公表ページ",
+      "url": "https://www.ppc.go.jp/"
     },
     {
       "name": "金融庁の公表ページ",

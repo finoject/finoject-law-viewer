@@ -26,8 +26,8 @@ for (const [n,[k,i,p,t,word,context,targets,sup]] of rows.entries()){
     if(q>1)assert.match(blocks[a][b].body,new RegExp('^'+q+'[ 　]','m'));
   }
 }
-assert.equal(rows.length,5738);
-assert.equal(Object.keys(meta).length-external.length,40);
+assert.equal(rows.length,6488);
+assert.equal(Object.keys(meta).length-external.length,52);
 for(const k of Object.keys(meta))assert.ok(rows.some(r=>r[0]===k||r[6].some(x=>x[0]===k)),meta[k][2]);
 function route(k,num,p,word){
   const r=rows.findIndex(([a,i,h,t,w])=>a===k&&blocks[a][i].num===num&&h===p&&w===word);
@@ -88,8 +88,8 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,72);
-assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,5613);
+assert.equal(external.length,75);
+assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6363);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
 for(const j of [3012,3013,3014])assert.deepEqual(dest(j),[['420CO0000000020','第12条',j-3011]]);
@@ -221,3 +221,7 @@ assert.equal(notes[2542][2][0][0],'0000133933');
 assert.equal(notes[2549][2][0][0],'0000133031');
 assert.equal(dest(3734).length,16);
 assert.deepEqual(dest(5610),[['424M60000002013','本則',0]]);
+assert.deepEqual(route('318AC0000000043','第1条',1,'政令'),[['405CO0000000031','第2条',1]]);
+assert.deepEqual(route('418AC0000000108','第37条',4,'法務省令'),[['419M60000010041','第26条',1]]);
+assert.deepEqual(route('336AC0000000159','第2条',5,'政令'),[['336CO0000000341','第1条',1]]);
+assert.deepEqual(route('413AC0000000075','第5条',1,'政令'),[['414CO0000000362','第1条',1]]);

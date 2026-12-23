@@ -15,6 +15,18 @@ const UA = 'Mozilla/5.0 (compatible; finoject-law-viewer/1.0)';
 
 // 対象法令（暗号資産・決済の中核 ＋ 関連政省令/内閣府令）。law_idは安定なので直接指定。
 const TARGETS = [
+  { law_id:'405M50000040014', group:'金商法', type:'内閣府令' }, // 金融商品取引法第二条に規定する定義に関する内閣府令
+  { law_id:'348M50000040005', group:'金商法', type:'内閣府令' }, // 企業内容等の開示に関する内閣府令
+  { law_id:'405M50000040022', group:'金商法', type:'内閣府令' }, // 特定有価証券の内容等の開示に関する内閣府令
+  { law_id:'418AC0000000108', group:'信託業法', type:'法律' }, // 信託法
+  { law_id:'416M60000002107', group:'信託業法', type:'内閣府令' }, // 信託業法施行規則
+  { law_id:'318AC0000000043', group:'信託業法', type:'法律' }, // 金融機関の信託業務の兼営等に関する法律
+  { law_id:'355M50000040044', group:'外為法', type:'省令' }, // 外国為替に関する省令
+  { law_id:'410M50000040029', group:'外為法', type:'省令' }, // 外国為替の取引等の報告に関する省令
+  { law_id:'505M60000440001', group:'外為法', type:'命令' }, // 外国為替取引等取扱業者遵守基準を定める省令
+  { law_id:'503M60000002035', group:'金サ法', type:'内閣府令' }, // 金融サービス仲介業者等に関する内閣府令
+  { law_id:'413AC0000000075', group:'振替法', type:'法律' }, // 社債、株式等の振替に関する法律
+  { law_id:'336AC0000000159', group:'割賦販売', type:'法律' }, // 割賦販売法
   { law_id:'421AC0000000059', group:'資金決済', type:'法律' },     // 資金決済に関する法律
   { law_id:'422CO0000000019', group:'資金決済', type:'政令' },     // 同 施行令
   { law_id:'429M60000002007', group:'資金決済', type:'内閣府令' }, // 暗号資産交換業者に関する内閣府令
@@ -497,24 +509,27 @@ function fetchKantoku(prevRec, nowIso, laws, changed, report){
     } catch(e){ keepPrev(prevRec, g.key, laws, report, g.title || g.key, e.message||e); }
   }
 }
-function fetchGuidelines(prevRec, nowIso, laws, changed, report){
+const guidance = require('./guidance');
+function fetchGuidelines(prevRec, nowIso, laws, changed, report, targets=[...GUIDELINES,...guidance.pdfs]){
   const tmp = os.tmpdir(), today = jstDay(nowIso);
-  for (const g of GUIDELINES){
+  for (const g of targets){
+    const type=g.type||"事務ガイドライン";
     try {
       const pdf = path.join(tmp, g.key+'.pdf'), txt = path.join(tmp, g.key+'.txt');
-      execFileSync('curl', ['-sL','--max-time','90','-A',UA,'-o',pdf, GBASE+g.file], { maxBuffer:300*1024*1024 });
-      execFileSync('pdftotext', ['-enc','UTF-8','-layout','-nopgbrk', pdf, txt]);
+      const url=g.page?guidance.source(g,curlText):GBASE+g.file;
+      execFileSync('curl', ['-fsSL','--max-time','90','-A',UA,'-o',pdf,url], { maxBuffer:300*1024*1024 });
+      execFileSync('pdftotext', ['-enc','UTF-8','-layout',...(g.page?[]:['-nopgbrk']), pdf, txt]);
       const text = fs.readFileSync(txt,'utf8');
-      const blocks = parseGuideline(text);
+      const blocks = g.page?guidance.parse(g,text):parseGuideline(text);
       if (!blocks.length) throw new Error('章節抽出ゼロ');
       const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0,16);
       const prev = prevRec[g.key];
       const updated = (prev && prev.revision_id === hash) ? prev.updated : today; // 内容変化時のみ更新日
-      const rec = { law_id:g.key, title:g.title, group:'ガイドライン', type:'事務ガイドライン',
-        law_num:'', revision_id:hash, updated, article_count:blocks.length, egov_url:GBASE+g.file };
+      const rec = { law_id:g.key, title:g.title, group:'ガイドライン', type,
+        law_num:'', revision_id:hash, updated, article_count:blocks.length, egov_url:url };
       laws.push(rec);
       DIFF.maybeWriteDiff(DATA, path.join(DATA, `${g.key}.json`), blocks,
-        { law_id:g.key, title:g.title, group:'ガイドライン', type:'事務ガイドライン', from_revision:(prev&&prev.revision_id)||'', to_revision:hash, to_updated:updated });
+        { law_id:g.key, title:g.title, group:'ガイドライン', type, from_revision:(prev&&prev.revision_id)||'', to_revision:hash, to_updated:updated });
       fs.writeFileSync(path.join(DATA, `${g.key}.json`), JSON.stringify({ ...rec, blocks }), 'utf8');
       if (!prev || prev.revision_id !== hash) changed.push(g.title);
       report.push(`${g.title}: ${blocks.length}節 ${prev&&prev.revision_id!==hash?'(更新)':''}`);
@@ -531,6 +546,7 @@ function refreshDelegates(){
   const checked=JSON.parse(fs.readFileSync(path.join(__dirname,'checked-links.json'),'utf8'));
   lines.push('checked '+Object.keys(checked.additional).join(' '));
   lines.push('individual '+Object.keys(require('./individual-links.json').additional).join(' '));
+  lines.push('expansion '+Object.keys(require('./expansion.json').additional).join(' '));
   for(const line of lines){
     for(const id of line.trim().split(/\s+/).slice(1)){
       const dest=path.join(folder,id+'.json');
@@ -632,5 +648,5 @@ function writeDataset(dataDir, nowIso, laws){
 }
 
 // スクリプトとして実行された時だけ全件巡回。require された時は関数を再利用できるよう公開（単発の再取得・修復に使う）。
-module.exports = { API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA, parseGuideline };
+module.exports = { API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA, parseGuideline, fetchGuidelines };
 if (require.main === module) main();

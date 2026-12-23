@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>finoject Financial Regulation Deck｜金融法令・金融庁監督指針の横断検索・改正差分データベース</title>
 <!-- build:meta:start（build-static.js が data/dataset.json から生成。手で直さない） -->
-<meta name="description" content="金融関係の法令40本と、金融庁の監督指針・事務ガイドライン7本（計47本）を条項単位で横断検索できる無料のデータベース。e-Gov法令API（デジタル庁）と金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
+<meta name="description" content="金融関係の法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本（計65本）を条項単位で横断検索できる無料のデータベース。e-Gov法令API（デジタル庁）と個人情報保護委員会の公表ページと金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="finoject Financial Regulation Deck">
 <meta property="og:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta property="og:description" content="法令40本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta property="og:description" content="法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta property="og:url" content="https://deck.finoject.com/">
 <meta property="og:image" content="https://deck.finoject.com/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@finoject">
 <meta name="twitter:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta name="twitter:description" content="法令40本と、金融庁の監督指針・事務ガイドライン7本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta name="twitter:description" content="法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta name="twitter:image" content="https://deck.finoject.com/ogp.png">
 <script type="application/ld+json">
 {
@@ -35,9 +35,9 @@
       "browserRequirements": "Requires JavaScript",
       "inLanguage": "ja",
       "isAccessibleForFree": true,
-      "description": "日本の金融関係の法令40本（法律・政令・内閣府令・規則・命令・省令）と、金融庁の監督指針・事務ガイドライン7本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
+      "description": "日本の金融関係の法令52本（法律・政令・内閣府令・規則・命令・省令）と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
       "featureList": [
-        "法令・監督指針・事務ガイドライン47本の横断全文検索",
+        "法令・監督指針・事務ガイドライン・ガイドライン・FAQ65本の横断全文検索",
         "条文の入れ子のカッコを段階的に折り畳む表示",
         "1日3回の自動巡回による改正差分の検出と新旧対照",
         "日本の当局・自主規制機関の新着公表の一覧",
@@ -65,7 +65,7 @@
       "@type": "Dataset",
       "@id": "https://deck.finoject.com/#dataset",
       "name": "finoject Financial Regulation Deck データセット",
-      "description": "日本の金融規制の条文データ。法律・政令・内閣府令・規則・命令・省令と、金融庁の監督指針・事務ガイドラインを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と金融庁の公表ページ。1日3回更新している。",
+      "description": "日本の金融規制の条文データ。法律・政令・内閣府令・規則・命令・省令と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQを、条項単位で機械可読にしたもの。出どころはe-Gov法令API（デジタル庁）と個人情報保護委員会の公表ページと金融庁の公表ページ。1日3回更新している。",
       "url": "https://deck.finoject.com/",
       "inLanguage": "ja",
       "isAccessibleForFree": true,
@@ -756,12 +756,14 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
 <script defer src="./delegation-data.js"></script>
 <script defer src="./delegation.js"></script>
 <script>
-const G_ORDER = ['金商法','資金決済','貸金業法','信託業法','金サ法','犯収法','外為法','銀行法','会社法','個人情報','ガイドライン'];
+const G_ORDER = ['金商法','資金決済','振替法','割賦販売','貸金業法','信託業法','金サ法','犯収法','外為法','銀行法','会社法','個人情報','ガイドライン'];
 // サイドバーのグループ見出しの表示名（内部キーG_ORDER/groupは変更しない＝LAW_OF等に影響させない）
-const GLABEL = { '金商法':'金商法関連','資金決済':'資金決済法関連','貸金業法':'貸金業法関連','信託業法':'信託業法関連','金サ法':'金融サービス提供法関連','犯収法':'犯収法関連','外為法':'外為法関連（AML/制裁）','銀行法':'銀行法関連','会社法':'会社法関連','個人情報':'個人情報保護法関連','ガイドライン':'各種ガイドライン' };
+const GLABEL = { '金商法':'金商法関連','資金決済':'資金決済法関連','貸金業法':'貸金業法関連','振替法':'社債等振替法関連','割賦販売':'割賦販売法関連','信託業法':'信託法・信託業法関連','金サ法':'金融サービス提供法関連','犯収法':'犯収法関連','外為法':'外為法関連（AML/制裁）','銀行法':'銀行法関連','会社法':'会社法関連','個人情報':'個人情報保護法関連','ガイドライン':'各種ガイドライン' };
 // 各法令グループが「何に関係するか」の一行説明（初見ユーザー向け。三根さん指示2026-06-19）
 // グループの索引タグ（文章でなくタグ。「／」区切りで .gtag チップ描画）
 const GDESC = {
+  '振替法':'振替口座簿／社債／株式',
+  '割賦販売':'クレジットカード／加盟店管理／後払い',
   '金商法':'有価証券／デリバティブ／セキュリティトークン／金商業者',
   '資金決済':'資金移動／前払式／暗号資産／電子決済手段',
   '貸金業法':'登録／行為規制／上限金利',
@@ -772,10 +774,18 @@ const GDESC = {
   '銀行法':'免許／業務範囲／健全性規制',
   '会社法':'設立／機関／計算／組織再編',
   '個人情報':'取得・利用／第三者提供／安全管理',
-  'ガイドライン':'事務ガイドライン／監督指針／当局解釈'
+  'ガイドライン':'監督指針／ガイドライン／FAQ'
 };
 // 各府令・施行令・ガイドラインの本文中「法」が指す親法令（law_id）。新規追加時はここに対応を足す。
 const LAW_OF = {
+  '405M50000040014':'323AC0000000025',
+  '348M50000040005':'323AC0000000025',
+  '405M50000040022':'323AC0000000025',
+  '416M60000002107':'416AC0000000154',
+  '355M50000040044':'324AC0000000228',
+  '410M50000040029':'324AC0000000228',
+  '505M60000440001':'324AC0000000228',
+  '503M60000002035':'412AC0000000101',
   '422M60000002005':'421AC0000000059',
   '422M60000002006':'421AC0000000059',
   '422M60000002008':'421AC0000000059',
@@ -795,6 +805,8 @@ const LAW_OF = {
   '417CO0000000364':'417AC0000000086', '418M60000010012':'417AC0000000086',                     // 会社法系→会社法
   '418M60000010013':'417AC0000000086', '418M60000010014':'417AC0000000086',
   '415CO0000000507':'415AC0000000057', '428M60020000003':'415AC0000000057',                     // 個人情報系→個人情報保護法
+  'fsa-kantoku-shintaku':'416AC0000000154', 'fsa-kantoku-kinsa':'412AC0000000101',
+  'fsa-privacy':'415AC0000000057',
   'fsa-guide-16':'421AC0000000059', 'fsa-guide-14':'421AC0000000059',
   'fsa-guide-05':'421AC0000000059', 'fsa-guide-17':'421AC0000000059',
   'fsa-kantoku-city':'356AC0000000059', 'fsa-kantoku-chusho':'356AC0000000059',  // 銀行監督指針→銀行法
@@ -1420,8 +1432,9 @@ async function openLaw(id, artNum, para, seq, fromHistory){
   document.querySelectorAll('.law').forEach(b => b.classList.toggle('active', b.dataset.id===id));
   $('#lawTitle').textContent = d.title;
   const updated = (d.updated||'').slice(0,10);
-  $('#lawMeta').innerHTML = `${d.type}・${esc(d.law_num)}　|　e-Gov反映: ${updated||'—'}　|　`
-    + `<a href="${d.egov_url}" target="_blank" rel="noopener">e-Govで原文を見る ↗</a>　|　${freshnessHtml()}`
+  const origin=d.group==='ガイドライン'?(d.egov_url.includes('www.ppc.go.jp/')?'個人情報保護委員会':'金融庁'):'e-Gov';
+  $('#lawMeta').innerHTML = `${d.type}${d.law_num?'・'+esc(d.law_num):''}　|　${origin==='e-Gov'?'e-Gov反映':'本文更新'}: ${updated||'—'}　|　`
+    + `<a href="${d.egov_url}" target="_blank" rel="noopener">${origin}で原文を見る ↗</a>　|　${freshnessHtml()}`
     + `<span id="diffBtnSlot">${diffBtnHtml(d.law_id)}</span>`;
   const s = $('#search'); s.classList.remove('hidden'); s.value='';
   $('#pctl').classList.remove('hidden');
@@ -1829,7 +1842,10 @@ function showGlossPop(a){
 // 国会の審議状況（法律案）。施行令・府令・GLのページでは親法令(LAW_OF)の法案を表示。
 function dietSecHtml(lawId){
   const bills = (REGDIET[lawId] && REGDIET[lawId].length) ? REGDIET[lawId] : (REGDIET[LAW_OF[lawId]] || []);
-  if(!bills.length) return '';
+  const parent=(!REGDIET[lawId]?.length && LAW_OF[lawId]) ? INDEX?.laws.find(x=>x.law_id===LAW_OF[lawId]) : null;
+  const heading='国会での審議状況（法律案）'+(parent?'　'+esc(parent.title):'');
+  if(!bills.length) return REG_HAS_DIET && (parent || lawId.includes('AC')) ?
+    `<div class="rsub">${heading}</div><div class="rmore dnote">収集した議案件名に該当なし　<a href="https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm" target="_blank" rel="noopener">衆議院 議案一覧 ↗</a></div>` : '';
   const rows = bills.map(b=>{
     const s = b.status||'';
     const cls = /成立/.test(s) ? 'd-ok' : /審議中|付託|継続|送付/.test(s) ? 'd-active' : /廃案|否決|撤回|未了/.test(s) ? 'd-dead' : '';
@@ -1837,14 +1853,15 @@ function dietSecHtml(lawId){
       + `<a class="rttl lvlink" href="${escA(b.url)}" data-lv-url="${escA(b.url)}" data-lv-mode="direct" data-lv-title="${escA(b.name)}">${esc(b.name)}</a>`
       + (b.session?`<span class="rag">第${esc(b.session)}回国会</span>`:'') + `</div>`;
   }).join('');
-  return `<div class="rsub">国会での審議状況（法律案）</div>${rows}`
+  return `<div class="rsub">${heading}</div>${rows}`
     + `<div class="rmore dnote">出典: 衆議院 議案情報</div>`;
 }
 function regPanelHtml(lawId){
   const list = REGBYLAW[lawId] || [];
   const news = REGLAWNEWS[lawId] || [];
   const diet = dietSecHtml(lawId);
-  if(!list.length && !news.length && !diet) return '';
+  const monitored=Object.hasOwn(REGLAWNEWS,lawId);
+  if(!list.length && !news.length && !diet && !monitored) return '';
   // ① 当局の規制動向（FSA/JPX等）。同一ニュースが複数条にまたがる→URLで集約
   const byUrl = new Map();
   for(const e of list){ const u=e.it.url; if(!byUrl.has(u)) byUrl.set(u,{it:e.it, kinds:new Set(), arts:new Set()});
@@ -1871,8 +1888,8 @@ function regPanelHtml(lawId){
         `<div class="rrow nrow"><span class="nsrc">${esc(n.source||'Yahoo')}</span>`
         + `<a class="rttl lvlink" href="${escA(n.url)}" data-lv-url="${escA(n.url)}" data-lv-mode="proxy" data-lv-title="${escA(n.title)}">${esc(n.title)}</a></div>`).join('')
       + `<div class="rmore nnote">※ Yahoo!ニュース検索より。クリックで本文を表示（有料記事は一部のみ）。</div>`
-    : '';
-  return `<details class="regpanel" open><summary>関連動向（${rows.length}件）</summary>${diet}${officialSec}${newsSec}</details>`;
+    : monitored?'<div class="rmore nnote">関連ニュースは現在配信されていません。</div>':'';
+  return `<details class="regpanel" open><summary>関連動向　当局 ${rows.length}件・報道 ${news.length}件</summary>${diet}${officialSec}${newsSec}</details>`;
 }
 function regArtBadge(lawId, num){
   const e = REGBYART[lawId+'|'+num]; if(!e||!e.length) return '';
@@ -2528,7 +2545,7 @@ function lawToMarkdown(d){
   let md='# '+(d.title||'')+'\n\n';
   md+='> '+[d.type,d.law_num].filter(Boolean).join('　')+'  \n';
   md+='> 施行/更新: '+((d.updated||'').slice(0,10)||'—')+'  \n';
-  if(d.egov_url) md+='> e-Gov原文: '+d.egov_url+'  \n';
+  if(d.egov_url) md+='> 公表原文: '+d.egov_url+'  \n';
   md+='> エクスポート: '+ds+'（finoject 金融関連法令・規制ウォッチ）\n\n---\n\n';
   for(const b of (d.blocks||[])){
     if(b.t==='h'){ md+='\n**'+(b.x||'')+'**\n\n'; }
@@ -2600,7 +2617,7 @@ function lawToMarkdownVisible(d){
   let md='# '+(d.title||'')+'\n\n';
   md+='> '+[d.type,d.law_num].filter(Boolean).join('　')+'  \n';
   md+='> e-Gov反映: '+((d.updated||'').slice(0,10)||'—')+'  \n';
-  if(d.egov_url) md+='> e-Gov原文: '+d.egov_url+'  \n';
+  if(d.egov_url) md+='> 公表原文: '+d.egov_url+'  \n';
   if(k) md+='> 抽出条件: 「'+k+'」に一致する条文のみ  \n';
   md+='> カッコ表示: '+parenStateLabel()+'  \n';
   md+='> エクスポート: '+ds+'（finoject Financial Regulation Deck・表示状態のまま出力）\n\n---\n\n';
