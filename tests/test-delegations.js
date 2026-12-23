@@ -344,7 +344,13 @@ assert.deepEqual(dest(6169),[['414M60000012001','第2条',0],['414M60000052001',
 for (const [id,count] of [[5717,3],[5718,85],[5719,50],[5720,19]]) assert.equal(dest(id).length,count);
 for(const id of [5919,5920,5934,5935,5950,5951,5979,5980,6016,6017,6033,6034]){
   assert.equal(dest(id).length,0);
-  assert.equal(notes[id][0],'現行施行令に追加指定なし');
+  const customer = [5919,5934,5950,5979,6016,6033].includes(id);
+  assert.equal(notes[id][0],(customer?'顧客口座':'機関口座')+'の追加記録事項の指定なし');
+  assert.ok(notes[id][1].includes(customer?'第4項第3号':'第5項第3号'));
+  assert.ok(notes[id][1].includes(customer?'第1号と第2号だけ':'法第12条第2項'));
+  assert.ok(notes[id][1].includes(id<5950?'銘柄ごとの金額':'銘柄ごとの数'));
+  assert.ok(notes[id][1].includes(id>=5950 && id<=5980?'第3項第7号':'第3項第6号'));
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('0000093584')));
 }
 // Operational rules of the book-entry institutions are evidence, not statutory targets.
 for (const id of [5883,5919,5920,5934,5935,5950,5951,5953,5954,5967,5968,5971,5972,5976,5979,5980,6016,6017,6033,6034,6151]) {
