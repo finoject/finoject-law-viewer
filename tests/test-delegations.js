@@ -102,7 +102,7 @@ assert.equal(dest(5163)[0][2],7);
 assert.equal(dest(2286)[0][0],rows[5729][0]);
 assert.equal(dest(5729)[0][0],'507M60000002021');
 for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json').references)){
-  assert.ok(['施行期日','経過措置の期日','未特定'].includes(notes[id][0]));
+  assert.ok(['施行期日','経過措置の期日','未特定','施行期日未指定'].includes(notes[id][0]));
   const selected=individual.dateSelection[id];
   if(selected){
     assert.ok(['施行期日','経過措置の期日'].includes(notes[id][0]));
@@ -342,3 +342,10 @@ for(const id of [6163,6171,6172,6173,6174,6175,6176]){
   assert.match(notes[id][1],/第88号附則.*15日/);
   assert.match(notes[id][4][0][1],/20040908h039310004.pdf/);
 }
+for(const id of [368,2620,3118,3120,3766,4260,4429,4662,4842,4844,5067,5867]){
+  assert.equal(notes[id][0],'施行期日未指定');
+  assert.match(notes[id][1],/2026年12月23日時点/);
+  assert.deepEqual(dest(id),[]);
+  assert.ok(notes[id][4].some(([,href])=>href.includes('/law_revisions/')));
+}
+assert.equal(notes[4842][4].filter(([,href])=>href.startsWith('https://www.kanpo.go.jp/')).length,5);

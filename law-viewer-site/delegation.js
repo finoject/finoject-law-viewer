@@ -159,7 +159,7 @@
      if(explanation(n))el('p',c.box,explanation(n));
      for(const [id,title] of notes[n]?.[2]||[]){
        if(!/^\d{10}$/.test(id))continue;
-       const l=el('a',el('p',c.box),(status(n)==='施行期日'?'施行期日政令　':status(n)==='経過措置の期日'?'経過措置の期日　':'索引候補　')+title+'（国立国会図書館 ↗）');
+       const l=el('a',el('p',c.box),(status(n)==='施行期日'?'施行期日政令　':status(n)==='経過措置の期日'?'経過措置の期日　':status(n)==='施行期日未指定'?'別の号を指定　':'索引候補　')+title+'（国立国会図書館 ↗）');
        l.href='https://hourei.ndl.go.jp/simple/detail?lawId='+id;
        l.target='_blank';l.rel='noopener noreferrer';
      }
