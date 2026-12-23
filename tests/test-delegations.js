@@ -450,3 +450,17 @@ for (const id of [2428,2432]) {
 }
 assert.match(notes[2428][1], /提出者側/);
 assert.match(notes[2432][1], /適用除外の承認権限/);
+
+for (const id of [2392,2393]) {
+  assert.match(notes[id][1], /制度改革法附則第19条の免許条件/);
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('/re001g5.htm')));
+}
+for (const id of [2407,2408,2409,2410]) {
+  assert.match(notes[id][1], /金融監督庁長官が指定/);
+  assert.deepEqual(dest(id), []);
+}
+assert.match(notes[2408][1], /第28条第2項第3号の認可を受けた金融機関を明文で除外/);
+for (const id of [3664,3665,5836,5837]) {
+  assert.match(notes[id][1], /第389号の附則は施行期日だけ/);
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('lawId=0000091206')));
+}
