@@ -31,4 +31,7 @@ def append_review(meta, out, notes, headings, extras, pattern):
         dest = [[keys[a], j, p] for a, j, p in targets]
         notes[len(out)] = [kind, why]
         out.append([keys[law], i, q, table, word, context, dest, sup])
+    for j, (a, i, q, reason) in enumerate(review['initial']):
+        assert out[j][6] == [[a, i, q]] and j not in notes
+        notes[j] = ['対応条文', reason]
     return pattern

@@ -51,6 +51,9 @@ for (const n of [6567,6569,6571]) {
   assert.equal(meta[dest(n)[0][0]][0],'418M60000010012');
   assert.equal(meta[dest(n+1)[0][0]][0],'408M50000040005');
 }
+assert.equal(notes[6638][0],'読替えで削除');
+assert.equal(dest(6499).length,3);
+for(let n=0;n<9;n++)assert.equal(notes[n][0],'対応条文');
 function route(k,num,p,word){
   const r=rows.findIndex(([a,i,h,t,w])=>a===k&&blocks[a][i].num===num&&h===p&&w===word);
   return dest(r);
