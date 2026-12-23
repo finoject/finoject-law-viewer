@@ -95,7 +95,7 @@ def apply_followup(meta,out,notes,headings,extras):
            or (extra[0]=='court' and extra[3].startswith('https://www.courts.go.jp/assets/'))
            or (len(notes[j])>3 and extra==notes[j][3]))
   if len(note)>4:
-   assert all(url.startswith(('https://laws.e-gov.go.jp/','https://www.no-trouble.caa.go.jp/',
+   assert all(url == 'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/16220050726087.htm' or url.startswith(('https://laws.e-gov.go.jp/','https://www.no-trouble.caa.go.jp/',
                                 'https://www.digital.archives.go.jp/','https://hourei.ndl.go.jp/',
                                 'https://www.kanpo.go.jp/old/','https://dl.ndl.go.jp/pid/','https://www.jacar.archives.go.jp/das/meta/',
                                 'https://www.courts.go.jp/assets/','https://www.boj.or.jp/','https://www.fsa.go.jp/')) for _,url in note[4])

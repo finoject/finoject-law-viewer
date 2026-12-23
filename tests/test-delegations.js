@@ -413,3 +413,12 @@ for(const [id,count] of [[5347,'2,911'],[5348,'2,911'],[5844,'3,083'],[2545,'866
   assert.ok(notes[id][1].includes('平成26年12月31日に公布された政令'+count+'本'));
   assert.deepEqual(dest(id),[]);
 }
+
+for (const [id, para] of [[6177,12],[6178,14],[6179,15]]) {
+  const [,note,,,sources] = notes[id];
+  assert.deepEqual(dest(id), []);
+  assert.ok(note.includes('附則第34条第'+para+'項'));
+  assert.ok(note.includes('平成18年5月1日') && note.includes('第266号は本項の新設前'));
+  for (const page of ['16220050726087.htm','20060329g000690010.pdf','20060419g000900100.pdf','20060419g000900101.pdf'])
+    assert.ok(sources.some(([,url])=>url.endsWith(page)));
+}
