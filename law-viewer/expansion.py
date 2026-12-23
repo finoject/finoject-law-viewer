@@ -96,6 +96,10 @@ def apply_followup(meta,out,notes,headings,extras):
            or (len(notes[j])>3 and extra==notes[j][3]))
   if len(note)>4:
    assert all(url in ('https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/15320011109117.htm',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/houritsu/12319920605073.htm',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/houritsu/12319920626087.htm',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/15520021213152.htm',
+                       'https://jipf.or.jp/about/pdf/teikan210412.pdf#page=19',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/16220050726087.htm') or url.startswith(('https://laws.e-gov.go.jp/','https://www.no-trouble.caa.go.jp/',
                                 'https://www.digital.archives.go.jp/','https://hourei.ndl.go.jp/',
                                 'https://www.kanpo.go.jp/old/','https://dl.ndl.go.jp/pid/','https://www.jacar.archives.go.jp/das/meta/',

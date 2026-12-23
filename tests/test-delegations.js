@@ -451,6 +451,17 @@ for (const id of [2428,2432]) {
 assert.match(notes[2428][1], /提出者側/);
 assert.match(notes[2432][1], /適用除外の承認権限/);
 
+for (const id of [2389,2392,2393]) {
+  assert.ok(notes[id][1].includes(id===2392?'改正後の証券取引法第43条の2第1項':'改正前の証券取引法第65条の2第1項'));
+  assert.ok(notes[id][4].at(-1)[1].endsWith(id===2389?'/12319920605073.htm':'/12319920626087.htm'));
+  assert.deepEqual(dest(id), []);
+}
+assert.match(notes[2415][1], /定款附則第8条.*決議要件/);
+assert.ok(notes[2415][4].some(([,url])=>url.endsWith('/teikan210412.pdf#page=19')));
+assert.ok(notes[5244][4].some(([,url])=>url.endsWith('/20071107g002560066.pdf')));
+for (const id of [6237,6319]) {
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('/15520021213152.htm')));
+}
 for (const id of [2392,2393]) {
   assert.match(notes[id][1], /制度改革法附則第19条の免許条件/);
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('/re001g5.htm')));
