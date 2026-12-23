@@ -8,6 +8,7 @@ def append_review(meta, out, notes, headings, extras, pattern):
     review = json.loads(Path(__file__).with_name('second-level.json').read_text())
     keys = {info[0]: k for k, info in meta.items()}
     pattern = '(大蔵省令|総務省令|厚生労働省令|国土交通省令|' + pattern[1:]
+    pattern = pattern.replace('(?:で定め|', '(?:で別段の定め|で定め|')
     blocks = {}
     for law, revision in review['revisions'].items():
         folder = data if law in keys and law not in extras else data/'delegates'
