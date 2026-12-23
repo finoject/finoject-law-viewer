@@ -88,7 +88,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,63);
+assert.equal(external.length,71);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,5613);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -219,3 +219,4 @@ assert.equal(notes[2424][2][0][0],'0000092549');
 assert.equal(notes[5006][2][0][0],'0000112006');
 assert.equal(notes[2542][2][0][0],'0000133933');
 assert.equal(notes[2549][2][0][0],'0000133031');
+assert.equal(dest(3734).length,16);
