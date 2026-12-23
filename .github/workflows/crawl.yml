@@ -30,7 +30,7 @@ jobs:
           node-version: '20'
 
       - name: PDF抽出ツール(poppler)導入
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils fonts-noto-cjk
 
       - name: e-Gov法令＋金融庁ガイドラインを取得し構造化（更新分を差分検出）
         working-directory: law-viewer
@@ -53,6 +53,13 @@ jobs:
         working-directory: law-viewer
         run: node build-static.js || echo "::warning::原本からの生成に失敗（前回の公開物のまま）"
 
+      - name: 法令・指針の全文HTMLとJSONを生成して照合
+        run: |
+          node law-viewer/build-reference.js law-viewer-site public
+          python3 tests/test-reference.py public
+      - name: 大容量法令に印刷・検索用の全文PDFを追加
+        run: |
+          python3 law-viewer/print-reference.py public
       - name: 差分データをコミット（蓄積を永続化）
         run: |
           git config user.name "law-viewer-bot"
@@ -65,7 +72,7 @@ jobs:
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: law-viewer-site
+          path: public
       - id: deployment
         uses: actions/deploy-pages@v4
 

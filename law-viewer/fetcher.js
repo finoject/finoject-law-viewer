@@ -550,16 +550,21 @@ function refreshDelegates(){
   lines.push('expansion-review '+Object.keys(require('./expansion-review.json').additional).join(' '));
   for(const line of lines){
     for(const id of line.trim().split(/\s+/).slice(1)){
+      if(fs.existsSync(path.join(DATA,id+'.json')))continue; // primary catalog is authoritative
       const dest=path.join(folder,id+'.json');
       try{
         const j=JSON.parse(curlText(API+'/law_data/'+id+'?response_format=json',2,true));
         const ri=j.revision_info;
         if(j.law_info?.law_id!==id||!ri?.law_revision_id||!ri.law_title)throw Error('invalid revision');
         const old=fs.existsSync(dest)?JSON.parse(fs.readFileSync(dest,'utf8')):{};
-        if(old.revision_id===ri.law_revision_id)continue;
+        if(old.revision_id===ri.law_revision_id){
+          require('./source')(DATA,id,ri.law_revision_id,j);
+          continue;
+        }
         const blocks=extractBlocks(j.law_full_text);
         const article_count=blocks.filter(b=>b.t==='a'&&!b.ap).length;
         if(!article_count)throw Error('empty law');
+        require('./source')(DATA,id,ri.law_revision_id,j);
         fs.writeFileSync(dest, JSON.stringify({...old,law_id:id,title:ri.law_title,
           revision_id:ri.law_revision_id,updated:ri.updated,article_count,blocks}));
         console.warn('::warning::委任先の改正を検出。対応関係の再確認が必要 '+id);
@@ -595,6 +600,7 @@ function main(){
         article_count: articleCount,
         egov_url: `https://laws.e-gov.go.jp/law/${id}`,
       };
+      require('./source')(DATA,id,rec.revision_id,j);
       laws.push(rec);
       // 改正差分: 旧ファイル(上書き前)とrevisionが変わっていれば、変化した条のみを差分出力（前進生成）
       DIFF.maybeWriteDiff(DATA, path.join(DATA, `${id}.json`), blocks,

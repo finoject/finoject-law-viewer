@@ -55,5 +55,12 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
     raise ValueError('Unrecognized source '+idx)
    if len(notes[n])==2:notes[n].append([])
    notes[n].append(['source',label,'',url])
+  if idx in data.get('evidenceLinks',{}):
+   more=data['evidenceLinks'][idx]
+   for label,url in more:
+    if not label or not url.startswith(('https://www.fsa.go.jp/','https://laws.e-gov.go.jp/','https://www.mof.go.jp/','https://www.shugiin.go.jp/')):
+     raise ValueError('Invalid evidence '+idx)
+   while len(notes[n])<4:notes[n].append([] if len(notes[n])==2 else None)
+   notes[n].append(more)
   out[n][6]=targets
   brief.pop(n,None)

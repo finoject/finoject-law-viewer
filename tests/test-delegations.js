@@ -142,7 +142,14 @@ for(const id of [4538,4548]){
 assert.equal(dest(5393)[0][2],7);
 for(const id of [2290,4704,5437])assert.equal(dest(id).length,0);
 
-assert.equal(Object.keys(individual.dateSelection).length,140);
+assert.equal(Object.keys(individual.dateSelection).length,144);
+assert.deepEqual(dest(1340).map(x=>x.slice(1)),[['第175条',2]]);
+assert.deepEqual(dest(1357).map(x=>x.slice(1)),[['第189条',2]]);
+assert.equal(dest(3336)[0][1],'第14条の2');
+for(const [n,refs] of Object.entries(individual.evidenceLinks)){
+  assert.deepEqual(notes[n][4],refs);
+  for(const [,url] of refs)assert.equal(new URL(url).protocol,'https:');
+}
 for(const [id,num] of [[2612,100],[2613,347],[2614,246],[3109,187],[3110,63]]){
   assert.ok(notes[id][2][0][1].endsWith('政令第'+num+'号'));
 }

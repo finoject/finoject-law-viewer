@@ -711,6 +711,7 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
   <nav id="side">
     <h1 id="brand" title="ホーム">finoject Financial Regulation Deck</h1>
     <div id="lawList"></div>
+    <a href="/reference/" style="display:block;text-align:center;padding:8px;font-size:13px;color:var(--lnk)">法令・指針の全文一覧</a>
     <button id="aboutLink" onclick="showAbout()" title="出典・更新頻度・AI要約・免責">About</button>
   </nav>
   <div id="sideSplit" title="ドラッグで法令一覧の幅を調整"></div>
@@ -1434,7 +1435,7 @@ async function openLaw(id, artNum, para, seq, fromHistory){
   const updated = (d.updated||'').slice(0,10);
   const origin=d.group==='ガイドライン'?(d.egov_url.includes('www.ppc.go.jp/')?'個人情報保護委員会':'金融庁'):'e-Gov';
   $('#lawMeta').innerHTML = `${d.type}${d.law_num?'・'+esc(d.law_num):''}　|　${origin==='e-Gov'?'e-Gov反映':'本文更新'}: ${updated||'—'}　|　`
-    + `<a href="${d.egov_url}" target="_blank" rel="noopener">${origin}で原文を見る ↗</a>　|　${freshnessHtml()}`
+    + `<a href="/reference/${encodeURIComponent(d.law_id)}/">全文HTML</a>　|　<a href="${d.egov_url}" target="_blank" rel="noopener">${origin}で原文を見る ↗</a>　|　${freshnessHtml()}`
     + `<span id="diffBtnSlot">${diffBtnHtml(d.law_id)}</span>`;
   const s = $('#search'); s.classList.remove('hidden'); s.value='';
   $('#pctl').classList.remove('hidden');

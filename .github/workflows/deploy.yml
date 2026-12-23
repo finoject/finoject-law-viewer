@@ -10,6 +10,9 @@ on:
     branches: [main]
     paths:
       - 'law-viewer-site/**'
+      - 'law-viewer/build-reference.js'
+      - 'law-viewer/fulltext.js'
+      - 'law-viewer/print-reference.py'
       - '!law-viewer-site/data/**'
   workflow_dispatch:
 
@@ -31,9 +34,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 法令・指針の全文HTMLとJSONを生成して照合
+        run: |
+          node law-viewer/build-reference.js law-viewer-site public
+          python3 tests/test-reference.py public
+      - name: 大容量法令に印刷・検索用の全文PDFを追加
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk poppler-utils
+          python3 law-viewer/print-reference.py public
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: law-viewer-site
+          path: public
       - id: deployment
         uses: actions/deploy-pages@v4

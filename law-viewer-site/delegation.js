@@ -80,7 +80,7 @@
  function word(host,n){
    const r=items[n],x=btn(host,r[4],()=>show(x,n),'dgWord');
    x.dataset.link=n;x.title=status(n)==='未特定'?'未特定の理由を表示':status(n)+'を表示';
-   if(unresolved(n)||related(n))x.dataset.missing='';
+   if(unresolved(n)||related(n)||/なし$|^報告対象外/.test(status(n)))x.dataset.missing='';
    x.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches&&!panel.children.length)timer=setTimeout(()=>show(x,n,true),360)};
    x.onmouseleave=()=>clearTimeout(timer);
    return x;
@@ -194,6 +194,16 @@
          l.href=value;l.target='_blank';l.rel='noopener noreferrer';
        }
        copy+='\n→ '+title+'\n'+(supp?url([ref]):value);
+     }
+     const materials=notes[n]?.[4];
+     if(materials?.length){
+       const box=el('details',c.box);
+       el('summary',box,'照合資料・様式（'+materials.length+'件）');
+       for(const [label,ref] of materials){
+         const a=el('a',el('p',box),label+' ↗');
+         a.href=ref;a.target='_blank';a.rel='noopener noreferrer';
+         copy+='\n'+label+'　'+ref;
+       }
      }
      for(const r of targets){
        const [a,b,h]=r;
