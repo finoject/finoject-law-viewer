@@ -413,8 +413,8 @@ for (const [id,count] of [[2471,191],[2533,824],[2610,452],[3727,356]]){
 for(const id of [5343,5344,5345]){
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('/16520061220115.htm')));
   assert.match(notes[id][1], id===5343 ? /第11条は附則第1条/ : /附則第4条が第3号施行日前/);
-  assert.match(notes[id][1],/事前申請に固有の指定は確認できません/);
-  assert.equal(notes[id][0],'事前申請の独自指定なし（公布期間照合）');
+  assert.match(notes[id][1],/内閣府令はありません。.*官報と日本法令索引/);
+  assert.equal(notes[id][0],id===5343?'事前申請の追加書類指定なし':'事前申請の手続を定める府令なし');
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('20071107g002560092.pdf')));
 }
 assert.deepEqual(dest(6397),[]);
@@ -474,6 +474,9 @@ for(const id of [5347,5348]){
   assert.deepEqual(dest(id),[]);
   assert.match(notes[id][1],/令和8年12月23日公布の政令7,602本/);
   assert.match(notes[id][1],/第17条第/);
+  assert.match(notes[id][1],/1,301本は官報と日本法令索引/);
+  assert.equal(notes[id][0],id===5347?'改正法附則の首相留保なし':'改正法附則の財務局長等への再委任なし');
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('20090814g001710018.pdf')));
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('/20100611g001230016.pdf')));
 }
 for(const [id,count] of [[5844,'3,083']]){
