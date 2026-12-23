@@ -346,6 +346,17 @@ for(const id of [5919,5920,5934,5935,5950,5951,5979,5980,6016,6017,6033,6034]){
   assert.equal(dest(id).length,0);
   assert.equal(notes[id][0],'現行施行令に追加指定なし');
 }
+// Operational rules of the book-entry institutions are evidence, not statutory targets.
+for (const id of [5883,5919,5920,5934,5935,5950,5951,5953,5954,5967,5968,5971,5972,5976,5979,5980,6016,6017,6033,6034,6151]) {
+  assert.deepEqual(dest(id),[]);
+  assert.ok(notes[id][4].some(([,url])=>/^https:\/\/www\.(jasdec\.com|boj\.or\.jp)\//.test(url)));
+}
+assert.match(notes[5883][1],/連帯保証/);
+assert.match(notes[6016][1],/第263条.*第342条/);
+assert.match(notes[5968][1],/第357条の36/);
+assert.match(notes[5972][1],/第357条の44/);
+assert.match(notes[5976][1],/第285条の76/);
+assert.match(notes[6151][1],/信託法施行規則第22条/);
 assert.match(notes[6445][1],/第188号/);
 assert.equal(notes[6447][2][0][0],'0000063077');
 assert.equal(notes[6448][2][0][0],'0000064090');
