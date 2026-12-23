@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T02:23:52.190Z",
+  "generatedAt": "2026-12-23T02:54:55.702Z",
   "laws": [
     {
       "law_id": "323AC0000000025",
@@ -24,6 +24,17 @@
       "egov_url": "https://laws.e-gov.go.jp/law/340CO0000000321"
     },
     {
+      "law_id": "348M50000040005",
+      "title": "企業内容等の開示に関する内閣府令",
+      "group": "金商法",
+      "type": "内閣府令",
+      "law_num": "昭和48年大蔵省令第5号",
+      "revision_id": "348M50000040005_20261005_508M60000002079",
+      "updated": "2026-10-01T15:42:16+09:00",
+      "article_count": 279,
+      "egov_url": "https://laws.e-gov.go.jp/law/348M50000040005"
+    },
+    {
       "law_id": "419M60000002052",
       "title": "金融商品取引業等に関する内閣府令",
       "group": "金商法",
@@ -33,6 +44,28 @@
       "updated": "2026-11-16T10:02:49+09:00",
       "article_count": 777,
       "egov_url": "https://laws.e-gov.go.jp/law/419M60000002052"
+    },
+    {
+      "law_id": "405M50000040014",
+      "title": "金融商品取引法第二条に規定する定義に関する内閣府令",
+      "group": "金商法",
+      "type": "内閣府令",
+      "law_num": "平成5年大蔵省令第14号",
+      "revision_id": "405M50000040014_20261005_508M60000002079",
+      "updated": "2026-10-01T12:10:46+09:00",
+      "article_count": 120,
+      "egov_url": "https://laws.e-gov.go.jp/law/405M50000040014"
+    },
+    {
+      "law_id": "405M50000040022",
+      "title": "特定有価証券の内容等の開示に関する内閣府令",
+      "group": "金商法",
+      "type": "内閣府令",
+      "law_num": "平成5年大蔵省令第22号",
+      "revision_id": "405M50000040022_20261005_508M60000002079",
+      "updated": "2026-10-01T15:42:40+09:00",
+      "article_count": 184,
+      "egov_url": "https://laws.e-gov.go.jp/law/405M50000040022"
     },
     {
       "law_id": "421AC0000000059",
@@ -57,6 +90,28 @@
       "egov_url": "https://laws.e-gov.go.jp/law/422CO0000000019"
     },
     {
+      "law_id": "422M60000012005",
+      "title": "資金移動業履行保証金規則",
+      "group": "資金決済",
+      "type": "規則",
+      "law_num": "平成22年内閣府・法務省令第5号",
+      "revision_id": "422M60000012005_20260601_508M60000012001",
+      "updated": "2026-06-11T10:47:39+09:00",
+      "article_count": 20,
+      "egov_url": "https://laws.e-gov.go.jp/law/422M60000012005"
+    },
+    {
+      "law_id": "422M60000012004",
+      "title": "前払式支払手段発行保証金規則",
+      "group": "資金決済",
+      "type": "規則",
+      "law_num": "平成22年内閣府・法務省令第4号",
+      "revision_id": "422M60000012004_20220901_504M60000012002",
+      "updated": "2024-07-22T04:47:45+09:00",
+      "article_count": 21,
+      "egov_url": "https://laws.e-gov.go.jp/law/422M60000012004"
+    },
+    {
       "law_id": "429M60000002007",
       "title": "暗号資産交換業者に関する内閣府令",
       "group": "資金決済",
@@ -66,6 +121,28 @@
       "updated": "2026-06-09T11:31:48+09:00",
       "article_count": 58,
       "egov_url": "https://laws.e-gov.go.jp/law/429M60000002007"
+    },
+    {
+      "law_id": "505M60000002049",
+      "title": "為替取引分析業者に関する内閣府令",
+      "group": "資金決済",
+      "type": "内閣府令",
+      "law_num": "令和5年内閣府令第49号",
+      "revision_id": "505M60000002049_20260601_508M60000002051",
+      "updated": "2026-06-09T11:32:48+09:00",
+      "article_count": 30,
+      "egov_url": "https://laws.e-gov.go.jp/law/505M60000002049"
+    },
+    {
+      "law_id": "505M60000042003",
+      "title": "為替取引分析業者に関する命令",
+      "group": "資金決済",
+      "type": "命令",
+      "law_num": "令和5年内閣府・財務省令第3号",
+      "revision_id": "505M60000042003_20260601_508M60000042002",
+      "updated": "2026-06-08T10:22:13+09:00",
+      "article_count": 30,
+      "egov_url": "https://laws.e-gov.go.jp/law/505M60000042003"
     },
     {
       "law_id": "422M60000002004",
@@ -79,6 +156,28 @@
       "egov_url": "https://laws.e-gov.go.jp/law/422M60000002004"
     },
     {
+      "law_id": "422M60000002008",
+      "title": "資金移動業等の指定紛争解決機関に関する内閣府令",
+      "group": "資金決済",
+      "type": "内閣府令",
+      "law_num": "平成22年内閣府令第8号",
+      "revision_id": "422M60000002008_20250601_507M60000002049",
+      "updated": "2025-06-11T10:59:18+09:00",
+      "article_count": 22,
+      "egov_url": "https://laws.e-gov.go.jp/law/422M60000002008"
+    },
+    {
+      "law_id": "422M60000002005",
+      "title": "資金清算機関に関する内閣府令",
+      "group": "資金決済",
+      "type": "内閣府令",
+      "law_num": "平成22年内閣府令第5号",
+      "revision_id": "422M60000002005_20230601_505M60000002050",
+      "updated": "2024-07-22T03:35:28+09:00",
+      "article_count": 19,
+      "egov_url": "https://laws.e-gov.go.jp/law/422M60000002005"
+    },
+    {
       "law_id": "422M60000002003",
       "title": "前払式支払手段に関する内閣府令",
       "group": "資金決済",
@@ -88,6 +187,17 @@
       "updated": "2026-06-11T10:46:08+09:00",
       "article_count": 88,
       "egov_url": "https://laws.e-gov.go.jp/law/422M60000002003"
+    },
+    {
+      "law_id": "508M60000002050",
+      "title": "電子決済手段・暗号資産サービス仲介業者に関する内閣府令",
+      "group": "資金決済",
+      "type": "内閣府令",
+      "law_num": "令和8年内閣府令第50号",
+      "revision_id": "508M60000002050_20260601_000000000000000",
+      "updated": "2026-06-08T10:25:34+09:00",
+      "article_count": 66,
+      "egov_url": "https://laws.e-gov.go.jp/law/508M60000002050"
     },
     {
       "law_id": "505M60000002048",
@@ -101,92 +211,15 @@
       "egov_url": "https://laws.e-gov.go.jp/law/505M60000002048"
     },
     {
-      "law_id": "422M60000002005",
-      "title": "資金清算機関に関する内閣府令",
-      "revision_id": "422M60000002005_20230601_505M60000002050",
-      "egov_url": "https://laws.e-gov.go.jp/law/422M60000002005",
-      "group": "資金決済",
-      "type": "内閣府令",
-      "law_num": "平成22年内閣府令第5号",
-      "updated": "2024-07-22T03:35:28+09:00",
-      "article_count": 19
-    },
-    {
       "law_id": "422M60000002006",
       "title": "認定資金決済事業者協会に関する内閣府令",
-      "revision_id": "422M60000002006_20260601_508M60000002051",
-      "egov_url": "https://laws.e-gov.go.jp/law/422M60000002006",
       "group": "資金決済",
       "type": "内閣府令",
       "law_num": "平成22年内閣府令第6号",
+      "revision_id": "422M60000002006_20260601_508M60000002051",
       "updated": "2026-06-11T10:47:00+09:00",
-      "article_count": 15
-    },
-    {
-      "law_id": "422M60000002008",
-      "title": "資金移動業等の指定紛争解決機関に関する内閣府令",
-      "revision_id": "422M60000002008_20250601_507M60000002049",
-      "egov_url": "https://laws.e-gov.go.jp/law/422M60000002008",
-      "group": "資金決済",
-      "type": "内閣府令",
-      "law_num": "平成22年内閣府令第8号",
-      "updated": "2025-06-11T10:59:18+09:00",
-      "article_count": 22
-    },
-    {
-      "law_id": "422M60000012004",
-      "title": "前払式支払手段発行保証金規則",
-      "revision_id": "422M60000012004_20220901_504M60000012002",
-      "egov_url": "https://laws.e-gov.go.jp/law/422M60000012004",
-      "group": "資金決済",
-      "type": "規則",
-      "law_num": "平成22年内閣府・法務省令第4号",
-      "updated": "2024-07-22T04:47:45+09:00",
-      "article_count": 21
-    },
-    {
-      "law_id": "422M60000012005",
-      "title": "資金移動業履行保証金規則",
-      "revision_id": "422M60000012005_20260601_508M60000012001",
-      "egov_url": "https://laws.e-gov.go.jp/law/422M60000012005",
-      "group": "資金決済",
-      "type": "規則",
-      "law_num": "平成22年内閣府・法務省令第5号",
-      "updated": "2026-06-11T10:47:39+09:00",
-      "article_count": 20
-    },
-    {
-      "law_id": "505M60000002049",
-      "title": "為替取引分析業者に関する内閣府令",
-      "revision_id": "505M60000002049_20260601_508M60000002051",
-      "egov_url": "https://laws.e-gov.go.jp/law/505M60000002049",
-      "group": "資金決済",
-      "type": "内閣府令",
-      "law_num": "令和5年内閣府令第49号",
-      "updated": "2026-06-09T11:32:48+09:00",
-      "article_count": 30
-    },
-    {
-      "law_id": "505M60000042003",
-      "title": "為替取引分析業者に関する命令",
-      "revision_id": "505M60000042003_20260601_508M60000042002",
-      "egov_url": "https://laws.e-gov.go.jp/law/505M60000042003",
-      "group": "資金決済",
-      "type": "命令",
-      "law_num": "令和5年内閣府・財務省令第3号",
-      "updated": "2026-06-08T10:22:13+09:00",
-      "article_count": 30
-    },
-    {
-      "law_id": "508M60000002050",
-      "title": "電子決済手段・暗号資産サービス仲介業者に関する内閣府令",
-      "revision_id": "508M60000002050_20260601_000000000000000",
-      "egov_url": "https://laws.e-gov.go.jp/law/508M60000002050",
-      "group": "資金決済",
-      "type": "内閣府令",
-      "law_num": "令和8年内閣府令第50号",
-      "updated": "2026-06-08T10:25:34+09:00",
-      "article_count": 66
+      "article_count": 15,
+      "egov_url": "https://laws.e-gov.go.jp/law/422M60000002006"
     },
     {
       "law_id": "419AC0000000022",
@@ -343,6 +376,39 @@
       "egov_url": "https://laws.e-gov.go.jp/law/428M60020000003"
     },
     {
+      "law_id": "fsa-aml",
+      "title": "マネー・ローンダリング及びテロ資金供与対策に関するガイドライン",
+      "group": "ガイドライン",
+      "type": "ガイドライン",
+      "law_num": "",
+      "revision_id": "96bef1513291984c",
+      "updated": "2026-12-23",
+      "article_count": 17,
+      "egov_url": "https://www.fsa.go.jp/news/r7/amlcft/20260331/02.pdf"
+    },
+    {
+      "law_id": "fsa-aml-faq",
+      "title": "マネロン・テロ資金供与対策ガイドラインに関するよくあるご質問（FAQ）",
+      "group": "ガイドライン",
+      "type": "FAQ",
+      "law_num": "",
+      "revision_id": "346d4fb15a272069",
+      "updated": "2026-12-23",
+      "article_count": 281,
+      "egov_url": "https://www.fsa.go.jp/news/r7/amlcft/20260331/04.pdf"
+    },
+    {
+      "law_id": "fsa-kantoku-kinsa",
+      "title": "金融サービス仲介業者向けの総合的な監督指針",
+      "group": "ガイドライン",
+      "type": "監督指針",
+      "law_num": "",
+      "revision_id": "709ba45812561351",
+      "updated": "2026-12-23",
+      "article_count": 180,
+      "egov_url": "https://www.fsa.go.jp/common/law/kinsa.pdf"
+    },
+    {
       "law_id": "fsa-kantoku-kinsho",
       "title": "金融商品取引業者等向けの総合的な監督指針",
       "group": "ガイドライン",
@@ -352,6 +418,28 @@
       "updated": "2026-11-25",
       "article_count": 306,
       "egov_url": "https://www.fsa.go.jp/common/law/guide/kinyushohin/index.html"
+    },
+    {
+      "law_id": "fsa-cyber",
+      "title": "金融分野におけるサイバーセキュリティに関するガイドライン",
+      "group": "ガイドライン",
+      "type": "ガイドライン",
+      "law_num": "",
+      "revision_id": "8a04e59303a1de76",
+      "updated": "2026-12-23",
+      "article_count": 55,
+      "egov_url": "https://www.fsa.go.jp/common/law/cybersecurity_guideline.pdf"
+    },
+    {
+      "law_id": "fsa-privacy",
+      "title": "金融分野における個人情報保護に関するガイドライン",
+      "group": "ガイドライン",
+      "type": "ガイドライン",
+      "law_num": "",
+      "revision_id": "525eee5026ba4742",
+      "updated": "2026-12-23",
+      "article_count": 21,
+      "egov_url": "https://www.ppc.go.jp/files/pdf/240312_kinyubunya_GL.pdf"
     },
     {
       "law_id": "fsa-guide-14",
@@ -409,6 +497,17 @@
       "egov_url": "https://www.fsa.go.jp/common/law/guide/city/index.html"
     },
     {
+      "law_id": "fsa-kantoku-shintaku",
+      "title": "信託会社等に関する総合的な監督指針",
+      "group": "ガイドライン",
+      "type": "監督指針",
+      "law_num": "",
+      "revision_id": "1181715ba5e1ddb3",
+      "updated": "2026-12-23",
+      "article_count": 247,
+      "egov_url": "https://www.fsa.go.jp/common/law/shintaku.pdf"
+    },
+    {
       "law_id": "fsa-kantoku-chusho",
       "title": "中小・地域金融機関向けの総合的な監督指針",
       "group": "ガイドライン",
@@ -431,6 +530,17 @@
       "egov_url": "https://laws.e-gov.go.jp/law/324AC0000000228"
     },
     {
+      "law_id": "336AC0000000159",
+      "title": "割賦販売法",
+      "group": "割賦販売",
+      "type": "法律",
+      "law_num": "昭和36年法律第159号",
+      "revision_id": "336AC0000000159_20250601_504AC0000000068",
+      "updated": "2024-07-22T15:09:10+09:00",
+      "article_count": 332,
+      "egov_url": "https://laws.e-gov.go.jp/law/336AC0000000159"
+    },
+    {
       "law_id": "412AC0000000101",
       "title": "金融サービスの提供及び利用環境の整備等に関する法律",
       "group": "金サ法",
@@ -442,6 +552,28 @@
       "egov_url": "https://laws.e-gov.go.jp/law/412AC0000000101"
     },
     {
+      "law_id": "318AC0000000043",
+      "title": "金融機関の信託業務の兼営等に関する法律",
+      "group": "信託業法",
+      "type": "法律",
+      "law_num": "昭和18年法律第43号",
+      "revision_id": "318AC0000000043_20260812_508AC0000000064",
+      "updated": "2026-07-23T11:50:04+09:00",
+      "article_count": 113,
+      "egov_url": "https://laws.e-gov.go.jp/law/318AC0000000043"
+    },
+    {
+      "law_id": "413AC0000000075",
+      "title": "社債、株式等の振替に関する法律",
+      "group": "振替法",
+      "type": "法律",
+      "law_num": "平成13年法律第75号",
+      "revision_id": "413AC0000000075_20260521_504AC0000000048",
+      "updated": "2025-12-19T15:57:59+09:00",
+      "article_count": 531,
+      "egov_url": "https://laws.e-gov.go.jp/law/413AC0000000075"
+    },
+    {
       "law_id": "416AC0000000154",
       "title": "信託業法",
       "group": "信託業法",
@@ -451,6 +583,17 @@
       "updated": "2026-07-23T12:05:01+09:00",
       "article_count": 238,
       "egov_url": "https://laws.e-gov.go.jp/law/416AC0000000154"
+    },
+    {
+      "law_id": "418AC0000000108",
+      "title": "信託法",
+      "group": "信託業法",
+      "type": "法律",
+      "law_num": "平成18年法律第108号",
+      "revision_id": "418AC0000000108_20260624_508AC0000000046",
+      "updated": "2026-07-02T09:58:35+09:00",
+      "article_count": 285,
+      "egov_url": "https://laws.e-gov.go.jp/law/418AC0000000108"
     },
     {
       "law_id": "358AC1000000032",
@@ -508,6 +651,17 @@
       "egov_url": "https://laws.e-gov.go.jp/law/358CO0000000181"
     },
     {
+      "law_id": "416M60000002107",
+      "title": "信託業法施行規則",
+      "group": "信託業法",
+      "type": "内閣府令",
+      "law_num": "平成16年内閣府令第107号",
+      "revision_id": "416M60000002107_20260601_508M60000002051",
+      "updated": "2026-06-11T10:53:19+09:00",
+      "article_count": 214,
+      "egov_url": "https://laws.e-gov.go.jp/law/416M60000002107"
+    },
+    {
       "law_id": "358M50000040040",
       "title": "貸金業法施行規則",
       "group": "貸金業法",
@@ -517,39 +671,6 @@
       "updated": "2026-09-14T10:01:02+09:00",
       "article_count": 311,
       "egov_url": "https://laws.e-gov.go.jp/law/358M50000040040"
-    },
-    {
-      "law_id": "318AC0000000043",
-      "title": "金融機関の信託業務の兼営等に関する法律",
-      "group": "信託業法",
-      "type": "法律",
-      "law_num": "昭和18年法律第43号",
-      "revision_id": "318AC0000000043_20260812_508AC0000000064",
-      "updated": "2026-07-23T11:50:04+09:00",
-      "article_count": 113,
-      "egov_url": "https://laws.e-gov.go.jp/law/318AC0000000043"
-    },
-    {
-      "law_id": "336AC0000000159",
-      "title": "割賦販売法",
-      "group": "割賦販売",
-      "type": "法律",
-      "law_num": "昭和36年法律第159号",
-      "revision_id": "336AC0000000159_20250601_504AC0000000068",
-      "updated": "2024-07-22T15:09:10+09:00",
-      "article_count": 332,
-      "egov_url": "https://laws.e-gov.go.jp/law/336AC0000000159"
-    },
-    {
-      "law_id": "348M50000040005",
-      "title": "企業内容等の開示に関する内閣府令",
-      "group": "金商法",
-      "type": "内閣府令",
-      "law_num": "昭和48年大蔵省令第5号",
-      "revision_id": "348M50000040005_20261005_508M60000002079",
-      "updated": "2026-10-01T15:42:16+09:00",
-      "article_count": 279,
-      "egov_url": "https://laws.e-gov.go.jp/law/348M50000040005"
     },
     {
       "law_id": "355M50000040044",
@@ -563,28 +684,6 @@
       "egov_url": "https://laws.e-gov.go.jp/law/355M50000040044"
     },
     {
-      "law_id": "405M50000040014",
-      "title": "金融商品取引法第二条に規定する定義に関する内閣府令",
-      "group": "金商法",
-      "type": "内閣府令",
-      "law_num": "平成5年大蔵省令第14号",
-      "revision_id": "405M50000040014_20261005_508M60000002079",
-      "updated": "2026-10-01T12:10:46+09:00",
-      "article_count": 120,
-      "egov_url": "https://laws.e-gov.go.jp/law/405M50000040014"
-    },
-    {
-      "law_id": "405M50000040022",
-      "title": "特定有価証券の内容等の開示に関する内閣府令",
-      "group": "金商法",
-      "type": "内閣府令",
-      "law_num": "平成5年大蔵省令第22号",
-      "revision_id": "405M50000040022_20261005_508M60000002079",
-      "updated": "2026-10-01T15:42:40+09:00",
-      "article_count": 184,
-      "egov_url": "https://laws.e-gov.go.jp/law/405M50000040022"
-    },
-    {
       "law_id": "410M50000040029",
       "title": "外国為替の取引等の報告に関する省令",
       "group": "外為法",
@@ -594,50 +693,6 @@
       "updated": "2026-05-11T11:15:11+09:00",
       "article_count": 102,
       "egov_url": "https://laws.e-gov.go.jp/law/410M50000040029"
-    },
-    {
-      "law_id": "413AC0000000075",
-      "title": "社債、株式等の振替に関する法律",
-      "group": "振替法",
-      "type": "法律",
-      "law_num": "平成13年法律第75号",
-      "revision_id": "413AC0000000075_20260521_504AC0000000048",
-      "updated": "2025-12-19T15:57:59+09:00",
-      "article_count": 531,
-      "egov_url": "https://laws.e-gov.go.jp/law/413AC0000000075"
-    },
-    {
-      "law_id": "416M60000002107",
-      "title": "信託業法施行規則",
-      "group": "信託業法",
-      "type": "内閣府令",
-      "law_num": "平成16年内閣府令第107号",
-      "revision_id": "416M60000002107_20260601_508M60000002051",
-      "updated": "2026-06-11T10:53:19+09:00",
-      "article_count": 214,
-      "egov_url": "https://laws.e-gov.go.jp/law/416M60000002107"
-    },
-    {
-      "law_id": "418AC0000000108",
-      "title": "信託法",
-      "group": "信託業法",
-      "type": "法律",
-      "law_num": "平成18年法律第108号",
-      "revision_id": "418AC0000000108_20260624_508AC0000000046",
-      "updated": "2026-07-02T09:58:35+09:00",
-      "article_count": 285,
-      "egov_url": "https://laws.e-gov.go.jp/law/418AC0000000108"
-    },
-    {
-      "law_id": "503M60000002035",
-      "title": "金融サービス仲介業者等に関する内閣府令",
-      "group": "金サ法",
-      "type": "内閣府令",
-      "law_num": "令和3年内閣府令第35号",
-      "revision_id": "503M60000002035_20260601_508M60000002014",
-      "updated": "2026-05-13T12:45:19+09:00",
-      "article_count": 195,
-      "egov_url": "https://laws.e-gov.go.jp/law/503M60000002035"
     },
     {
       "law_id": "505M60000440001",
@@ -651,70 +706,15 @@
       "egov_url": "https://laws.e-gov.go.jp/law/505M60000440001"
     },
     {
-      "law_id": "fsa-aml",
-      "title": "マネー・ローンダリング及びテロ資金供与対策に関するガイドライン",
-      "group": "ガイドライン",
-      "type": "ガイドライン",
-      "law_num": "",
-      "revision_id": "96bef1513291984c",
-      "updated": "2026-12-23",
-      "article_count": 17,
-      "egov_url": "https://www.fsa.go.jp/news/r7/amlcft/20260331/02.pdf"
-    },
-    {
-      "law_id": "fsa-aml-faq",
-      "title": "マネロン・テロ資金供与対策ガイドラインに関するよくあるご質問（FAQ）",
-      "group": "ガイドライン",
-      "type": "FAQ",
-      "law_num": "",
-      "revision_id": "346d4fb15a272069",
-      "updated": "2026-12-23",
-      "article_count": 281,
-      "egov_url": "https://www.fsa.go.jp/news/r7/amlcft/20260331/04.pdf"
-    },
-    {
-      "law_id": "fsa-cyber",
-      "title": "金融分野におけるサイバーセキュリティに関するガイドライン",
-      "group": "ガイドライン",
-      "type": "ガイドライン",
-      "law_num": "",
-      "revision_id": "8a04e59303a1de76",
-      "updated": "2026-12-23",
-      "article_count": 55,
-      "egov_url": "https://www.fsa.go.jp/common/law/cybersecurity_guideline.pdf"
-    },
-    {
-      "law_id": "fsa-kantoku-shintaku",
-      "title": "信託会社等に関する総合的な監督指針",
-      "group": "ガイドライン",
-      "type": "監督指針",
-      "law_num": "",
-      "revision_id": "1181715ba5e1ddb3",
-      "updated": "2026-12-23",
-      "article_count": 247,
-      "egov_url": "https://www.fsa.go.jp/common/law/shintaku.pdf"
-    },
-    {
-      "law_id": "fsa-privacy",
-      "title": "金融分野における個人情報保護に関するガイドライン",
-      "group": "ガイドライン",
-      "type": "ガイドライン",
-      "law_num": "",
-      "revision_id": "525eee5026ba4742",
-      "updated": "2026-12-23",
-      "article_count": 21,
-      "egov_url": "https://www.ppc.go.jp/files/pdf/240312_kinyubunya_GL.pdf"
-    },
-    {
-      "law_id": "fsa-kantoku-kinsa",
-      "title": "金融サービス仲介業者向けの総合的な監督指針",
-      "group": "ガイドライン",
-      "type": "監督指針",
-      "law_num": "",
-      "revision_id": "709ba45812561351",
-      "updated": "2026-12-23",
-      "article_count": 180,
-      "egov_url": "https://www.fsa.go.jp/common/law/kinsa.pdf"
+      "law_id": "503M60000002035",
+      "title": "金融サービス仲介業者等に関する内閣府令",
+      "group": "金サ法",
+      "type": "内閣府令",
+      "law_num": "令和3年内閣府令第35号",
+      "revision_id": "503M60000002035_20260601_508M60000002014",
+      "updated": "2026-05-13T12:45:19+09:00",
+      "article_count": 195,
+      "egov_url": "https://laws.e-gov.go.jp/law/503M60000002035"
     }
   ],
   "changed": [],
