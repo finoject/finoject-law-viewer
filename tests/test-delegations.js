@@ -521,6 +521,14 @@ for (const id of [3664,3665,5836,5837]) {
   assert.match(notes[id][1], id % 2 ? /再委任規定の有無は未確定/ : /留保指定の有無は未確定/);
   assert.ok(notes[id][4].some(([,url])=>url.includes('/413M60000002091/')));
 }
+for(const [id,art,order,count] of [[5939,113,16,13],[5943,120,23,13],[5944,121,24,110],[5946,122,25,22],[5947,124,26,107],[5948,127,27,12]]){
+  assert.deepEqual(dest(id),[]);
+  assert.equal(notes[id][0],'法定の読替表のみ（政令による追加なし）');
+  assert.ok(notes[id][1].includes('第'+art+'条の表（'+count+'行）'));
+  assert.ok(notes[id][1].includes('施行令第'+order+'条'));
+  if(order===24||order===26)assert.ok(notes[id][1].includes(order===24?'口数':'持分の数'));
+  if(order===25||order===26)assert.ok(notes[id][4].some(([,u])=>u.endsWith('20060419g000900101.pdf')));
+}
 for (const id of [5869,6098,6099,6100,6101,6102]) {
   assert.deepEqual(dest(id), []);
   assert.match(notes[id][1], /第21号後段/);
