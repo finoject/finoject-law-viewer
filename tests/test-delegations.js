@@ -249,3 +249,4 @@ for (const [n,[title,url]] of Object.entries(individual.sources)) {
 assert.equal(notes[5318][0],'読替えで削除');
 assert.equal(dest(5318).length,0);
 assert.deepEqual(dest(1183).map(x=>x.slice(1)),[['第15条の24',2]]);
+assert.deepEqual(dest(2871).map(x=>x.slice(1)),[['第233条の3',1]]);
