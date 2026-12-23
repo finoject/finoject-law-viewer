@@ -100,10 +100,10 @@ assert.equal(dest(5163)[0][2],7);
 assert.equal(dest(2286)[0][0],rows[5729][0]);
 assert.equal(dest(5729)[0][0],'507M60000002021');
 for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json').references)){
-  assert.ok(['施行期日','未特定'].includes(notes[id][0]));
+  assert.ok(['施行期日','経過措置の期日','未特定'].includes(notes[id][0]));
   const selected=individual.dateSelection[id];
   if(selected){
-    assert.equal(notes[id][0],'施行期日');
+    assert.ok(['施行期日','経過措置の期日'].includes(notes[id][0]));
     assert.equal(selected.length,1);
     assert.ok(refs.concat([individual.newOrders[id]]).some(v=>JSON.stringify(v)===JSON.stringify(selected[0])));
   }
@@ -142,7 +142,7 @@ for(const id of [4538,4548]){
 assert.equal(dest(5393)[0][2],7);
 for(const id of [2290,4704,5437])assert.equal(dest(id).length,0);
 
-assert.equal(Object.keys(individual.dateSelection).length,45);
+assert.equal(Object.keys(individual.dateSelection).length,125);
 for(const [id,num] of [[2612,100],[2613,347],[2614,246],[3109,187],[3110,63]]){
   assert.ok(notes[id][2][0][1].endsWith('政令第'+num+'号'));
 }
@@ -189,3 +189,33 @@ assert.deepEqual(dest(4399).map(d=>d.slice(1)),[['第6条',1],['第7条',1]]);
 assert.deepEqual(dest(4408).map(d=>d.slice(1)),[['第2条',1],['第2条',2]]);
 assert.deepEqual(dest(2419),dest(3652));
 assert.equal(notes[2419][0],'対応範囲');
+// Additional source and destination checks
+assert.deepEqual(dest(3106),[['420CO0000000020','第3条',1]]);
+assert.deepEqual(dest(3107),[['420CO0000000020','第3条',2]]);
+assert.deepEqual(dest(3165),[['420M60000F5A001','第16条',0]]);
+assert.deepEqual(dest(3166),[['420M60000F5A001','第2条',1],['420M60000F5A001','第16条',0]]);
+assert.deepEqual(dest(3167),[['420M60000F5A001','第2条',1],['420M60000F5A001','第16条',0]]);
+assert.deepEqual(dest(3168),[['420M60000F5A001','第2条',1],['420M60000F5A001','第16条',0]]);
+assert.deepEqual(dest(957),[['402M50000040036','第11条',1]]);
+assert.deepEqual(dest(960),[['402M50000040036','第11条',1]]);
+assert.deepEqual(dest(1042),[['429M60000002054','第10条',1]]);
+assert.deepEqual(dest(2153),[['340CO0000000321','第33条の9',3],['340CO0000000321','第33条の9',4]]);
+assert.deepEqual(dest(2154),[['340CO0000000321','第33条の9',3],['340CO0000000321','第33条の9',4]]);
+assert.deepEqual(dest(2189),[['340CO0000000321','第33条の14',3],['340CO0000000321','第33条の14',4]]);
+assert.deepEqual(dest(2214),[['340CO0000000321','第33条の14の8',3],['340CO0000000321','第33条の14の8',4]]);
+assert.deepEqual(dest(3744),[['357M50000040010','第17条の4',2]]);
+assert.deepEqual(dest(3745),[['357M50000040010','第17条の4',5],['357M50000040010','第17条の4',1]]);
+assert.deepEqual(dest(3746),[['357M50000040010','第34条の17',2]]);
+assert.deepEqual(dest(3747),[['357M50000040010','第34条の17',5],['357M50000040010','第34条の17',1]]);
+assert.deepEqual(dest(3499),[['357M50000040010','第34条の63',1]]);
+assert.deepEqual(dest(3500),[['357M50000040010','第34条の63',2],['357M50000040010','第34条の63',1]]);
+assert.deepEqual(dest(567),[['348M50000040005','第9条の3',4],['405M50000040022','第11条の2',3],['347M50000040026','第6条の2',3]]);
+assert.deepEqual(dest(569),[['348M50000040005','第9条の4',1],['405M50000040022','第11条の3',1],['347M50000040026','第6条の3',1]]);
+assert.equal(notes[3650][2][0][0],'0000087667');
+assert.equal(notes[3733][2][0][0],'0000151795');
+assert.equal(notes[3735][2][0][0],'0000151795');
+assert.equal(notes[5316][2][0][0],'0000071103');
+assert.equal(notes[2424][2][0][0],'0000092549');
+assert.equal(notes[5006][2][0][0],'0000112006');
+assert.equal(notes[2542][2][0][0],'0000133933');
+assert.equal(notes[2549][2][0][0],'0000133031');
