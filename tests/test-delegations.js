@@ -44,6 +44,13 @@ assert.deepEqual(dest(6620),[['408M50000040005','第13条',1]]);
 assert.deepEqual(dest(6625),[['410M50000040124','第3条の3',1]]);
 assert.deepEqual(dest(6633),[['423M60001F9A001','第98条',1]]);
 assert.equal(notes[6634][0],'引用項に差異');
+assert.deepEqual(dest(6510),[['418M60000010050','本則',1]]);
+for (const n of [6567,6569,6571]) {
+  assert.equal(notes[n][0],'読替前');
+  assert.equal(notes[n+1][0],'読替後');
+  assert.equal(meta[dest(n)[0][0]][0],'418M60000010012');
+  assert.equal(meta[dest(n+1)[0][0]][0],'408M50000040005');
+}
 function route(k,num,p,word){
   const r=rows.findIndex(([a,i,h,t,w])=>a===k&&blocks[a][i].num===num&&h===p&&w===word);
   return dest(r);
@@ -105,7 +112,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,108);
+assert.equal(external.length,109);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6377);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
