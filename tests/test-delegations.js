@@ -355,7 +355,7 @@ assert.match(notes[333][3][1],/附則第5条第2項・第3項/);
 assert.match(notes[333][3][3],/3-1.pdf#page=62$/);
 assert.equal(dest(333).length,0); // the present paragraph 2 is a different delegation
 assert.equal(notes[336][0],'制定時施行令に追加読替えなし');
-for(const id of [2389,2392,2393,2407,2408,2409,2410]){
+for(const id of [2407,2408,2409,2410]){
   assert.equal(notes[id][0],'未特定');
   assert.ok(notes[id][1].includes(id===2392?'第43条の2第1項':'第65条の2第1項'));
   assert.ok(notes[id][4].some(([_,url])=>url.endsWith('/re001a3.htm')));
@@ -475,6 +475,13 @@ assert.match(notes[2428][1], /提出者側/);
 assert.match(notes[2432][1], /適用除外の承認権限/);
 
 for (const id of [2389,2392,2393]) {
+  const [label,, ,excerpt,refs] = notes[id];
+  assert.equal(label,id===2392?'旧証券取引法施行令第1条の2':'旧証券取引法施行令第1条');
+  assert.equal(excerpt[0],'archive');
+  assert.match(excerpt[2],id===2392?/^第一条の二　.*第四十三条の二第一項/:/^第一条　.*第六十五条の二第一項/);
+  assert.equal(excerpt[2].split('\n').length,5);
+  assert.match(excerpt[2],/大蔵大臣の指定するもの$/);
+  assert.ok(refs.at(-2)[1].endsWith('/20090616_FIEAsekourei/chapter_01.zip'));
   assert.ok(notes[id][1].includes(id===2392?'改正後の証券取引法第43条の2第1項':'改正前の証券取引法第65条の2第1項'));
   assert.ok(notes[id][4].at(-1)[1].endsWith(id===2389?'/12319920605073.htm':'/12319920626087.htm'));
   assert.deepEqual(dest(id), []);
