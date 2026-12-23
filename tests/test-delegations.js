@@ -349,3 +349,11 @@ for(const id of [368,2620,3118,3120,3766,4260,4429,4662,4842,4844,5067,5867]){
   assert.ok(notes[id][4].some(([,href])=>href.includes('/law_revisions/')));
 }
 assert.equal(notes[4842][4].filter(([,href])=>href.startsWith('https://www.kanpo.go.jp/')).length,5);
+for (const [id,count] of [[2471,191],[2533,134],[2610,452],[3727,150]]){
+  assert.match(notes[id][1],new RegExp('政令'+count+'本'));
+  assert.deepEqual(dest(id),[]);
+}
+for(const id of [5343,5344,5345]){
+  assert.equal(notes[id][0],'未特定');
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('20071107g002560092.pdf')));
+}
