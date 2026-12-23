@@ -175,7 +175,11 @@
      }
      let copy=path.join(' → ')+'\n'+s+'\n'+url(src)+'\n'+status(n)+'　'+explanation(n);
      const extra=notes[n]?.[3];
-     if(extra){
+     if(extra?.[0]==='source'){
+       const l=el('a',el('p',c.box),'照合資料　'+extra[1]+' ↗');
+       l.href=extra[3];l.target='_blank';l.rel='noopener noreferrer';
+       copy+='\n'+extra[1]+'　'+extra[3];
+     }else if(extra){
        const [type,ref,arg,value]=extra;
        const supp=type==='supplement';
        if(supp)await get(ref);
@@ -186,7 +190,7 @@
        el('div',box,supp?value:arg,'dgText');
        if(supp)link(box,[ref]);
        else{
-         const l=el('a',box,'裁判所（PDF）↗');
+         const l=el('a',box,type==='archive'?'金融庁・新旧対照表（PDF）↗':'裁判所（PDF）↗');
          l.href=value;l.target='_blank';l.rel='noopener noreferrer';
        }
        copy+='\n→ '+title+'\n'+(supp?url([ref]):value);

@@ -88,7 +88,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,75);
+assert.equal(external.length,81);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6363);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -142,7 +142,7 @@ for(const id of [4538,4548]){
 assert.equal(dest(5393)[0][2],7);
 for(const id of [2290,4704,5437])assert.equal(dest(id).length,0);
 
-assert.equal(Object.keys(individual.dateSelection).length,125);
+assert.equal(Object.keys(individual.dateSelection).length,140);
 for(const [id,num] of [[2612,100],[2613,347],[2614,246],[3109,187],[3110,63]]){
   assert.ok(notes[id][2][0][1].endsWith('政令第'+num+'号'));
 }
@@ -225,3 +225,27 @@ assert.deepEqual(route('318AC0000000043','第1条',1,'政令'),[['405CO000000003
 assert.deepEqual(route('418AC0000000108','第37条',4,'法務省令'),[['419M60000010041','第26条',1]]);
 assert.deepEqual(route('336AC0000000159','第2条',5,'政令'),[['336CO0000000341','第1条',1]]);
 assert.deepEqual(route('413AC0000000075','第5条',1,'政令'),[['414CO0000000362','第1条',1]]);
+
+for(const [n,entry] of Object.entries(individual.archive)){
+  assert.deepEqual(notes[n][3],['archive',...entry]);
+  assert.ok(entry[2].startsWith('https://www.fsa.go.jp/'));
+}
+assert.equal(dest(5018).length,14);
+assert.equal(dest(1647).length,8);
+assert.equal(dest(1706)[0][1],'第18条の14');
+assert.deepEqual(dest(5552).map(a=>a.slice(1)),[['第130条',10],['第2条',1]]);
+assert.match(notes[2466][1],/平成19年1月1日/);
+assert.match(notes[500][1],/当時/);
+assert.match(notes[4587][1],/帳簿/);
+for(const [k,i] of rows[3681][6]){
+  assert.ok(Object.entries(headings[k]).some(([index,title])=>Number(index)<=i&&title.includes('平成18年3月10日')));
+}
+
+assert.deepEqual(dest(2626).map(x=>x.slice(1)),[['第4条の2',3],['第3条',2]]);
+assert.deepEqual(dest(3227).map(x=>x[1]),['第14条の2','第14条の5']);
+for (const [n,[title,url]] of Object.entries(individual.sources)) {
+  assert.deepEqual(notes[n][3],['source',title,'',url]);
+}
+assert.equal(notes[5318][0],'読替えで削除');
+assert.equal(dest(5318).length,0);
+assert.deepEqual(dest(1183).map(x=>x.slice(1)),[['第15条の24',2]]);

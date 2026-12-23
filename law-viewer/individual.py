@@ -12,6 +12,14 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
   law=json.loads((base.parent/'law-viewer-site/data/delegates'/(key+'.json')).read_text())
   if [law['law_id'],law['revision_id'],law['title']]!=info or key in meta:
    raise ValueError('Check revision '+key)
+  if key in data['additionalHeadings']:
+   ix=0
+   labels={}
+   for b in law['blocks']:
+    if b['t']!='h':ix+=1
+    elif ''.join(b['x'].split()).startswith('附則'):labels[str(ix)]=b['x']
+   if labels!=data['additionalHeadings'][key]:raise ValueError('Check supplement '+key)
+   headings[key]=labels
   meta[key]=info
   extras.append(key)
  scope={j for j,r in enumerate(out) if meta[r[0]][0] not in extras
@@ -36,9 +44,16 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
    if any(not alias or not phrase for alias,phrase in receipts):
     raise ValueError('Missing definition or object '+idx)
   notes[n]=[kind,detail]+refs
-  for special in ('supplement','court'):
+  for special in ('supplement','court','archive'):
    if idx in data[special]:
     if refs or targets:raise ValueError('Conflicting evidence '+idx)
     notes[n].extend([[],[special,*data[special][idx]]])
+  if idx in data['sources']:
+   if len(notes[n])>3:raise ValueError('Conflicting source '+idx)
+   label,url=data['sources'][idx]
+   if not url.startswith(('https://www.fsa.go.jp/','https://laws.e-gov.go.jp/','https://koara.lib.keio.ac.jp/')):
+    raise ValueError('Unrecognized source '+idx)
+   if len(notes[n])==2:notes[n].append([])
+   notes[n].append(['source',label,'',url])
   out[n][6]=targets
   brief.pop(n,None)
