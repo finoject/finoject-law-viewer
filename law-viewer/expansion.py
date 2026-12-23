@@ -130,6 +130,7 @@ def apply_followup(meta,out,notes,headings,extras):
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/18020120912086.htm',
                        'https://www.hogokikin.or.jp/ji-houkoku20.pdf#page=2',
                        'https://www.hogokikin.or.jp/ji-houkoku22.pdf#page=25',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/16420060614065.htm',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/21220231129079.htm',
                        'https://www.mlit.go.jp/totikensangyo/const/content/001841322.pdf#page=3',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/17420100519032.htm',
