@@ -422,3 +422,17 @@ for (const [id, para] of [[6177,12],[6178,14],[6179,15]]) {
   for (const page of ['16220050726087.htm','20060329g000690010.pdf','20060419g000900100.pdf','20060419g000900101.pdf'])
     assert.ok(sources.some(([,url])=>url.endsWith(page)));
 }
+
+for (const id of [3664,3665,5836,5837]) {
+  assert.deepEqual(dest(id), []);
+  assert.match(notes[id][1], /金融庁長官への提出/);
+  assert.match(notes[id][1], id % 2 ? /再委任規定の有無は未確定/ : /留保指定の有無は未確定/);
+  assert.ok(notes[id][4].some(([,url])=>url.includes('/413M60000002091/')));
+}
+for (const id of [5869,6098,6099,6100,6101,6102]) {
+  assert.deepEqual(dest(id), []);
+  assert.match(notes[id][1], /第21号後段/);
+  assert.ok(notes[id][4].some(([,url])=>url.includes('/340CO0000000321/')));
+}
+assert.match(notes[6100][1], /議決権の算入/);
+assert.match(notes[5244][1], /登録（1164）/);
