@@ -51,7 +51,7 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
   if idx in data['sources']:
    if len(notes[n])>3:raise ValueError('Conflicting source '+idx)
    label,url=data['sources'][idx]
-   if not url.startswith(('https://www.fsa.go.jp/','https://laws.e-gov.go.jp/','https://koara.lib.keio.ac.jp/')):
+   if not url.startswith(('https://www.fsa.go.jp/','https://laws.e-gov.go.jp/','https://koara.lib.keio.ac.jp/')) and not (idx=='2432' and url=='https://www.e-rad.go.jp/dl_file/1siryou.pdf#page=107'):
     raise ValueError('Unrecognized source '+idx)
    if len(notes[n])==2:notes[n].append([])
    notes[n].append(['source',label,'',url])

@@ -443,8 +443,12 @@ for (const id of [6237,6319,6334,6378,6415]) {
   for (const law of ['414AC0000000151','415CO0000000027'])
     assert.ok(notes[id][4].some(([,href])=>href.includes('/'+law+'/')));
 }
+assert.equal(notes[2428][0], '未特定');
+assert.equal(notes[2432][0], '旧府令第6条（廃止）');
+assert.match(notes[2432][1], /平成14年内閣府令第44号第6条/);
+assert.match(notes[2432][1], /附則第7条第4項と経過措置府令第6条/);
+assert.equal(notes[2432][3][3], 'https://www.e-rad.go.jp/dl_file/1siryou.pdf#page=107');
 for (const id of [2428,2432]) {
-  assert.equal(notes[id][0], '未特定');
   assert.deepEqual(dest(id), []);
   assert.ok(notes[id][4].some(([,href])=>href.includes('/414CO0000000177/')));
 }
