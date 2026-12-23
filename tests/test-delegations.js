@@ -418,6 +418,11 @@ for (const [id, para] of [[6177,12],[6178,14],[6179,15]]) {
   const [,note,,,sources] = notes[id];
   assert.deepEqual(dest(id), []);
   assert.ok(note.includes('附則第34条第'+para+'項'));
+  const [register, page] = {12:['投資主名簿','0084'],14:['優先出資者名簿','0038'],15:['優先出資社員名簿','0073']}[para];
+  assert.ok(note.includes('本項の表により「'+register+'」'));
+  assert.ok(note.includes('平成21年1月4日') && note.includes('1,350本'));
+  for (const ref of ['20081119h049570002.pdf','19jisseki.pdf#page=153','20060419g00090'+page+'.pdf'])
+    assert.ok(sources.some(([,url])=>url.endsWith(ref)));
   assert.ok(note.includes('平成18年5月1日') && note.includes('第266号は本項の新設前'));
   for (const page of ['16220050726087.htm','20060329g000690010.pdf','20060419g000900100.pdf','20060419g000900101.pdf'])
     assert.ok(sources.some(([,url])=>url.endsWith(page)));
