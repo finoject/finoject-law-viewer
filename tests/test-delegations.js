@@ -479,9 +479,16 @@ for(const id of [5347,5348]){
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('20090814g001710018.pdf')));
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('/20100611g001230016.pdf')));
 }
-for(const [id,count] of [[5844,'3,083']]){
-  assert.ok(notes[id][1].includes('平成26年12月31日に公布された政令'+count+'本'));
-  assert.deepEqual(dest(id),[]);
+assert.match(notes[5844][1],/本則第194条の7第1項.*政令7,774本/);
+assert.match(notes[2545][1],/第79条の31第2項.*第37条の3第1号/);
+assert.match(notes[2999][1],/共同命令73本/);
+for(const [id,label,source] of [
+  [5844,'改正法附則の首相留保なし','20070803g001710037.pdf'],
+  [2545,'特定委託者保護基金に関する首相留保なし','20191216_501CO0000000183'],
+  [2999,'外国金融商品市場に準ずる市場の追加指定なし','0000110869']
+]){
+  assert.equal(notes[id][0],label);
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith(source)));
 }
 
 for (const [id, para] of [[6177,12],[6178,14],[6179,15]]) {
