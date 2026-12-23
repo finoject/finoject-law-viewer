@@ -117,6 +117,18 @@ r = await worker.fetch(prox('https://api.adsb.lol/v2/lat/35/lon/139/dist/50'), E
 ok(r.status === 200, 'adsb.lol は中継できる');
 r = await worker.fetch(prox('https://www.fsa.go.jp/news/'), ENV);
 ok(r.status === 200, '金融庁はこれまでどおり中継できる');
+for (const [path, status] of [
+  ['https://www.npa.go.jp/sosikihanzai/jafic/index.htm',200],
+  ['https://www.npa.go.jp/bureau/sosikihanzai/hansyu/kumamotojisin.html',200],
+  ['https://www.npa.go.jp/sosikihanzai/jafic/redirect-test',403],
+  ['https://www.npa.go.jp/other/',403],
+  ['https://another.npa.go.jp/sosikihanzai/jafic/',403]
+]) {
+  const res = await worker.fetch(prox(path), ENV);
+  ok(res.status === status, path);
+}
+const denied=await worker.fetch(new Request(prox('https://example.com/'),{headers:{'sec-fetch-dest':'iframe'}}), ENV);
+ok(denied.status===403 && (await denied.text()).includes('「原文」'), '未対応の埋め込みでは原文リンクを案内');
 r = await worker.fetch(prox('https://evil.example.com/'), ENV);
 ok(r.status === 403, '許可外ドメインは403');
 r = await worker.fetch(prox('https://www.fsa.go.jp/redirect-test'), ENV);

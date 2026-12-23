@@ -8,6 +8,20 @@ import { allowBriefing } from './briefing-auth.js';
 // 使い方: GET https://<your-worker>.workers.dev/?url=<取得したいURL（URLエンコード）>
 // 例:      https://finoject-proxy.example.workers.dev/?url=https%3A%2F%2Fwww.fsa.go.jp%2Fnews%2F...
 
+// JAFICの公式資料と同庁の犯罪収益移転防止関連資料だけを追加する。
+function allowedSource(url) {
+  if (url.origin === 'https://www.npa.go.jp' && !url.username && !url.password &&
+      (url.pathname.startsWith('/sosikihanzai/jafic/') ||
+       url.pathname.startsWith('/bureau/sosikihanzai/hansyu/'))) return true;
+  const host = url.hostname.replace(/^www\d*\./, '');
+  return ALLOW.some(d => host === d || host.endsWith('.' + d));
+}
+function embedFailure(request, status, reason) {
+  if (request.headers.get('sec-fetch-dest') !== 'iframe') return new Response(reason, {status});
+  return new Response('ここでは原文を表示できません。上の「原文」リンクから発表元のページを開いてください。', {
+    status, headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
+  });
+}
 const ALLOW = ['fsa.go.jp', 'boj.or.jp', 'jpx.co.jp', 'jsda.or.jp', 'jvcea.or.jp', 'jicpa.or.jp',
   'yahoo.co.jp', 'shugiin.go.jp', 'sangiin.go.jp', 'finance.yahoo.com',
   'adsb.lol', 'adsb.fi', 'opensky-network.org'];   // yahoo=関連ニュース(news.yahoo.co.jp)、衆参=議案ページ、finance.yahoo.com=市況(ドル円/日経/ダウ)のJSON取得
@@ -253,9 +267,7 @@ export default {
     if (t.protocol !== 'https:' && t.protocol !== 'http:') return new Response('bad protocol', { status: 400 });
 
     // 許可ドメイン（およびそのサブドメイン）のみ中継。www / www3 等の接頭辞は無視して判定。
-    const host = t.hostname.replace(/^www\d*\./, '');
-    const ok = ALLOW.some(d => host === d || host.endsWith('.' + d));
-    if (!ok) return new Response('domain not allowed', { status: 403 });
+    if (!allowedSource(t)) return embedFailure(request, 403, 'domain not allowed');
 
     let upstream;
     try {
@@ -264,7 +276,7 @@ export default {
         redirect: 'follow',
       });
     } catch (e) {
-      return new Response('fetch failed: ' + e, { status: 502 });
+      return embedFailure(request, 502, 'fetch failed: ' + e);
     }
 
     // リダイレクト後の最終URLも許可リストで検証する。初回URLしか見ていないと、
@@ -272,11 +284,12 @@ export default {
     let finalHref = t.href;
     try {
       const fin = new URL(upstream.url || t.href);
-      const fh = fin.hostname.replace(/^www\d*\./, '');
-      if (!ALLOW.some(d => fh === d || fh.endsWith('.' + d))) return new Response('redirect target not allowed', { status: 403 });
+      if (!allowedSource(fin)) return embedFailure(request, 403, 'redirect target not allowed');
       finalHref = fin.href;   // 相対パスの解決はリダイレクト後のURLを基準にする（元URLのままだとCSS・画像を取り違える）
     } catch (e) { return new Response('bad redirect target', { status: 502 }); }
 
+    if (upstream.status >= 400 && request.headers.get('sec-fetch-dest') === 'iframe')
+      return embedFailure(request, upstream.status, 'source unavailable');
     const ct = upstream.headers.get('content-type') || '';
     const h = new Headers();
     h.set('content-type', ct || 'application/octet-stream');

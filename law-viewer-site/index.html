@@ -578,6 +578,17 @@
   #doc[data-pd]:not(.foldall) .p.pk > .pz, #doc[data-pd]:not(.foldall) .p.pk .pz{ display:inline !important; }
   #doc[data-pd]:not(.foldall) .p.pk > .el, #doc[data-pd]:not(.foldall) .p.pk .el{ display:none !important; }
   #doc[data-pd]:not(.foldall) .p.pk{ outline:1px dotted rgba(159,208,255,.45); outline-offset:1px; border-radius:3px; }
+  /* 個別操作は直下の中身だけを変える。内側の折り畳みと印刷用の全文表示を維持。 */
+  @media screen {
+    #doc #artbody .p[data-local="open"] > .pz,
+    #doc #artbody .p[data-local="closed"] > .el{display:inline!important}
+    #doc #artbody .p[data-local="open"] > .el,
+    #doc #artbody .p[data-local="closed"] > .pz{display:none!important}
+    #artbody .p > .pmark,#artbody .p > .el{cursor:pointer;touch-action:manipulation;border-radius:3px}
+    #artbody .p > .el{font-style:normal;padding:0 .18em;text-decoration:underline dotted;text-underline-offset:3px}
+    #artbody .p > .pmark:focus-visible{outline:2px solid currentColor}
+    #artbody .p > .pmark:hover,#artbody .p > .el:hover{background:rgba(120,160,220,.25)}
+  }
   /* カッコ深さ操作バー */
   #pctl{ margin-top:9px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
   #pctl button{ background:var(--ctl); color:var(--tx); border:1px solid var(--line); border-radius:7px; padding:4px 9px; font-size:12px; cursor:pointer; }
@@ -736,7 +747,7 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
       </div>
       <input id="search" placeholder="法令内検索" class="hidden">
       <div id="pctl" class="hidden" data-nosnippet>
-        <span class="pctl-help" title="入れ子のカッコを段階的に畳む。ショートカット: [ 畳む ／ ] 全文 ／ \ 基本構造">（　）:</span>
+        <span class="pctl-help" title="本文の括弧や「…」で個別に開閉。ツールバー操作で全体に戻す。ショートカット: [ 畳む ／ ] 全文 ／ \ 基本構造">（　）:</span>
         <button data-pa="all" title="全文（カッコを全て表示）｜ ] キー">全文</button>
         <button data-pa="less" title="深い所から畳む｜ [ キー">－ 畳む</button>
         <button data-pa="more" title="一段戻す">＋ 戻す</button>
@@ -1110,13 +1121,19 @@ async function toggleArticleAI(num){
   }
 }
 
+// 中継URLに原文のフラグメントを残して、長いページでも指定された段落へ移動する。
+function proxySource(url){
+  const u=new URL(url), hash=u.hash;
+  u.hash='';
+  return PROXY_BASE+'?url='+encodeURIComponent(u.href)+hash;
+}
 function renderRegView(it){
   const box = document.getElementById('regview'); if(!box) return;
   const framable = FRAMABLE_AGENCIES.includes(it.agency);
   const yt = ytEmbed(it.url);
   let body;
-  if (yt) body = `<iframe class="rvframe" src="${yt}" referrerpolicy="no-referrer" allow="encrypted-media; fullscreen" allowfullscreen></iframe>`;
-  else if (PROXY_BASE) body = `<iframe class="rvframe" src="${PROXY_BASE}?url=${encodeURIComponent(it.url)}" referrerpolicy="no-referrer"></iframe>`;
+  if (yt) body = `<iframe class="rvframe" title="規制動向の動画" src="${yt}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen" allowfullscreen></iframe>`;
+  else if (PROXY_BASE) body = `<iframe class="rvframe" title="規制動向の原文" src="${escA(proxySource(it.url))}" referrerpolicy="no-referrer"></iframe>`;
   else if (framable) body = `<iframe class="rvframe" src="${esc(it.url)}" referrerpolicy="no-referrer"></iframe>`;
   else body = `<div class="rvblocked">この媒体（${esc(it.agency)}）はページ埋め込みを許可していないため、ここに本文を表示できません。`
             + `<a class="rvopen" href="${esc(it.url)}" target="_blank" rel="noopener">↗ 原文を新しいタブで開く</a>`
@@ -1584,9 +1601,9 @@ function render(raw, k, artNum, artSeq){
       let close=-1, dd=0; for (let j=i; j<text.length && j<i+220; j++){ const c=text[j]; if(c==='（'||c==='(')dd++; else if(c==='）'||c===')'){ if(--dd===0){ close=j; break; } } }
       const win = close>i ? text.slice(i, close+1) : text.slice(i, i+160);
       const keep = DEFKEEP.test(win) ? ' pk' : '';
-      depth++; RPC[depth]=(RPC[depth]||0)+1; out += '<span class="p p'+((depth-1)%6+1)+keep+'" data-d="'+depth+'">' + ch + '<span class="pz">';  // pz=内側（折り畳み対象）、RPC=深さ別カウント、pk=折り畳まない定義カッコ
+      depth++; RPC[depth]=(RPC[depth]||0)+1; out += '<span class="p p'+((depth-1)%6+1)+keep+'" data-d="'+depth+'"><span class="pmark" role="button" tabindex="0" aria-label="この括弧を開閉" title="この括弧を開閉">' + ch + '</span><span class="pz">';  // pz=内側（折り畳み対象）、RPC=深さ別カウント、pk=折り畳まない定義カッコ
     }
-    else if ((ch==='）' || ch===')') && depth>0){ out += '</span><i class="el">…</i>' + ch + '</span>'; depth--; }  // el=省略時の「…」
+    else if ((ch==='）' || ch===')') && depth>0){ out += '</span><i class="el" title="ここだけ開く">…</i><span class="pmark" title="この括弧を開閉">' + ch + '</span></span>'; depth--; }  // el=省略時の「…」
     else if (ch==='。'){ out += '。'; const nx=text[i+1]; if (depth===0 && nx && nx!=='\n' && !/[」』）)】］〕]/.test(nx)) out += '\n'; }  // 文ごとに改行（カッコ内の文・閉じ括弧/鉤括弧の直前では改行しない）
     else out += ch;
     i++;
@@ -1700,11 +1717,11 @@ function ytEmbed(u){
 function openLawView(url, mode, title){
   const lv=document.getElementById('lawview'), ab=document.getElementById('artbody'); if(!lv||!ab) return;
   const yt=ytEmbed(url);
-  const src = yt ? yt : (mode==='proxy' && PROXY_BASE) ? PROXY_BASE+'?url='+encodeURIComponent(url) : url;
+  const src = yt ? yt : (mode==='proxy' && PROXY_BASE) ? proxySource(url) : url;
   lv.innerHTML = `<div class="lvbar"><button class="lvback" onclick="closeLawView()">← 条文に戻る</button>`
     + `<span class="lvttl">${esc(title||'')}</span>`
     + `<a class="rvext" href="${escA(url)}" target="_blank" rel="noopener" title="原文を新しいタブで開く">↗ 原文</a></div>`
-    + `<iframe class="lvframe" src="${escA(src)}" referrerpolicy="no-referrer" allow="encrypted-media; fullscreen" allowfullscreen></iframe>`;
+    + `<iframe class="lvframe" title="関連資料の原文" src="${escA(src)}" referrerpolicy="${yt?'strict-origin-when-cross-origin':'no-referrer'}" allow="encrypted-media; fullscreen" allowfullscreen></iframe>`;
   lv.classList.remove('hidden'); ab.classList.add('hidden');
   const sp=document.getElementById('artsplit'); if(sp) sp.classList.add('lvon');   // 条文が隠れている間はレールも隠す
   const doc=document.getElementById('doc'); if(doc) doc.scrollTop=0;
@@ -2724,7 +2741,33 @@ function applyParen(){
   const mode = (pDepth > mx) ? 'all' : (pDepth <= 1 ? 'skel' : null);
   document.querySelectorAll('#pctl button[data-pa]').forEach(b => b.classList.toggle('active', b.getAttribute('data-pa')===mode));
 }
+// 括弧記号・省略記号だけを操作対象にする。本文の選択、条文リンク、委任先は独立。
+function toggleOneParen(e){
+  const mark=e.target.closest('#artbody .p > .pmark,#artbody .p > .el');
+  if(!mark || (e.type==='click' && window.getSelection()?.type==='Range')) return;
+  if(e.type==='keydown'){
+    if(e.key!=='Enter' && e.key!==' ')return;
+    e.preventDefault();
+    if(e.repeat)return;
+  }
+  const pair=mark.parentElement, opener=pair.firstElementChild;
+  const inner=pair.querySelector(':scope > .pz');
+  const opening=getComputedStyle(inner).display==='none';
+  pair.dataset.local=opening?'open':'closed';
+  opener.setAttribute('aria-expanded',String(opening));
+  if(!opening && opener.getBoundingClientRect().top<$('#doc').getBoundingClientRect().top)
+    opener.scrollIntoView({block:'nearest'});
+  $('#pctl-state').textContent='［'+parenStateLabel()+'・個別調整中］';
+}
+$('#doc').addEventListener('click',toggleOneParen);
+$('#doc').addEventListener('keydown',toggleOneParen);
+$('#doc').addEventListener('focusin',e=>{
+  if(e.target.matches('#artbody .pmark[role="button"]'))
+    e.target.setAttribute('aria-expanded',String(getComputedStyle(e.target.nextElementSibling).display!=='none'));
+});
 function applyParenAction(a){
+  document.querySelectorAll('#artbody .p[data-local]').forEach(pair=>delete pair.dataset.local);
+  document.querySelectorAll('#artbody .pmark[aria-expanded]').forEach(mark=>mark.removeAttribute('aria-expanded'));
   let mx = 0; document.querySelectorAll('#doc .p[data-d]').forEach(el=>{ const d=+el.getAttribute('data-d'); if(d>mx) mx=d; });  // 実DOMから最大カッコ深さを都度算出＝curMaxDepth未設定/陳腐化でも確実に動く
   curMaxDepth = mx;
   if (a==='all') pDepth = mx + 1;
