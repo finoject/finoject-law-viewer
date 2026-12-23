@@ -547,6 +547,7 @@ function refreshDelegates(){
   lines.push('checked '+Object.keys(checked.additional).join(' '));
   lines.push('individual '+Object.keys(require('./individual-links.json').additional).join(' '));
   lines.push('expansion '+Object.keys(require('./expansion.json').additional).join(' '));
+  lines.push('expansion-review '+Object.keys(require('./expansion-review.json').additional).join(' '));
   for(const line of lines){
     for(const id of line.trim().split(/\s+/).slice(1)){
       const dest=path.join(folder,id+'.json');

@@ -88,7 +88,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,81);
+assert.equal(external.length,90);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6363);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -250,3 +250,20 @@ assert.equal(notes[5318][0],'読替えで削除');
 assert.equal(dest(5318).length,0);
 assert.deepEqual(dest(1183).map(x=>x.slice(1)),[['第15条の24',2]]);
 assert.deepEqual(dest(2871).map(x=>x.slice(1)),[['第233条の3',1]]);
+
+// Expansion review. Keep the amendment and main-text article numbers distinct.
+{
+  const start = 5738;
+  const reviewed = Object.keys(require('../law-viewer/expansion-review.json').updates).map(Number);
+  assert.equal(reviewed.length, 483);
+  assert.equal(reviewed.filter(n=>rows[n][6].length).length, 257);
+  assert.equal(reviewed.filter(n=>notes[n][0]==='未特定').length, 102);
+  assert.deepEqual(dest(start+161), [['414M60000012001','第24条',4],['414M60000052001','第25条',4]]);
+  assert.deepEqual(dest(start+316), [['414M60000012005','第46条の2',0]]);
+  assert.deepEqual(dest(start+375), [['414CO0000000362','第2条',0]]);
+  const [key,idx] = rows[start+375][6][0];
+  assert.equal(Object.entries(headings[key]).filter(([i])=>+i<=idx).pop()[1].replace(/\s/g,''),'附則');
+  assert.deepEqual(dest(start+620), [['351CO0000000295','第1条',0]]);
+  assert.equal(dest(start+745)[0][0],'430M60000410001');
+  assert.equal(dest(start+746)[0][0],'430CO0000000166');
+}

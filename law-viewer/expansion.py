@@ -34,3 +34,33 @@ def expand(meta,out,notes,headings,extras,pattern):
       out.append([k,i,p,tab,m[1],s[max(0,m.start()-16):m.end()+20],dest,sup])
    i+=1
  assert not checked
+ apply_review(meta,out,notes,headings,extras)
+
+def apply_review(meta,out,notes,headings,extras):
+ """Apply only to the reviewed 483 unresolved occurrences in the four added Acts."""
+ import hashlib
+ from crosslinks import data
+ audit=json.loads(Path(__file__).with_name('expansion-review.json').read_text())
+ updates=audit['updates']
+ scope=[i for i,r in enumerate(out) if r[0] in EXPANDED and notes.get(i,[''])[0]=='未特定']
+ raw=[out[5738:6488],[notes[j] for j in scope]]
+ digest=hashlib.sha256(json.dumps(raw,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+ if digest!=audit['base'] or set(scope)!=set(map(int,updates)):
+  raise ValueError('Recheck expanded law occurrence IDs and text before applying review')
+ for k,info in audit['additional'].items():
+  doc=json.loads((data/'delegates'/(k+'.json')).read_text())
+  assert k not in meta and info==[doc['law_id'],doc['revision_id'],doc['title']]
+  meta[k]=info
+  extras.append(k)
+  i=0
+  for b in doc['blocks']:
+   if b['t']!='h':i+=1
+   elif re.match(r'附\s*則',b['x']):headings.setdefault(k,{})[i]=b['x']
+ for n in scope:
+  note,dest=updates[str(n)]
+  assert not out[n][6] and note[1]
+  if note[0] in ('未特定','包括委任','読替前'):assert not dest
+  if len(note)>3:
+   assert note[3][0]=='source' and note[3][3].startswith(('https://www.courts.go.jp/','https://laws.e-gov.go.jp/'))
+  notes[n]=note
+  out[n][6]=dest
