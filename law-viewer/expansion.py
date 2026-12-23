@@ -100,6 +100,7 @@ def apply_followup(meta,out,notes,headings,extras):
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/houritsu/12319920626087.htm',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/15520021213152.htm',
                        'https://jipf.or.jp/about/pdf/teikan210412.pdf#page=19',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/16520061220115.htm',
                        'https://www.jasdec.com/assets/download/fund/f_rule01.pdf#page=18',
                        'https://www.jasdec.com/assets/download/fund/f_rule01.pdf#page=23',
                        'https://www.jasdec.com/assets/download/fund/f_rule01.pdf#page=34',

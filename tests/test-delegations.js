@@ -398,6 +398,9 @@ for (const [id,count] of [[2471,191],[2533,824],[2610,452],[3727,356]]){
   assert.deepEqual(dest(id),[]);
 }
 for(const id of [5343,5344,5345]){
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('/16520061220115.htm')));
+  assert.match(notes[id][1], id===5343 ? /第11条は附則第1条/ : /附則第4条が第3号施行日前/);
+  assert.match(notes[id][1],/事前申請に固有の指定は確認できません/);
   assert.equal(notes[id][0],'事前申請の独自指定なし（公布期間照合）');
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('20071107g002560092.pdf')));
 }
