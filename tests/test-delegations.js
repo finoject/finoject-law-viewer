@@ -43,7 +43,7 @@ assert.deepEqual(dest(374),[['P','第30条の2',0]]);
 for(const n of [98,99,101]) assert.deepEqual(dest(n),[['O','第12条の4',0]]);
 assert.deepEqual(dest(324),[['J','第13条',2]]);
 assert.equal(notes[272][0],'読替前');
-assert.equal(notes[319][0],'収録府令に公告方法の指定なし');
+assert.equal(notes[319][0],'現行府令に公告方法の指定なし');
 assert.equal(notes[325][0],'施行期日');
 assert.deepEqual(dest(2310),[['332M50000040012','第7条',0]]);
 assert.deepEqual(dest(2302),[['419M60000002062','第9条',0]]);
@@ -316,7 +316,7 @@ assert.deepEqual(dest(6169),[['414M60000012001','第2条',0],['414M60000052001',
 for (const [id,count] of [[5717,3],[5718,85],[5719,50],[5720,19]]) assert.equal(dest(id).length,count);
 for(const id of [5919,5920,5934,5935,5950,5951,5979,5980,6016,6017,6033,6034]){
   assert.equal(dest(id).length,0);
-  assert.equal(notes[id][0],'収録施行令に追加指定なし');
+  assert.equal(notes[id][0],'現行施行令に追加指定なし');
 }
 assert.match(notes[6445][1],/第188号/);
 assert.equal(notes[6447][2][0][0],'0000063077');
@@ -354,6 +354,21 @@ for (const [id,count] of [[2471,191],[2533,134],[2610,452],[3727,150]]){
   assert.deepEqual(dest(id),[]);
 }
 for(const id of [5343,5344,5345]){
-  assert.equal(notes[id][0],'未特定');
+  assert.equal(notes[id][0],'事前申請の独自指定なし（公布期間照合）');
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('20071107g002560092.pdf')));
 }
+for(const id of [6237,6319,6334,6378,6415]){
+  assert.match(notes[id][1],/法律・政令を除外/);
+  assert.ok(notes[id][4].some(([,url])=>url.includes('/415M60000400008/')));
+  assert.deepEqual(dest(id),[]);
+}
+for(const id of [5677,5678]) assert.match(notes[id][1],/外国為替令第21条/);
+assert.match(notes[5319][1],/旧第2条の権限委任は存続しない/);
+assert.equal(notes[5319][4].filter(([,url])=>url.includes('digital.archives.go.jp/img/')).length,3);
+assert.match(notes[5244][1],/第26条の60第3号/);
+assert.match(notes[5996][1],/第130条の適用を明示的に除外/);
+for(const id of [2545,2999,5343,5344,5345,5347,5348,5844]){
+  assert.deepEqual(dest(id),[]);
+  assert.match(notes[id][1],/本の件名・前文/);
+}
+for(const id of [3664,3665,5836,5837]) assert.match(notes[id][1],/第2条の内容が欠ける/);
