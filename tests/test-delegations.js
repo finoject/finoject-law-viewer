@@ -524,6 +524,10 @@ for (const id of [3664,3665,5836,5837]) {
 for (const id of [5869,6098,6099,6100,6101,6102]) {
   assert.deepEqual(dest(id), []);
   assert.match(notes[id][1], /第21号後段/);
+  assert.deepEqual(dest(5868), [['340CO0000000321','第1条',1]]);
+  assert.equal(notes[id][0],id===5869?'振替対象の追加指定なし':id===6098?'第276条の技術的読替えは対象なし':'第'+[4,7,8,9][id-6099]+'章の準用対象の指定なし');
+  if(id>=6099)assert.ok(notes[id][1].includes('第276条第'+(id-6098)+'号'));
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('20070803g001710074.pdf')));
   assert.ok(notes[id][4].some(([,url])=>url.includes('/340CO0000000321/')));
 }
 assert.match(notes[6100][1], /議決権の算入/);
