@@ -4,10 +4,10 @@
   "publisher": "株式会社finoject",
   "homepage": "https://www.finoject.com/deck/",
   "application": "https://deck.finoject.com/",
-  "updated": "2026-12-23T02:54:55.702Z",
+  "updated": "2026-12-23T06:10:53.281Z",
   "update_frequency": "1日3回",
-  "law_count": 65,
-  "article_count": 14332,
+  "law_count": 86,
+  "article_count": 15192,
   "by_type": {
     "法律": 14,
     "政令": 10,
@@ -15,10 +15,10 @@
     "規則": 3,
     "命令": 3,
     "省令": 7,
+    "監督指針": 13,
+    "事務ガイドライン": 17,
     "ガイドライン": 3,
-    "FAQ": 1,
-    "監督指針": 5,
-    "事務ガイドライン": 4
+    "FAQ": 1
   },
   "files": {
     "index": "https://deck.finoject.com/data/index.json",

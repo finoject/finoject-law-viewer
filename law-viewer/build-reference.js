@@ -78,6 +78,8 @@ for(const {law_id:id} of list){
  const source=guide?d.egov_url:raw.source;
  const app='/?law='+id;
  let body='<p>'+(main.has(id)?'<a href="'+app+'">ビューアで検索・比較</a>　':'')+'<a href="'+esc(source)+'">'+origin+'原文</a>　<a href="/'+alt+'">全文JSON</a></p><p>収録版　'+esc(d.revision_id)+'</p>';
+ if(guide && d.attachments)body+='<p>'+d.attachments.map(([name,url])=>'<a href="'+esc(url)+'">'+esc(name)+'</a>').join('　')+'</p>';
+ if(guide && d.scope_note)body+='<p>'+esc(d.scope_note)+'</p>';
  if(!guide)body+='<p>本文はe-Gov法令データに基づき、見出しと段落の配置を整えています。委任関係はfinojectによる参考情報です。図・様式は原典で開きます。</p>';
  const item={law_id:id,title:d.title,revision_id:d.revision_id,source,html:base+sub,json:base+alt,kind:guide?'指針等':main.has(id)?'法令':'参照法令'};
  catalog.push(item);

@@ -354,12 +354,8 @@ function extractBlocks(root){
 
 // ===== 金融庁 事務ガイドライン（PDF）取得・章節化 =====
 const GBASE = 'https://www.fsa.go.jp/common/law/guide/kaisya/';
-const GUIDELINES = [
-  { key:'fsa-guide-16', file:'16.pdf', title:'事務ガイドライン 第三分冊：16 暗号資産交換業者関係' },
-  { key:'fsa-guide-14', file:'14.pdf', title:'事務ガイドライン 第三分冊：14 資金移動業者関係' },
-  { key:'fsa-guide-05', file:'05.pdf', title:'事務ガイドライン 第三分冊：5 前払式支払手段発行者関係' },
-  { key:'fsa-guide-17', file:'17.pdf', title:'事務ガイドライン 第三分冊：17 電子決済手段等取引業者関係' },
-];
+const catalog = require('./fsa-catalog');
+const GUIDELINES = [...catalog.sections,...catalog.supervision.filter(g=>g.page && g.title)];
 const G_HEAD = /^([Ⅰ-Ⅻ](?:[－\-−][０-９\d〇一二三四五六七八九十]+)+)\s*(.*)$/; // Ⅰ－１－２…（節見出し）
 const G_CHAP = /^([Ⅰ-Ⅻ])[ 　\t]*([^\d０-９\-－−\s].*)$/;                       // Ⅱ全ての…（章見出し＝ローマ数字[+空白]＋ダッシュ/数字以外で始まる題）
 const G_DOTS = /[．\.]{4,}|…/;
@@ -498,7 +494,7 @@ function fetchKantoku(prevRec, nowIso, laws, changed, report){
       const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0,16);
       const prev = prevRec[g.key];
       const updated = (prev && prev.revision_id === hash) ? prev.updated : today;
-      const rec = { law_id:g.key, title:g.title, group:'ガイドライン', type:'監督指針',
+      const rec = { ...catalog.extras(g.key), law_id:g.key, title:g.title, group:'ガイドライン', type:'監督指針',
         law_num:'', revision_id:hash, updated, article_count:blocks.length, egov_url:g.base+'index.html' };
       laws.push(rec);
       DIFF.maybeWriteDiff(DATA, path.join(DATA, `${g.key}.json`), blocks,
@@ -516,16 +512,24 @@ function fetchGuidelines(prevRec, nowIso, laws, changed, report, targets=[...GUI
     const type=g.type||"事務ガイドライン";
     try {
       const pdf = path.join(tmp, g.key+'.pdf'), txt = path.join(tmp, g.key+'.txt');
-      const url=g.page?guidance.source(g,curlText):GBASE+g.file;
+      let url=g.page?guidance.source(g,curlText):GBASE+g.file;
+      if(g.key==='fsa-kantoku-hoshokyokai'){
+        const listing=curlText('https://www.fsa.go.jp/common/law/guide.html',4,true);
+        const href=listing.match(/href=["'](\/common\/law\/guide\/hoshokyokai(?:_\d+)?\.pdf)["']/i);
+        if(!href)throw Error('信用保証協会向け指針の掲載先要確認');
+        url='https://www.fsa.go.jp'+href[1];
+      }
       execFileSync('curl', ['-fsSL','--max-time','90','-A',UA,'-o',pdf,url], { maxBuffer:300*1024*1024 });
-      execFileSync('pdftotext', ['-enc','UTF-8','-layout',...(g.page?[]:['-nopgbrk']), pdf, txt]);
+      execFileSync('pdftotext', ['-enc','UTF-8','-layout',...(g.page||g.skip!=null?[]:['-nopgbrk']), pdf, txt]);
       const text = fs.readFileSync(txt,'utf8');
-      const blocks = g.page?guidance.parse(g,text):parseGuideline(text);
+      const blocks = g.skip!=null?catalog.parse(g,text):g.page?guidance.parse(g,text):parseGuideline(text);
       if (!blocks.length) throw new Error('章節抽出ゼロ');
+      if(g.skip!=null && prevRec[g.key] && blocks.length<prevRec[g.key].article_count*0.8)
+        throw Error('前回より節数が大幅に減少。目次と本文を要確認');
       const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0,16);
       const prev = prevRec[g.key];
       const updated = (prev && prev.revision_id === hash) ? prev.updated : today; // 内容変化時のみ更新日
-      const rec = { law_id:g.key, title:g.title, group:'ガイドライン', type,
+      const rec = { ...catalog.extras(g.key), law_id:g.key, title:g.title, group:'ガイドライン', type,
         law_num:'', revision_id:hash, updated, article_count:blocks.length, egov_url:url };
       laws.push(rec);
       DIFF.maybeWriteDiff(DATA, path.join(DATA, `${g.key}.json`), blocks,
@@ -635,7 +639,7 @@ function main(){
     if (x.type === '内閣府令' || x.type === '省令' || x.type === '命令' || /府令|省令/.test(t)) return 4;
     return 5;
   };
-  laws.sort((a,b)=> (gi(a)-gi(b)) || (tr(a)-tr(b)) || a.title.localeCompare(b.title,'ja'));
+  laws.sort((a,b)=> (gi(a)-gi(b)) || (catalog.rank(a)-catalog.rank(b)) || (tr(a)-tr(b)) || a.title.localeCompare(b.title,'ja'));
   fs.writeFileSync(idxPath, JSON.stringify({ generatedAt: nowIso, laws, changed, isFirst }, null, 2), 'utf8');
   writeDataset(DATA, nowIso, laws);
   const diffs = DIFF.writeDiffIndex(DATA);   // 蓄積した改正差分の一覧を再構築
@@ -655,5 +659,5 @@ function writeDataset(dataDir, nowIso, laws){
 }
 
 // スクリプトとして実行された時だけ全件巡回。require された時は関数を再利用できるよう公開（単発の再取得・修復に使う）。
-module.exports = { API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA, parseGuideline, fetchGuidelines };
+module.exports = { API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA, parseGuideline, fetchGuidelines, GUIDELINES, writeDataset };
 if (require.main === module) main();

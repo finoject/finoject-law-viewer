@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>finoject Financial Regulation Deck｜金融法令・金融庁監督指針の横断検索・改正差分データベース</title>
 <!-- build:meta:start（build-static.js が data/dataset.json から生成。手で直さない） -->
-<meta name="description" content="金融関係の法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本（計65本）を条項単位で横断検索できる無料のデータベース。e-Gov法令API（デジタル庁）と個人情報保護委員会の公表ページと金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
+<meta name="description" content="金融関係の法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ34本（計86本）を条項単位で横断検索できる無料のデータベース。e-Gov法令API（デジタル庁）と個人情報保護委員会の公表ページと金融庁の公表ページから1日3回更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="finoject Financial Regulation Deck">
 <meta property="og:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta property="og:description" content="法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta property="og:description" content="法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ34本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta property="og:url" content="https://deck.finoject.com/">
 <meta property="og:image" content="https://deck.finoject.com/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@finoject">
 <meta name="twitter:title" content="finoject Financial Regulation Deck｜金融法令・金融庁監督指針データベース">
-<meta name="twitter:description" content="法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
+<meta name="twitter:description" content="法令52本と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ34本を1画面で横断検索し、改正差分を確かめられます。カッコの折り畳み、Markdown・JSON出力に対応（無料・1日3回更新）。">
 <meta name="twitter:image" content="https://deck.finoject.com/ogp.png">
 <script type="application/ld+json">
 {
@@ -35,9 +35,9 @@
       "browserRequirements": "Requires JavaScript",
       "inLanguage": "ja",
       "isAccessibleForFree": true,
-      "description": "日本の金融関係の法令52本（法律・政令・内閣府令・規則・命令・省令）と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ13本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
+      "description": "日本の金融関係の法令52本（法律・政令・内閣府令・規則・命令・省令）と、金融庁等の監督指針・事務ガイドライン・ガイドライン・FAQ34本を、条項単位で横断検索できる無料のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。1日3回自動更新。",
       "featureList": [
-        "法令・監督指針・事務ガイドライン・ガイドライン・FAQ65本の横断全文検索",
+        "法令・監督指針・事務ガイドライン・ガイドライン・FAQ86本の横断全文検索",
         "条文の入れ子のカッコを段階的に折り畳む表示",
         "1日3回の自動巡回による改正差分の検出と新旧対照",
         "日本の当局・自主規制機関の新着公表の一覧",
@@ -149,6 +149,7 @@
   .sgrphint{ font-size:11px; color:var(--muted); margin:2px 6px 4px; display:flex; align-items:center; gap:6px; }
   .sgreset{ font-size:11px; padding:2px 7px; border-radius:5px; cursor:pointer; background:var(--ctl); color:var(--tx); border:1px solid var(--line); }
   .sgreset:hover{ border-color:var(--accent); }
+  .guideSection{font-size:12px;font-weight:700;color:var(--accent);border-bottom:1px solid currentColor;margin:15px 8px 6px;padding:0 0 5px}
   .sgrp{ border-radius:8px; }
   .sgrp.dragging{ opacity:.5; outline:2px dashed var(--accent); }
   .sgrip{ cursor:grab; color:#5f7196; font-size:12px; line-height:1; user-select:none; padding:0 2px; }
@@ -808,6 +809,11 @@ const LAW_OF = {
   '415CO0000000507':'415AC0000000057', '428M60020000003':'415AC0000000057',                     // 個人情報系→個人情報保護法
   'fsa-kantoku-shintaku':'416AC0000000154', 'fsa-kantoku-kinsa':'412AC0000000101',
   'fsa-privacy':'415AC0000000057',
+  'fsa-guide-18':'421AC0000000059', 'fsa-guide-03':'358AC1000000032',
+  'fsa-guide-13':'358AC1000000032', 'fsa-guide-15':'358AC1000000032',
+  'fsa-kantoku-kashikin':'358AC1000000032','fsa-kantoku-ftta':'421AC0000000059',
+  'fsa-kantoku-hft':'323AC0000000025','fsa-kantoku-kakuduke':'323AC0000000025',
+  'fsa-kantoku-im-rs':'323AC0000000025',
   'fsa-guide-16':'421AC0000000059', 'fsa-guide-14':'421AC0000000059',
   'fsa-guide-05':'421AC0000000059', 'fsa-guide-17':'421AC0000000059',
   'fsa-kantoku-city':'356AC0000000059', 'fsa-kantoku-chusho':'356AC0000000059',  // 銀行監督指針→銀行法
@@ -1352,12 +1358,20 @@ function renderSidebar(){
     if(!byG[g]) continue;
     let inner = `<div class="grp"><span class="sgrip" draggable="true" title="ドラッグでグループを並び替え" aria-hidden="true" data-nosnippet>⠿</span>${esc(GLABEL[g]||g)}</div>`;
     if (GDESC[g]) inner += `<div class="grpdesc">${GDESC[g].split('／').map(t=>`<span class="gtag">${esc(t.trim())}</span>`).join('')}</div>`;
+    let previousSection='';
     for (const l of byG[g]){
+      const guide=g==='ガイドライン';
+      const section=guide ? (l.type==='事務ガイドライン'?'事務ガイドライン 第三分冊':l.type==='監督指針'?l.type:'ガイドライン・FAQ') : '';
+      if(section!==previousSection){
+        inner+='<div class="guideSection">'+esc(section)+'</div>';
+        previousSection=section;
+      }
+      const label=l.title.replace(/^事務ガイドライン 第三分冊：/,'');
       const upd = (INDEX.changed||[]).includes(l.title) ? '<span class="upd">更新</span>' : '';
       // a にして ?law= を持たせる＝新しいタブで開ける・検索エンジンが39本を辿れる。普通のクリックは画面内で開く。
       inner += `<a class="law" data-id="${escA(l.law_id)}" href="?law=${encodeURIComponent(l.law_id)}">
-        <div>${esc(l.title)}${upd}</div>
-        <div class="tag">${esc(String(l.type||''))}・${esc(String(l.law_num||''))}・${esc(String(l.article_count??''))}条</div></a>`;
+        <div title="${escA(l.title)}">${esc(label)}${upd}</div>
+        <div class="tag">${guide ? `${l.article_count}節` : `${esc(l.type)}・${esc(l.law_num||'')}・${l.article_count}条`}</div></a>`;
     }
     html += `<div class="sgrp" data-grp="${esc(g)}">${inner}</div>`;
   }
@@ -1436,6 +1450,8 @@ async function openLaw(id, artNum, para, seq, fromHistory){
   const origin=d.group==='ガイドライン'?(d.egov_url.includes('www.ppc.go.jp/')?'個人情報保護委員会':'金融庁'):'e-Gov';
   $('#lawMeta').innerHTML = `${d.type}${d.law_num?'・'+esc(d.law_num):''}　|　${origin==='e-Gov'?'e-Gov反映':'本文更新'}: ${updated||'—'}　|　`
     + `<a href="/reference/${encodeURIComponent(d.law_id)}/">全文HTML</a>　|　<a href="${d.egov_url}" target="_blank" rel="noopener">${origin}で原文を見る ↗</a>　|　${freshnessHtml()}`
+    + (d.attachments||[]).map(([name,url])=>`　<a href="${escA(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a>`).join('')
+    + (d.scope_note?`<div>${esc(d.scope_note)}</div>`:'')
     + `<span id="diffBtnSlot">${diffBtnHtml(d.law_id)}</span>`;
   const s = $('#search'); s.classList.remove('hidden'); s.value='';
   $('#pctl').classList.remove('hidden');
