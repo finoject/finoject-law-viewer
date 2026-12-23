@@ -44,6 +44,19 @@ function anchor(id,b,p){
 }
 for(const [n,[k,i,p,t,w,ctx,targets,supp]] of rows.entries()){
  const type=notes[n]?.[0]||proof[n]?.[0]||'条文照合';
+ if(['公布時の期間規定','行使実績あり（失効・廃止）'].includes(type) && same(k)){
+   const id=meta[k][0],a=foot[id][i];
+   const source=type==='公布時の期間規定'?'https://www.kanpo.go.jp/old/20040908/':'https://dl.ndl.go.jp/pid/';
+   for(const [label,href] of notes[n][4]){
+     if(!href.startsWith(source))continue;
+     edge(to,id+'/'+a.key,esc((a.section||'')+a.num+(p>1?'第'+p+'項':'')+'「'+w+'」')+' → <a href="'+esc(href)+'">'+esc(label)+'</a> <small>'+esc(type)+'</small>');
+   }
+ }
+ if(type==='最高裁判所規則' && same(k)){
+   const id=meta[k][0],a=foot[id][i],[kind,label,,href]=notes[n][3];
+   assert(kind==='court' && href.startsWith('https://www.courts.go.jp/assets/'));
+   edge(to,id+'/'+a.key,esc((a.section||'')+a.num+(p>1?'第'+p+'項':'')+'「'+w+'」')+' → <a href="'+esc(href)+'">'+esc(label)+'</a>');
+ }
  if(type==='旧規定・様式' && same(k)){
    const id=meta[k][0],a=foot[id][i],archive=notes[n][3];
    assert(archive[0]==='archive');

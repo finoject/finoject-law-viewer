@@ -334,3 +334,11 @@ for(const id of [2389,2392,2393,2407,2408,2409,2410]){
 }
 for(const id of [2428,2432]) assert.ok(notes[id][4].some(([_,url])=>url.endsWith('lawId=0000092543')));
 assert.match(notes[5844][1],/再委任/);
+assert.deepEqual(dest(4932),[['416M60000002107','第51条の9',1],['416M60000002107','第8条',0]]);
+assert.match(notes[5797][3][3],/kaisyahisyou.pdf#page=12/);
+assert.equal(notes[4567][4].filter(([,url])=>url.startsWith('https://dl.ndl.go.jp/pid/')).length,8);
+assert.match(notes[6370][1],/第44条第1項第1号/);
+for(const id of [6163,6171,6172,6173,6174,6175,6176]){
+  assert.match(notes[id][1],/第88号附則.*15日/);
+  assert.match(notes[id][4][0][1],/20040908h039310004.pdf/);
+}

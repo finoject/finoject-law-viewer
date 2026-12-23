@@ -90,10 +90,14 @@ def apply_followup(meta,out,notes,headings,extras):
   if len(note)>2:
    assert all(pair in notes[j][2] for pair in note[2])
   if len(note)>3 and note[3]:
-   assert (note[3][0]=='archive' and note[3][3].startswith('https://www.fsa.go.jp/')) or (len(notes[j])>3 and note[3]==notes[j][3])
+   extra=note[3]
+   assert ((extra[0]=='archive' and extra[3].startswith('https://www.fsa.go.jp/'))
+           or (extra[0]=='court' and extra[3].startswith('https://www.courts.go.jp/assets/'))
+           or (len(notes[j])>3 and extra==notes[j][3]))
   if len(note)>4:
    assert all(url.startswith(('https://laws.e-gov.go.jp/','https://www.no-trouble.caa.go.jp/',
                                 'https://www.digital.archives.go.jp/','https://hourei.ndl.go.jp/',
-                                'https://www.boj.or.jp/','https://www.fsa.go.jp/')) for _,url in note[4])
+                                'https://www.kanpo.go.jp/old/','https://dl.ndl.go.jp/pid/','https://www.jacar.archives.go.jp/das/meta/',
+                                'https://www.courts.go.jp/assets/','https://www.boj.or.jp/','https://www.fsa.go.jp/')) for _,url in note[4])
   notes[j]=note
   out[j][6]=dest

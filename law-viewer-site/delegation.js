@@ -3,8 +3,8 @@
  // Saved occurrence IDs are pinned to the original 68 instruments. New IDs are append-only.
  const [meta,items,notes,headings,external,proof,syntax]=window.DeckMap, forward={},reverse={}, cache={},storage='deck.paths.'+Object.values(meta).slice(0,68).map(m=>m[1]).join('-');
  const status=n=>notes[n]?.[0]||proof[n]?.[0]||(items[n][6].length?'委任先候補':'未特定');
- const related=n=>['関連条文','引用項に差異','読替前','既存規定の参照'].includes(status(n));
- const unresolved=n=>['未特定','包括委任'].includes(status(n));
+ const related=n=>['関連条文','登録後の適用を確認','引用項に差異','読替前','既存規定の参照'].includes(status(n));
+ const unresolved=n=>['未特定','包括委任','登録後の適用を確認'].includes(status(n));
  const explanation=n=>{
    if(notes[n])return notes[n][1];
    const r=items[n];
