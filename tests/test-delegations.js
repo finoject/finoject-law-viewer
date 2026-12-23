@@ -513,7 +513,9 @@ for (const id of [2428,2432]) {
   assert.deepEqual(dest(id), []);
   assert.ok(notes[id][4].some(([,href])=>href.includes('/414CO0000000177/')));
 }
-assert.match(notes[2428][1], /提出者側/);
+assert.match(notes[2428][1], /提出者側.*第44号.*任意電子開示手続.*第45号/);
+assert.ok(notes[2428][3][3].endsWith('/035-044.pdf#page=8'));
+assert.ok(notes[2428][4].some(([,url])=>url.endsWith('lawId=0000095210')));
 assert.match(notes[2432][1], /適用除外の承認権限/);
 
 for (const id of [2389,2392,2393]) {
