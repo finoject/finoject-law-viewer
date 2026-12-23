@@ -436,3 +436,17 @@ for (const id of [5869,6098,6099,6100,6101,6102]) {
 }
 assert.match(notes[6100][1], /議決権の算入/);
 assert.match(notes[5244][1], /登録（1164）/);
+
+for (const id of [6237,6319,6334,6378,6415]) {
+  assert.deepEqual(dest(id), []);
+  assert.match(notes[id][1], /番号の提供だけでは足りず/);
+  for (const law of ['414AC0000000151','415CO0000000027'])
+    assert.ok(notes[id][4].some(([,href])=>href.includes('/'+law+'/')));
+}
+for (const id of [2428,2432]) {
+  assert.equal(notes[id][0], '未特定');
+  assert.deepEqual(dest(id), []);
+  assert.ok(notes[id][4].some(([,href])=>href.includes('/414CO0000000177/')));
+}
+assert.match(notes[2428][1], /提出者側/);
+assert.match(notes[2432][1], /適用除外の承認権限/);
