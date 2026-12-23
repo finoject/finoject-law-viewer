@@ -405,3 +405,11 @@ assert.deepEqual(dest(5244),[['358M50000040040','第26条の60',1]]);
 assert.ok(notes[5244][4].some(([,url])=>url.endsWith('/kaisya/15.pdf#page=2')));
 assert.match(notes[5244][1],/第6号の参考書類/);
 assert.match(notes[5244][1],/直接の委任は未確認/);
+
+// Original 103 cases. Exercise of the fund's power is distinct from fixing its end date.
+assert.equal(notes[2415][0],'未特定');
+assert.match(notes[2415][1],/18億8,200万円/);
+for(const [id,count] of [[5347,'2,911'],[5348,'2,911'],[5844,'3,083'],[2545,'866']]){
+  assert.ok(notes[id][1].includes('平成26年12月31日に公布された政令'+count+'本'));
+  assert.deepEqual(dest(id),[]);
+}
