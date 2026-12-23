@@ -163,6 +163,8 @@ function buildLlms(ds, f) {
     `- 法令ごとの条文 — \`${ds.files.law}\`（law_id は一覧にある）`,
     ...(ds.files.diff_index ? [`- [改正差分の一覧](${ds.files.diff_index})`] : []),
     ...(ds.files.diff ? [`- 法令ごとの改正差分 — \`${ds.files.diff}\``] : []),
+    '', '## MCPサーバ', '',
+    `- [Regulation Deck MCPサーバ](${WWW}mcp/) — この条文データと finoject の用語集を、MCP（Model Context Protocol、Streamable HTTP）に対応したAIエージェントから直接引ける。認証不要・無料。条文の取得（項・号まで指定できる）、全文検索、章立て、改正差分、用語集（「資金決済法 第2条第5項」のような条番号からも引ける）、週次の規制動向、当局・自主規制機関の新着を返す。接続方法は ${WWW}deck/ にある。`,
     '', '## 画面とデータの関係', '',
     'ツール本体はブラウザ上の JavaScript で条文を描画する。条文や法令の一覧をプログラムや生成AIで読むときは、画面の HTML ではなく上の JSON を取得してほしい。',
     `法令ごとの画面は \`${f.app}?law={law_id}\` で開ける（一覧は ${f.app}sitemap.xml）。`,
