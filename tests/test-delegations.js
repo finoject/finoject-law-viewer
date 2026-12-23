@@ -444,6 +444,8 @@ assert.match(notes[5244][1],/第6号の参考書類/);
 assert.match(notes[5244][1],/直接の委任は未確認/);
 
 // Original 103 cases. Exercise of the fund's power is distinct from fixing its end date.
+assert.match(notes[2415][1], /第357号附則第2条.*第42条第1項.*第54号.*貸付け/);
+assert.ok(notes[2415][4].some(([,url])=>url.endsWith('lawId=0000084881')));
 assert.equal(notes[2415][0],'未特定');
 assert.match(notes[2415][1],/18億8,200万円/);
 assert.match(notes[2545][1],/第9項第1号の事前協議・同意/);
@@ -536,6 +538,7 @@ for (const id of [2392,2393]) {
 }
 for (const id of [2407,2408,2409,2410]) {
   assert.match(notes[id][1], /金融監督庁長官が指定/);
+  assert.match(notes[id][1], /施行令第1条の9.*第65条の2第1項・第3項・第9項.*本則の指定/);
   assert.deepEqual(dest(id), []);
 }
 assert.match(notes[2408][1], /第28条第2項第3号の認可を受けた金融機関を明文で除外/);
