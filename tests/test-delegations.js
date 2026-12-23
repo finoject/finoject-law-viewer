@@ -400,6 +400,10 @@ assert.match(notes[5319][1],/旧第2条の権限委任は存続しない/);
 assert.equal(notes[5319][4].filter(([,url])=>url.includes('digital.archives.go.jp/img/')).length,3);
 assert.match(notes[5244][1],/第26条の60第3号/);
 assert.match(notes[5996][1],/第130条の適用を明示的に除外/);
+assert.match(notes[2471][1],/第14条の5.*第27条の23第1項/);
+assert.match(notes[2471][1],/第14条の8の2第2項.*第3項は基準日後/);
+assert.match(notes[2999][1],/第1条第2項第2号.*内閣府令100本/);
+assert.ok(notes[2999][4].some(([,url])=>url.endsWith('/20070806g001730087.pdf')));
 for(const id of [2545,2999,5343,5344,5345,5347,5348,5844]){
   assert.deepEqual(dest(id),[]);
   assert.match(notes[id][1],/本の件名・前文/);
