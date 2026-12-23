@@ -443,7 +443,13 @@ assert.match(notes[2545][1],/第9項第1号の事前協議・同意/);
 assert.match(notes[2545][1],/第79条の53第2項/);
 assert.match(notes[2545][1],/令和8年12月23日の政令5,557本/);
 assert.ok(notes[2545][4].some(([,url])=>url.endsWith('/ji-houkoku20.pdf#page=2')));
-for(const [id,count] of [[5347,'2,911'],[5348,'2,911'],[5844,'3,083']]){
+for(const id of [5347,5348]){
+  assert.deepEqual(dest(id),[]);
+  assert.match(notes[id][1],/令和8年12月23日公布の政令7,602本/);
+  assert.match(notes[id][1],/第17条第/);
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('/20100611g001230016.pdf')));
+}
+for(const [id,count] of [[5844,'3,083']]){
   assert.ok(notes[id][1].includes('平成26年12月31日に公布された政令'+count+'本'));
   assert.deepEqual(dest(id),[]);
 }
