@@ -88,7 +88,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,90);
+assert.equal(external.length,91);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6363);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -104,8 +104,8 @@ for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json'
   const selected=individual.dateSelection[id];
   if(selected){
     assert.ok(['施行期日','経過措置の期日'].includes(notes[id][0]));
-    assert.equal(selected.length,1);
-    assert.ok(refs.concat([individual.newOrders[id]]).some(v=>JSON.stringify(v)===JSON.stringify(selected[0])));
+    assert.equal(selected.length,id==='2531'?2:1);
+    for(const order of selected)assert.ok(refs.concat([individual.newOrders[id]]).some(v=>JSON.stringify(v)===JSON.stringify(order)));
   }
   assert.deepEqual(notes[id][2],selected||refs);
   for(const [number,title] of refs){
@@ -142,7 +142,7 @@ for(const id of [4538,4548]){
 assert.equal(dest(5393)[0][2],7);
 for(const id of [2290,4704,5437])assert.equal(dest(id).length,0);
 
-assert.equal(Object.keys(individual.dateSelection).length,144);
+assert.equal(Object.keys(individual.dateSelection).length,145);
 assert.deepEqual(dest(1340).map(x=>x.slice(1)),[['第175条',2]]);
 assert.deepEqual(dest(1357).map(x=>x.slice(1)),[['第189条',2]]);
 assert.equal(dest(3336)[0][1],'第14条の2');
@@ -154,7 +154,7 @@ for(const [id,num] of [[2612,100],[2613,347],[2614,246],[3109,187],[3110,63]]){
   assert.ok(notes[id][2][0][1].endsWith('政令第'+num+'号'));
 }
 let receipts=0;
-assert.equal(Object.keys(individual.citations).length,1981);
+assert.equal(Object.keys(individual.citations).length,1983);
 for(const [id,[[a,p,path,offset],proofs]] of Object.entries(individual.citations)){
   const [k,i,para,,word,,targets]=rows[id];
   assert.equal(notes[id][0],'条項の明示引用');
@@ -171,7 +171,7 @@ for(const [id,[[a,p,path,offset],proofs]] of Object.entries(individual.citations
     receipts++;
   }
 }
-assert.equal(receipts,2084);
+assert.equal(receipts,2089);
 for(const [id,num,p] of [[454,'第1条の4',1],[464,'第1条の7の4',1],[2069,'第59条',1],[2083,'第63条',1],[2912,'第7条',2],[2914,'第7条',3],[3143,'第4条',1],[3477,'第34条の50',1],[4502,'第15条',1],[4507,'第17条',6],[4511,'第17条',6]]){
   assert.deepEqual(dest(id).map(d=>d.slice(1)),[[num,p]]);
 }
@@ -274,3 +274,29 @@ assert.deepEqual(dest(2871).map(x=>x.slice(1)),[['第233条の3',1]]);
   assert.equal(dest(start+745)[0][0],'430M60000410001');
   assert.equal(dest(start+746)[0][0],'430CO0000000166');
 }
+
+// Retain the correct supplement when multiple instruments use the same article number.
+for (const [n,id,num,p] of [
+  [707,'419M60000002062','第4条',2],
+  [1782,'419M60000002054','第49条',1],
+  [2070,'340CO0000000321','第31条',1],
+  [2317,'340CO0000000321','第36条の7',1],
+  [2377,'343CO0000000143','第2条',1],
+  [2378,'343CO0000000143','第3条',1],
+  [2519,'340CO0000000321','第2条',1],
+  [2526,'340CO0000000321','第2条',0],
+  [3000,'419M60000002052','第3条',1],
+  [3155,'420M60000F5A001','第25条',1],
+  [3156,'420M60000F5A001','第25条',1],
+  [5382,'355M50000040044','第10条',3],
+  [5403,'355M50000040044','第22条',1],
+]) assert.deepEqual(dest(n),[[id,num,p]]);
+assert.deepEqual(dest(3680).map(e=>e[1]),['第5条の2','第5条の3','第6条']);
+for (const [n,order] of [[2377,'政令第29号'],[2378,'政令第29号'],[2519,'政令第233号'],[2526,'政令第303号'],[3000,'内閣府令第78号'],[3680,'政令第33号']]){
+  for (const [k,i] of rows[n][6]) assert.ok(Object.entries(headings[k]).filter(([a])=>+a<=i).pop()[1].includes(order),String(n));
+}
+for (const n of [3155,3156,5382,5403]) {
+  assert.equal(notes[n][0],'関連条文');
+  assert.equal(individual.evidenceLinks[n].filter(([,url])=>url.includes('/attachment/')).length,n===5382?1:3);
+}
+assert.deepEqual(individual.dateSelection[2531].map(d=>d[0]),['0000122304','0000126637']);

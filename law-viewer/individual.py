@@ -34,7 +34,7 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
    choices=list(refs[0]) if refs else []
    if idx in data['newOrders']:
     choices.append(data['newOrders'][idx])
-   if kind not in ('施行期日','経過措置の期日') or len(selected)!=1 or selected[0] not in choices:
+   if kind not in ('施行期日','経過措置の期日') or not selected or any(v not in choices for v in selected) or len({v[0] for v in selected})!=len(selected):
     raise ValueError('Unexpected commencement order '+idx)
    refs=[selected]
   if kind=='条項の明示引用':
@@ -58,7 +58,7 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
   if idx in data.get('evidenceLinks',{}):
    more=data['evidenceLinks'][idx]
    for label,url in more:
-    if not label or not url.startswith(('https://www.fsa.go.jp/','https://laws.e-gov.go.jp/','https://www.mof.go.jp/','https://www.shugiin.go.jp/')):
+    if not label or not url.startswith(('https://www.fsa.go.jp/','https://laws.e-gov.go.jp/','https://www.mof.go.jp/','https://www.shugiin.go.jp/','https://www.boj.or.jp/about/services/tame/faq/data/','https://www.sn-hoki.co.jp/article/pickup_hourei/')):
      raise ValueError('Invalid evidence '+idx)
    while len(notes[n])<4:notes[n].append([] if len(notes[n])==2 else None)
    notes[n].append(more)
