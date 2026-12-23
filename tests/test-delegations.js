@@ -404,7 +404,14 @@ for(const id of [5343,5344,5345]){
   assert.equal(notes[id][0],'事前申請の独自指定なし（公布期間照合）');
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('20071107g002560092.pdf')));
 }
+assert.deepEqual(dest(6397),[]);
+assert.match(notes[6397][1],/現在の指定数は未確認/);
+assert.match(notes[6397][1],/第114条第1号/);
+assert.ok(notes[6397][4].some(([,url])=>url.endsWith('/20200124_shiryou2.pdf#page=20')));
+assert.match(notes[6237][1],/経済産業局長の経由/);
 for(const id of [6237,6319,6334,6378,6415]){
+  assert.match(notes[id][1],/電子定款/);
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('/20191213g001840233.pdf')));
   assert.match(notes[id][1],/法律・政令を除外/);
   assert.ok(notes[id][4].some(([,url])=>url.includes('/415M60000400008/')));
   assert.deepEqual(dest(id),[]);
