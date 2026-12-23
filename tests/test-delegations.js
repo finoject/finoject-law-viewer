@@ -43,7 +43,7 @@ assert.deepEqual(dest(374),[['P','第30条の2',0]]);
 for(const n of [98,99,101]) assert.deepEqual(dest(n),[['O','第12条の4',0]]);
 assert.deepEqual(dest(324),[['J','第13条',2]]);
 assert.equal(notes[272][0],'読替前');
-assert.equal(notes[319][0],'未特定');
+assert.equal(notes[319][0],'収録府令に公告方法の指定なし');
 assert.equal(notes[325][0],'施行期日');
 assert.deepEqual(dest(2310),[['332M50000040012','第7条',0]]);
 assert.deepEqual(dest(2302),[['419M60000002062','第9条',0]]);
@@ -65,10 +65,12 @@ assert.deepEqual(dest(5715),[['403M50000400049','第14条の2',1]]);
 assert.deepEqual(dest(1477),[['419M60000002052','第239条の2',2]]);
 assert.deepEqual(dest(1479),[['419M60000002052','第239条の2',1]]);
 assert.equal(dest(2977).length,5);
+const followup=require('../law-viewer/followup.json').updates;
 const individual=require('../law-viewer/individual-links.json');
 assert.equal(Object.keys(individual.updates).length,3995);
 for(const [id,[kind,why,ts]] of Object.entries(individual.updates)){
   assert.ok(why && !proof[id]);
+  if (followup[id]) {assert.equal(kind,'未特定');assert.equal(ts.length,0);continue;}
   assert.deepEqual(notes[id].slice(0,2),[kind,why]);
   assert.deepEqual(rows[id][6],ts);
 }
@@ -147,7 +149,7 @@ assert.deepEqual(dest(1340).map(x=>x.slice(1)),[['第175条',2]]);
 assert.deepEqual(dest(1357).map(x=>x.slice(1)),[['第189条',2]]);
 assert.equal(dest(3336)[0][1],'第14条の2');
 for(const [n,refs] of Object.entries(individual.evidenceLinks)){
-  assert.deepEqual(notes[n][4],refs);
+  assert.deepEqual(notes[n][4].slice(0,refs.length),refs);
   for(const [,url] of refs)assert.equal(new URL(url).protocol,'https:');
 }
 for(const [id,num] of [[2612,100],[2613,347],[2614,246],[3109,187],[3110,63]]){
@@ -319,3 +321,9 @@ for(const id of [5919,5920,5934,5935,5950,5951,5979,5980,6016,6017,6033,6034]){
 assert.match(notes[6445][1],/第188号/);
 assert.equal(notes[6447][2][0][0],'0000063077');
 assert.equal(notes[6448][2][0][0],'0000064090');
+
+assert.equal(notes[333][3][0],'archive');
+assert.match(notes[333][3][1],/附則第5条第2項・第3項/);
+assert.match(notes[333][3][3],/3-1.pdf#page=62$/);
+assert.equal(dest(333).length,0); // the present paragraph 2 is a different delegation
+assert.equal(notes[336][0],'制定時施行令に追加読替えなし');

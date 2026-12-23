@@ -44,6 +44,14 @@ function anchor(id,b,p){
 }
 for(const [n,[k,i,p,t,w,ctx,targets,supp]] of rows.entries()){
  const type=notes[n]?.[0]||proof[n]?.[0]||'条文照合';
+ if(type==='旧規定・様式' && same(k)){
+   const id=meta[k][0],a=foot[id][i],archive=notes[n][3];
+   assert(archive[0]==='archive');
+   for(const [label,href] of [[archive[1],archive[3]],...notes[n][4].filter(([,url])=>url.startsWith('https://www.fsa.go.jp/'))]){
+     assert(href.startsWith('https://www.fsa.go.jp/'));
+     edge(to,id+'/'+a.key,esc((a.section||'')+a.num+'第'+p+'項「'+w+'」')+' → <a href="'+esc(href)+'">'+esc(label)+'</a> <small>旧規定・様式</small>');
+   }
+ }
  if(!['条項の明示引用','対応条文','条文照合','対応範囲','準用','読替後','読替規定','再委任先を併記','参照元経由','様式で規定','様式指定規定','再委任先'].includes(type))continue;
  const id=meta[k][0];if(!same(k))continue;
  const a=foot[id][i];assert(a);
