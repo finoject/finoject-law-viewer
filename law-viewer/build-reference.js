@@ -44,12 +44,12 @@ function anchor(id,b,p){
 }
 for(const [n,[k,i,p,t,w,ctx,targets,supp]] of rows.entries()){
  const type=notes[n]?.[0]||proof[n]?.[0]||'条文照合';
- if(!['条項の明示引用','対応条文','条文照合','対応範囲','準用','読替後','読替規定','再委任先を併記','参照元経由','様式で規定'].includes(type))continue;
+ if(!['条項の明示引用','対応条文','条文照合','対応範囲','準用','読替後','読替規定','再委任先を併記','参照元経由','様式で規定','様式指定規定','再委任先'].includes(type))continue;
  const id=meta[k][0];if(!same(k))continue;
  const a=foot[id][i];assert(a);
- if(notes[n]?.[4] && type==='様式で規定'){
+ if(notes[n]?.[4] && ['様式で規定','様式指定規定','再委任先'].includes(type)){
    for(const [label,href] of notes[n][4]){
-     assert(href.startsWith('https://laws.e-gov.go.jp/'));
+     assert(['https://laws.e-gov.go.jp/','https://www.boj.or.jp/','https://www.fsa.go.jp/'].some(prefix=>href.startsWith(prefix)));
      edge(to,id+'/'+a.key,'<a href="'+esc(href)+'">'+esc(label)+'</a>');
    }
  }

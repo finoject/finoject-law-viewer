@@ -35,6 +35,7 @@ def expand(meta,out,notes,headings,extras,pattern):
    i+=1
  assert not checked
  apply_review(meta,out,notes,headings,extras)
+ apply_followup(meta,out,notes,headings,extras)
 
 def apply_review(meta,out,notes,headings,extras):
  """Apply only to the reviewed 483 unresolved occurrences in the four added Acts."""
@@ -64,3 +65,33 @@ def apply_review(meta,out,notes,headings,extras):
    assert note[3][0]=='source' and note[3][3].startswith(('https://www.courts.go.jp/','https://laws.e-gov.go.jp/'))
   notes[n]=note
   out[n][6]=dest
+
+
+def apply_followup(meta,out,notes,headings,extras):
+ import hashlib
+ from crosslinks import data
+ audit=json.loads(Path(__file__).with_name('followup.json').read_text())
+ digest=hashlib.sha256(json.dumps([meta,out],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+ if digest!=audit['base']:
+  raise ValueError('Recheck delegation revisions and text before applying followup')
+ for k,info in audit['additional'].items():
+  doc=json.loads((data/'delegates'/(k+'.json')).read_text())
+  assert k not in meta and info==[doc['law_id'],doc['revision_id'],doc['title']]
+  meta[k]=info
+  extras.append(k)
+  i=0
+  for b in doc['blocks']:
+   if b['t']!='h':i+=1
+   elif re.match(r'附\s*則',b['x']):headings.setdefault(k,{})[i]=b['x']
+
+ for key,(note,dest) in audit['updates'].items():
+  j=int(key)
+  assert notes[j][0]=='未特定' and not out[j][6] and note[1]
+  if len(note)>2:
+   assert all(pair in notes[j][2] for pair in note[2])
+  if len(note)>4:
+   assert all(url.startswith(('https://laws.e-gov.go.jp/','https://www.no-trouble.caa.go.jp/',
+                                'https://www.digital.archives.go.jp/','https://hourei.ndl.go.jp/',
+                                'https://www.boj.or.jp/','https://www.fsa.go.jp/')) for _,url in note[4])
+  notes[j]=note
+  out[j][6]=dest

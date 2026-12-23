@@ -88,7 +88,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,91);
+assert.equal(external.length,98);
 assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6363);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
@@ -263,8 +263,8 @@ assert.deepEqual(dest(2871).map(x=>x.slice(1)),[['第233条の3',1]]);
   const start = 5738;
   const reviewed = Object.keys(require('../law-viewer/expansion-review.json').updates).map(Number);
   assert.equal(reviewed.length, 483);
-  assert.equal(reviewed.filter(n=>rows[n][6].length).length, 257);
-  assert.equal(reviewed.filter(n=>notes[n][0]==='未特定').length, 102);
+  assert.equal(reviewed.filter(n=>require("../law-viewer/expansion-review.json").updates[n][1].length).length, 257);
+  assert.equal(reviewed.filter(n=>require('../law-viewer/expansion-review.json').updates[n][0][0]==='未特定').length, 102);
   assert.deepEqual(dest(start+161), [['414M60000012001','第24条',4],['414M60000052001','第25条',4]]);
   assert.deepEqual(dest(start+316), [['414M60000012005','第46条の2',0]]);
   assert.deepEqual(dest(start+375), [['414CO0000000362','第2条',0]]);
@@ -300,3 +300,22 @@ for (const n of [3155,3156,5382,5403]) {
   assert.equal(individual.evidenceLinks[n].filter(([,url])=>url.includes('/attachment/')).length,n===5382?1:3);
 }
 assert.deepEqual(individual.dateSelection[2531].map(d=>d[0]),['0000122304','0000126637']);
+
+for(const [id,[note,targets]] of Object.entries(require('../law-viewer/followup.json').updates)){
+  assert.deepEqual(notes[id],note);
+  assert.deepEqual(rows[id][6],targets);
+}
+assert.deepEqual(dest(6063),[['418M60000002053','第6条',5]]);
+assert.deepEqual(dest(6304),[['336CO0000000341','第22条',0]]);
+assert.deepEqual(dest(5903),[['414M60000052002','第1条',1]]);
+assert.deepEqual(dest(5904),[['414M60000052002','第2条',1]]);
+assert.deepEqual(dest(5905),[['414M60000052002','第1条',2]]);
+assert.deepEqual(dest(6169),[['414M60000012001','第2条',0],['414M60000052001','第2条',0]]);
+for (const [id,count] of [[5717,3],[5718,85],[5719,50],[5720,19]]) assert.equal(dest(id).length,count);
+for(const id of [5919,5920,5934,5935,5950,5951,5979,5980,6016,6017,6033,6034]){
+  assert.equal(dest(id).length,0);
+  assert.equal(notes[id][0],'収録施行令に追加指定なし');
+}
+assert.match(notes[6445][1],/第188号/);
+assert.equal(notes[6447][2][0][0],'0000063077');
+assert.equal(notes[6448][2][0][0],'0000064090');
