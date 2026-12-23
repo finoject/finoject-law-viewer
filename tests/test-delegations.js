@@ -388,6 +388,8 @@ for(const id of [368,2620,3118,3120,3766,4260,4429,4662,4842,4844,5067,5867]){
   assert.ok(notes[id][4].some(([,href])=>href.includes('/law_revisions/')));
 }
 assert.equal(notes[4842][4].filter(([,href])=>href.startsWith('https://www.kanpo.go.jp/')).length,5);
+assert.match(notes[2533][1], /第255号による金商法施行令第37条の2.*本則第194条の7第1項.*第48号第12条/);
+assert.ok(notes[2533][4].some(([,url])=>url.endsWith('20101227g002750011.pdf')));
 assert.match(notes[2533][1], /平成24年11月1日.*国内初の指定は平成25年3月8日.*事前指定には該当しない/);
 assert.match(notes[3727][1], /第6条第1項.*長期信用銀行.*金融庁長官への提出.*第6条第2項/);
 for (const [id,refs] of [[2533,['17420100519032.htm','09.pdf#page=2','01.pdf#page=145','cchilds-20130411.pdf#page=6']],[3727,['19020160603062.htm','20170324g000600056.pdf','20170324g000600057.pdf']]]) {
