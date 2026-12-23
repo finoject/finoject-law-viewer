@@ -105,7 +105,7 @@ for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json'
   if(selected){
     assert.equal(notes[id][0],'施行期日');
     assert.equal(selected.length,1);
-    assert.ok(refs.some(v=>JSON.stringify(v)===JSON.stringify(selected[0])));
+    assert.ok(refs.concat([individual.newOrders[id]]).some(v=>JSON.stringify(v)===JSON.stringify(selected[0])));
   }
   assert.deepEqual(notes[id][2],selected||refs);
   for(const [number,title] of refs){
@@ -128,8 +128,11 @@ assert.equal(dest(3432)[0][2],3);
 assert.equal(notes[4398][0],'施行期日');
 assert.deepEqual(notes[4398][2].map(x=>x[0]),['0000140959']);
 assert.equal(notes[4247][2][0][0],'0000156561');
-assert.equal(notes[339][0],'未特定');
-assert.equal(notes[339][2],undefined);
+for(const [n,id,day] of [[339,'0000119471','平成22年9月30日'],[5342,'0000120332','平成22年6月18日'],[5341,'0000117721','平成21年6月18日']]){
+  assert.equal(notes[n][0],'施行期日');
+  assert.ok(notes[n][1].includes(day));
+  assert.deepEqual(notes[n][2].map(x=>x[0]),[id]);
+}
 assert.equal(notes[4413][2].length,3);
 
 for(const id of [4538,4548]){
@@ -139,7 +142,7 @@ for(const id of [4538,4548]){
 assert.equal(dest(5393)[0][2],7);
 for(const id of [2290,4704,5437])assert.equal(dest(id).length,0);
 
-assert.equal(Object.keys(individual.dateSelection).length,23);
+assert.equal(Object.keys(individual.dateSelection).length,45);
 for(const [id,num] of [[2612,100],[2613,347],[2614,246],[3109,187],[3110,63]]){
   assert.ok(notes[id][2][0][1].endsWith('政令第'+num+'号'));
 }
@@ -176,3 +179,13 @@ for(const n of [5522,5525,5527,5528,5530])
   assert.deepEqual(dest(n),[['503M60000002035','第6条',n===5527?1:2]]);
 for(const n of [4950,4951,4952])
   assert.deepEqual(dest(n),[['416M60000002107','第61条',n-4949]]);
+for(const n of [5333,5334,5335]){
+  assert.deepEqual(dest(n),[['358M50000040040','第3条',n-5332]]);
+  assert.match(blocks[dest(n)[0][0]][rows[n][6][0][1]].body,/改正法附則第5条/);
+}
+for(const n of [4629,4630,4631])
+  assert.deepEqual(dest(n),[['355CO0000000260','第'+(n-4625)+'条',1]]);
+assert.deepEqual(dest(4399).map(d=>d.slice(1)),[['第6条',1],['第7条',1]]);
+assert.deepEqual(dest(4408).map(d=>d.slice(1)),[['第2条',1],['第2条',2]]);
+assert.deepEqual(dest(2419),dest(3652));
+assert.equal(notes[2419][0],'対応範囲');

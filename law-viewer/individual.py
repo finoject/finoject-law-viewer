@@ -23,7 +23,10 @@ def apply_individual(meta,out,notes,headings,extras,brief,pattern):
   refs=notes.get(n,[])[2:]
   if idx in data['dateSelection']:
    selected=data['dateSelection'][idx]
-   if kind!='施行期日' or len(selected)!=1 or selected[0] not in refs[0]:
+   choices=list(refs[0]) if refs else []
+   if idx in data['newOrders']:
+    choices.append(data['newOrders'][idx])
+   if kind!='施行期日' or len(selected)!=1 or selected[0] not in choices:
     raise ValueError('Unexpected commencement order '+idx)
    refs=[selected]
   if kind=='条項の明示引用':
