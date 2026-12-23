@@ -372,3 +372,8 @@ for(const id of [2545,2999,5343,5344,5345,5347,5348,5844]){
   assert.match(notes[id][1],/本の件名・前文/);
 }
 for(const id of [3664,3665,5836,5837]) assert.match(notes[id][1],/第2条の内容が欠ける/);
+assert.equal(notes[5244][0],'関連条文');
+assert.deepEqual(dest(5244),[['358M50000040040','第26条の60',1]]);
+assert.ok(notes[5244][4].some(([,url])=>url.endsWith('/kaisya/15.pdf#page=2')));
+assert.match(notes[5244][1],/第6号の参考書類/);
+assert.match(notes[5244][1],/直接の委任は未確認/);
