@@ -414,7 +414,11 @@ assert.match(notes[5244][1],/直接の委任は未確認/);
 // Original 103 cases. Exercise of the fund's power is distinct from fixing its end date.
 assert.equal(notes[2415][0],'未特定');
 assert.match(notes[2415][1],/18億8,200万円/);
-for(const [id,count] of [[5347,'2,911'],[5348,'2,911'],[5844,'3,083'],[2545,'866']]){
+assert.match(notes[2545][1],/第9項第1号の事前協議・同意/);
+assert.match(notes[2545][1],/第79条の53第2項/);
+assert.match(notes[2545][1],/令和8年12月23日の政令5,557本/);
+assert.ok(notes[2545][4].some(([,url])=>url.endsWith('/ji-houkoku20.pdf#page=2')));
+for(const [id,count] of [[5347,'2,911'],[5348,'2,911'],[5844,'3,083']]){
   assert.ok(notes[id][1].includes('平成26年12月31日に公布された政令'+count+'本'));
   assert.deepEqual(dest(id),[]);
 }
