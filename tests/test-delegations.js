@@ -26,9 +26,18 @@ for (const [n,[k,i,p,t,word,context,targets,sup]] of rows.entries()){
     if(q>1)assert.match(blocks[a][b].body,new RegExp('^'+q+'[ 　]','m'));
   }
 }
-assert.equal(rows.length,6488);
+assert.equal(rows.length,6666);
 assert.equal(Object.keys(meta).length-external.length,52);
 for(const k of Object.keys(meta))assert.ok(rows.some(r=>r[0]===k||r[6].some(x=>x[0]===k)),meta[k][2]);
+for(let n=6655;n<=6658;n++){
+  assert.deepEqual(dest(n).map(t=>t.slice(1)),[['第2条',1],['第16条',0]]);
+  assert.equal(notes[n][0],'準用');
+}
+assert.deepEqual(dest(6659),[['428M60000008005','第1条',1]]);
+assert.equal(notes[6665][0],'未特定');
+assert.deepEqual(dest(6539),[['351M50000400089','第152条',1]]);
+assert.deepEqual(dest(6540),[['351M50000400089','第152条',2]]);
+assert.deepEqual(dest(6637),[['408M50000040005','第47条',1]]);
 function route(k,num,p,word){
   const r=rows.findIndex(([a,i,h,t,w])=>a===k&&blocks[a][i].num===num&&h===p&&w===word);
   return dest(r);
@@ -90,8 +99,8 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
   }
 }
 
-assert.equal(external.length,98);
-assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6363);
+assert.equal(external.length,106);
+assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6376);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
 for(const j of [3012,3013,3014])assert.deepEqual(dest(j),[['420CO0000000020','第12条',j-3011]]);

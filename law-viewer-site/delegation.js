@@ -95,14 +95,23 @@
    }
    const decree=meta[items[nums[0]][0]][0].includes('CO');
    const matches=[...s.matchAll(new RegExp(syntax,'g'))].filter(m=>!decree||m[1]!=='政令');
-   if(matches.length!==nums.length||matches.some((m,j)=>items[nums[j]][4]!==m[1]))return;
+   if(matches.length!==nums.length)return;
+   // New terms may occur between previously indexed words. Preserve order within each term.
+   if(matches.some((m,j)=>items[nums[j]][4]!==m[1])){
+     const queues={};
+     for(const n of nums)add(queues,items[n][4],n);
+     nums=matches.map(m=>queues[m[1]]?.shift());
+     if(nums.includes(undefined))return;
+   }
    for(let j=nums.length-1;j>=0;j--){
      const m=matches[j],r=document.createRange();
      const at=(p,end=0)=>{const [a,t]=nodes.findLast(([a])=>a<=p);return [t,p-a+end]};
-     r.setStart(...at(m.index));r.setEnd(...at(m.index+m[1].length-1,1));
+     // Joint orders are a single delegation, even when indexed by the final ministry.
+     const prefix=s.slice(0,m.index).match(/(?:(?:内閣府令|法務省令|経済産業省令|財務省令)・)+$/)?.[0]||'';
+     r.setStart(...at(m.index-prefix.length));r.setEnd(...at(m.index+m[1].length-1,1));
      const x=word(document.createDocumentFragment(),nums[j]);
      const selected=r.extractContents();
-     if(selected.querySelector('mark'))x.replaceChildren(selected);
+     if(prefix||selected.querySelector('mark'))x.replaceChildren(selected);
      r.insertNode(x);
    }
  }
