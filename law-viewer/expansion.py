@@ -100,6 +100,8 @@ def apply_followup(meta,out,notes,headings,extras):
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/houritsu/12319920626087.htm',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/15520021213152.htm',
                        'https://jipf.or.jp/about/pdf/teikan210412.pdf#page=19',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/21220231129079.htm',
+                       'https://www.mlit.go.jp/totikensangyo/const/content/001841322.pdf#page=3',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/17420100519032.htm',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/19020160603062.htm',
                        'https://financialservices.house.gov/uploadedfiles/hhrg-113-ba16-wstate-cchilds-20130411.pdf#page=6',
