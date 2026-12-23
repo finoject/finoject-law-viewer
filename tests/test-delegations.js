@@ -395,6 +395,17 @@ assert.match(notes[3727][1], /第6条第1項.*長期信用銀行.*金融庁長�
 for (const [id,refs] of [[2533,['17420100519032.htm','09.pdf#page=2','01.pdf#page=145','cchilds-20130411.pdf#page=6']],[3727,['19020160603062.htm','20170324g000600056.pdf','20170324g000600057.pdf']]]) {
   for(const ref of refs) assert.ok(notes[id][4].some(([,url])=>url.endsWith(ref)));
 }
+assert.equal(notes[2533][0], '事前指定・認可の首相留保なし');
+assert.ok(notes[2533][4].some(([,url])=>url.endsWith('20100519g001040041.pdf')));
+for(const id of [2610,3727]){
+  assert.equal(notes[id][0], '届出期間中の財務局長等への再委任なし');
+  assert.match(notes[id][1], /改正法附則による権限は含/);
+}
+assert.match(notes[2610][1], /第42条・第43条.*第38条の2第1項/);
+assert.match(notes[3727][1], /銀行法施行令第17条の2と長期信用銀行法施行令第8条/);
+for(const [id,version] of [[2610,'20241101_506CO0000000331'],[3727,'0040/20170401_429CO0000000047'],[3727,'0042/20170401_429CO0000000047']]){
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith(version)));
+}
 for (const [id,count] of [[2471,191],[2533,824],[2610,452],[3727,356]]){
   assert.match(notes[id][1],new RegExp('政令'+count+'本'));
   assert.deepEqual(dest(id),[]);
