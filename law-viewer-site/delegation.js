@@ -190,7 +190,7 @@
        el('div',box,supp?value:arg,'dgText');
        if(supp)link(box,[ref]);
        else{
-         const l=el('a',box,type==='archive'?'金融庁・新旧対照表（PDF）↗':'裁判所（PDF）↗');
+         const l=el('a',box,type==='archive'?'金融庁・公表資料 ↗':'裁判所（PDF）↗');
          l.href=value;l.target='_blank';l.rel='noopener noreferrer';
        }
        copy+='\n→ '+title+'\n'+(supp?url([ref]):value);

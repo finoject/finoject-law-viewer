@@ -327,3 +327,10 @@ assert.match(notes[333][3][1],/附則第5条第2項・第3項/);
 assert.match(notes[333][3][3],/3-1.pdf#page=62$/);
 assert.equal(dest(333).length,0); // the present paragraph 2 is a different delegation
 assert.equal(notes[336][0],'制定時施行令に追加読替えなし');
+for(const id of [2389,2392,2393,2407,2408,2409,2410]){
+  assert.equal(notes[id][0],'未特定');
+  assert.ok(notes[id][1].includes(id===2392?'第43条の2第1項':'第65条の2第1項'));
+  assert.ok(notes[id][4].some(([_,url])=>url.endsWith('/re001a3.htm')));
+}
+for(const id of [2428,2432]) assert.ok(notes[id][4].some(([_,url])=>url.endsWith('lawId=0000092543')));
+assert.match(notes[5844][1],/再委任/);

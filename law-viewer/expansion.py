@@ -90,7 +90,7 @@ def apply_followup(meta,out,notes,headings,extras):
   if len(note)>2:
    assert all(pair in notes[j][2] for pair in note[2])
   if len(note)>3 and note[3]:
-   assert note[3][0]=='archive' and note[3][3].startswith('https://www.fsa.go.jp/')
+   assert (note[3][0]=='archive' and note[3][3].startswith('https://www.fsa.go.jp/')) or (len(notes[j])>3 and note[3]==notes[j][3])
   if len(note)>4:
    assert all(url.startswith(('https://laws.e-gov.go.jp/','https://www.no-trouble.caa.go.jp/',
                                 'https://www.digital.archives.go.jp/','https://hourei.ndl.go.jp/',
