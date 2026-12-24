@@ -622,3 +622,10 @@ for (const id of [3664,3665,5836,5837]) {
   assert.match(notes[id][1], /第389号の附則は施行期日だけ/);
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('lawId=0000091206')));
 }
+
+for (const id of [3664,3665,5836,5837]) {
+  assert.match(notes[id][1], /平成13年12月9日.*平成14年3月31日.*第50号は4月1日施行/);
+  assert.ok(notes[id][4].some(([,url])=>url.endsWith('20120529/03.pdf#page=5')));
+}
+assert.match(notes[5244][1], /第24条の50第1号は登録後の公示/);
+assert.ok(notes[5244][4].some(([,url])=>url.endsWith('20250602h014760007.pdf')));
