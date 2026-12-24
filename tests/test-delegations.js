@@ -441,6 +441,12 @@ for(const id of [5343,5344,5345]){
   assert.equal(notes[id][0],id===5343?'事前申請の追加書類指定なし':'事前申請の手続を定める府令なし');
   assert.ok(notes[id][4].some(([,url])=>url.endsWith('20071107g002560092.pdf')));
 }
+for(const id of [319,336,5319,5617,5622,5677,5678,5807,6237,6319,6334,6378,6397,6415]){
+  assert.deepEqual(dest(id),[]);
+  assert.ok(notes[id][4].some(([,u])=>/go[.]jp\/law\/[^/]+\/201[67]/.test(u)));
+}
+assert.match(notes[5807][1], /施行令第16条.*兼営法第12条の4/);
+assert.match(notes[319][1], /法第99条第1項/);
 assert.deepEqual(dest(6397),[]);
 assert.match(notes[6397][1],/現在の指定数は未確認/);
 assert.match(notes[6397][1],/第114条第1号/);
