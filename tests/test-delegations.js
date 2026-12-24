@@ -564,7 +564,8 @@ for (const id of [5869,6098,6099,6100,6101,6102]) {
 }
 assert.match(notes[6100][1], /議決権の算入/);
 assert.match(notes[5244][1], /登録（1164）/);
-assert.match(notes[5244][1], /登録申請（3182）.*第24条の36第2項/);
+assert.match(notes[5244][1], /令和8年12月22日版.*登録申請」（3151）.*第24条の36第2項.*登録更新申請」（3152）.*第24条の39第1項/);
+assert.doesNotMatch(JSON.stringify(notes[5244]), /3182|3183/);
 assert.ok(notes[5244][4].some(([,url])=>url.endsWith('/tetsuduki_denshishinsei.xlsx')));
 assert.match(notes[2610][1], /不特ST.*1か月以内.*特定勧誘業務.*30日以内.*第331号第19条/);
 for(const ref of ['21220231129079.htm','001841322.pdf#page=3'])
