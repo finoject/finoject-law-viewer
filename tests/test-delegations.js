@@ -629,3 +629,7 @@ for (const id of [3664,3665,5836,5837]) {
 }
 assert.match(notes[5244][1], /第24条の50第1号は登録後の公示/);
 assert.ok(notes[5244][4].some(([,url])=>url.endsWith('20250602h014760007.pdf')));
+
+assert.match(notes[5244][1], /手続ID 4802.*第24条の36第2項と規則第26条の60、更新申請（4598）.*第24条の39第2項と規則第26条の62/);
+assert.match(notes[5244][1], /第24条の38第1項後段から規則第26条の60への直接の委任は未確認/);
+assert.ok(notes[5244][4].some(([name,url]) => name.includes('6122行と5926行') && url === 'https://www.digital.go.jp/resources/procedures-survey-results'));
