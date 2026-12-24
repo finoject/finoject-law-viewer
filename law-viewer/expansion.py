@@ -135,6 +135,8 @@ def apply_followup(meta,out,notes,headings,extras):
                        'https://www.mlit.go.jp/totikensangyo/const/content/001841322.pdf#page=3',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/17420100519032.htm',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/19020160603062.htm',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/18320130619045.htm',
+                       'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/18620140627091.htm',
                        'https://financialservices.house.gov/uploadedfiles/hhrg-113-ba16-wstate-cchilds-20130411.pdf#page=6',
                        'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/16220050726087.htm') or url.startswith(('https://laws.e-gov.go.jp/','https://www.no-trouble.caa.go.jp/',
                                 'https://www.digital.archives.go.jp/','https://hourei.ndl.go.jp/',

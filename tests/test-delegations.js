@@ -361,6 +361,15 @@ assert.match(notes[5976][1],/利害関係者/);
 assert.deepEqual(dest(5977),[]);
 assert.match(notes[5977][1],/第127条の5第1項第7号/);
 assert.match(notes[5977][1],/周知費用/);
+for(const id of [5883,5906,5996,6007,6069,6076,6079,6082,6083,6084,6085,6086,6090,6093,6094,6095,6096,6097,6127,6129,6131,6148,6151,6153,6154,6155,6156]){
+  assert.deepEqual(dest(id),[]);
+  assert.ok(notes[id][4].some(([,u])=>u.includes('/413AC0000000075/')));
+}
+assert.match(notes[6076][1],/第763条第10号.*第763条第1項第10号/);
+assert.ok(notes[6076][4].some(([,u])=>u.endsWith('18620140627091.htm')));
+for (const id of [6085,6086,6090,6094,6096])assert.match(notes[id][1],/合併等効力発生日/);
+for (const id of [6127,6129,6131])assert.match(notes[id][1],/第1項.*第2項/);
+assert.match(notes[6151][1],/公告した事項の提供期間/);
 // Operational rules of the book-entry institutions are evidence, not statutory targets.
 for (const id of [5883,5919,5920,5934,5935,5950,5951,5953,5954,5967,5968,5971,5972,5976,5979,5980,6016,6017,6033,6034,6151]) {
   assert.deepEqual(dest(id),[]);
