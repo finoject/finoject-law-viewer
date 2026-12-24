@@ -60,6 +60,25 @@ function facts(ds) {
     free: ds.usage.price === '無料', price: ds.usage.price, freq: ds.update_frequency };
 }
 
+// ---------- 委任先の照合（delegation-data.js から数える。閲覧画面 delegation.js と同じ判定） ----------
+function delegFacts() {
+  const file = path.join(ROOT, 'delegation-data.js');
+  if (!fs.existsSync(file)) return null;
+  const js = fs.readFileSync(file, 'utf8').trim();
+  if (!js.startsWith('window.DeckMap=')) throw new Error('delegation-data.js の形が違う');
+  const d = JSON.parse(js.slice('window.DeckMap='.length).replace(/;\s*$/, ''));
+  if (!Array.isArray(d) || d.length !== 7) throw new Error('delegation-data.js の形が違う');
+  const [meta, items, notes, , , proof] = d;
+  const status = n => (notes[n] && notes[n][0]) || (proof[n] && proof[n][0]) || (items[n][6].length ? '委任先候補' : '未特定');
+  const unresolved = items.filter((r, n) => ['未特定', '包括委任', '登録後の適用を確認'].includes(status(n))).length;
+  const src = new Set(items.map(r => r[0]));
+  const tgt = new Set(items.flatMap(r => r[6].map(t => t[0])));
+  const acts = [...src].filter(k => /^\d{3}AC/.test(meta[k][0])).length;
+  if (!items.length) throw new Error('委任データが空');
+  return { n: items.length, sources: src.size, acts, targets: tgt.size, unresolved,
+           pct: Math.ceil(100 * unresolved / items.length) };
+}
+
 // ---------- sitemap.xml ----------
 function buildSitemap(f, laws) {
   const days = laws.map(l => day(l && l.updated)).filter(Boolean).sort();
@@ -81,7 +100,9 @@ function buildMeta(ds, f) {
   const src = f.srcNames.join('と');
   const both = f.guides ? `法令${f.laws}本と、${f.guideLabel}${f.guides}本` : `法令${f.laws}本`;
   const desc = `金融関係の${both}（計${f.total}本）を条項単位で横断検索できる${f.price}のデータベース。`
-    + `${src}から${f.freq}更新。カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。`;
+    + `${src}から${f.freq}更新。`
+    + (f.deleg ? '「政令で定める」などと書かれた委任先の条文も、ほぼすべて特定して表示。' : '')
+    + 'カッコの段階的な折り畳み、改正差分、Markdown・JSON出力に対応。';
   const share = `${both}を1画面で横断検索し、改正差分を確かめられます。`
     + `カッコの折り畳み、Markdown・JSON出力に対応（${f.price}・${f.freq}更新）。`;
   const shareTitle = `${APP_NAME}｜金融法令・金融庁監督指針データベース`;
@@ -104,9 +125,12 @@ function buildMeta(ds, f) {
     applicationCategory: 'BusinessApplication', operatingSystem: 'All', browserRequirements: 'Requires JavaScript',
     inLanguage: 'ja', isAccessibleForFree: f.free,
     description: `日本の金融関係の法令${f.laws}本（${f.lawTypes.join('・')}）${f.guides ? `と、${f.guideLabel}${f.guides}本` : ''}を、`
-      + `条項単位で横断検索できる${f.price}のデータベース。改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。${f.freq}自動更新。`,
+      + `条項単位で横断検索できる${f.price}のデータベース。`
+      + (f.deleg ? '「政令で定める」「内閣府令で定めるところにより」などと書かれた委任先の政令・内閣府令等の条文も、ほぼすべて特定して表示する。' : '')
+      + `改正差分の確認、カッコの段階的な折り畳み、Markdown・JSON出力に対応する。${f.freq}自動更新。`,
     featureList: [
       `${['法令', ...f.guideTypes].join('・')}${f.total}本の横断全文検索`,
+      ...(f.deleg ? ['委任規定の委任先（政令・内閣府令等の条文）と委任元の表示'] : []),
       '条文の入れ子のカッコを段階的に折り畳む表示',
       `${f.freq}の自動巡回による改正差分の検出と新旧対照`,
       '日本の当局・自主規制機関の新着公表の一覧',
@@ -163,8 +187,11 @@ function buildLlms(ds, f) {
     `- 法令ごとの条文 — \`${ds.files.law}\`（law_id は一覧にある）`,
     ...(ds.files.diff_index ? [`- [改正差分の一覧](${ds.files.diff_index})`] : []),
     ...(ds.files.diff ? [`- 法令ごとの改正差分 — \`${ds.files.diff}\``] : []),
+    ...(f.deleg ? ['', '## 委任先の照合', '',
+      '条文中に「政令で定める」「内閣府令で定めるところにより」などと書かれた委任規定について、委任先の政令・内閣府令等の条文をほぼすべて特定している（絞り込めていないものは画面に「未特定」「包括委任」と表示する）。政令・府令の条からは、その委任元の法律の規定もたどれる。',
+      `データは ${f.app}delegation-data.js（画面用）。AIエージェントからは下のMCPサーバの get_delegations で引ける。`] : []),
     '', '## MCPサーバ', '',
-    `- [Regulation Deck MCPサーバ](${WWW}mcp/) — この条文データと finoject の用語集を、MCP（Model Context Protocol、Streamable HTTP）に対応したAIエージェントから直接引ける。認証不要・無料。条文の取得（項・号まで指定できる）、全文検索、章立て、改正差分、用語集（「資金決済法 第2条第5項」のような条番号からも引ける）、週次の規制動向、当局・自主規制機関の新着を返す。接続方法は ${WWW}deck/ にある。`,
+    `- [Regulation Deck MCPサーバ](${WWW}mcp/) — この条文データと finoject の用語集を、MCP（Model Context Protocol、Streamable HTTP）に対応したAIエージェントから直接引ける。認証不要・無料。条文の取得（項・号まで指定できる）、委任先・委任元の条文（get_delegations）、全文検索、章立て、改正差分、用語集（「資金決済法 第2条第5項」のような条番号からも引ける）、週次の規制動向、当局・自主規制機関の新着を返す。接続方法は ${WWW}deck/ にある。`,
     '', '## 画面とデータの関係', '',
     'ツール本体はブラウザ上の JavaScript で条文を描画する。条文や法令の一覧をプログラムや生成AIで読むときは、画面の HTML ではなく上の JSON を取得してほしい。',
     `法令ごとの画面は \`${f.app}?law={law_id}\` で開ける（一覧は ${f.app}sitemap.xml）。`,
@@ -190,6 +217,7 @@ function buildLlms(ds, f) {
 (async () => {
   const { ds, laws } = loadMasters();
   const f = facts(ds);
+  f.deleg = delegFacts();
   // 全部を先にメモリ上で作り、1つでも失敗したら何も書かない（新旧が混ざった公開物を出さない）
   const sm = buildSitemap(f, laws);
   const ip = path.join(ROOT, 'index.html');

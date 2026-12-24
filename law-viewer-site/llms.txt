@@ -11,9 +11,14 @@
 - [改正差分の一覧](https://deck.finoject.com/data/diff/index.json)
 - 法令ごとの改正差分 — `https://deck.finoject.com/data/diff/{law_id}.json`
 
+## 委任先の照合
+
+条文中に「政令で定める」「内閣府令で定めるところにより」などと書かれた委任規定について、委任先の政令・内閣府令等の条文をほぼすべて特定している（絞り込めていないものは画面に「未特定」「包括委任」と表示する）。政令・府令の条からは、その委任元の法律の規定もたどれる。
+データは https://deck.finoject.com/delegation-data.js（画面用）。AIエージェントからは下のMCPサーバの get_delegations で引ける。
+
 ## MCPサーバ
 
-- [Regulation Deck MCPサーバ](https://www.finoject.com/mcp/) — この条文データと finoject の用語集を、MCP（Model Context Protocol、Streamable HTTP）に対応したAIエージェントから直接引ける。認証不要・無料。条文の取得（項・号まで指定できる）、全文検索、章立て、改正差分、用語集（「資金決済法 第2条第5項」のような条番号からも引ける）、週次の規制動向、当局・自主規制機関の新着を返す。接続方法は https://www.finoject.com/deck/ にある。
+- [Regulation Deck MCPサーバ](https://www.finoject.com/mcp/) — この条文データと finoject の用語集を、MCP（Model Context Protocol、Streamable HTTP）に対応したAIエージェントから直接引ける。認証不要・無料。条文の取得（項・号まで指定できる）、委任先・委任元の条文（get_delegations）、全文検索、章立て、改正差分、用語集（「資金決済法 第2条第5項」のような条番号からも引ける）、週次の規制動向、当局・自主規制機関の新着を返す。接続方法は https://www.finoject.com/deck/ にある。
 
 ## 画面とデータの関係
 
