@@ -368,13 +368,29 @@ const G_DOTS = /[．\.]{4,}|…/;
 // 主要行等・中小地域向けは `…` を含む行が1本も無いため誤爆せず、この欠陥が2本だけ直ったように見えていた。
 function parseGuideline(text, skipToc = false){
   // 本文に連結された章見出し（例:「…該当する。Ⅱ全ての…」）を独立行に分離（ローマ数字の直後がダッシュ/数字でない＝章見出し）
-  text = text.replace(/。[ \t　]*([Ⅰ-Ⅻ])[ \t　]*([^\d０-９\-－−\s])/g, '。\n$1$2');
+  if (!(skipToc && text.includes(H_TAG))) text = text.replace(/。[ \t　]*([Ⅰ-Ⅻ])[ \t　]*([^\d０-９\-－−\s])/g, '。\n$1$2');
   const lines = text.split('\n');
   let lastToc = -1; for (let i=0;i<lines.length;i++) if (G_DOTS.test(lines[i])) lastToc = i; // 目次(ドットリーダー)末尾
   const body = skipToc ? lines : lines.slice(lastToc+1);
   const blocks = []; let cur = null, headCont = false, headIndent = 0;
   const ENDP = /[。」』）)】]$/;                          // 文末・閉じ記号で終わるか
-  for (const raw of body){
+  const tagged = skipToc && text.includes(H_TAG);         // 見出しタグの印がある＝監督指針HTML
+  const chapSeen = new Map();
+  for (let raw of body){
+    if (tagged){
+      if (raw.startsWith(H_TAG)){
+        const h = raw.slice(H_TAG.length).trim(), m = h.match(G_HEAD);
+        const c = !m && h.match(/^(?:([IVXＩＶＸ]+)[．. 　]+|([Ⅰ-Ⅻ])[．. 　]*)(.+)$/), roman = c && (c[2] || KRN[asciiRoman(c[1])]);
+        headCont = false;
+        if (m){ cur = { t:'a', num:m[1], cap:m[2].trim(), lines:[] }; blocks.push(cur); }
+        else if (roman && /^[Ⅰ-Ⅻ]$/.test(roman)){       // 章の題。同じ章が複数ページに分かれるときは最初の1回だけ
+          if (!chapSeen.has(roman)){ chapSeen.set(roman, c[3].trim()); cur = { t:'a', num:roman, cap:c[3].trim(), lines:[] }; blocks.push(cur); }
+          else if (chapSeen.get(roman) !== c[3].trim()) cur.lines.push(h);   // 章の題の繰り返しでなければ捨てない
+        }
+        else if (cur) cur.lines.push(h);
+      } else if (cur && raw.trim()) cur.lines.push(raw.trim());
+      continue;
+    }
     const indent = (raw.match(/^[ \t]*/)[0] || '').length;  // 先頭インデント（pdftotext -layout）
     const t = raw.trim(); if (!t) continue;
     if (/^\d{1,4}$/.test(t)) continue;                  // ページ番号のみの行
@@ -403,7 +419,7 @@ function parseGuideline(text, skipToc = false){
   }
   // 箇条書きマーカー(①〜⑳ / イ．ロ． / ・ / ○● / （注） / （数字）)で始まる行で改行、折り返し行は前行に連結
   // ⑴〜⒇はMARKに含めない（文中参照のⅡ-2-2-1-2⑸/イ⑴又はロ⑵等を項目開始と誤認しないため）。正規の箇条書き⑴は下の「。の後で改行」で分割する。
-  const MARK = /^(?:[①-⑳]|[ァ-ヴ][．.]|[・○●]|（注|（参考|（別[紙表添]|（[0-9０-９〇一二三四五六七八九十]+）)/;
+  const MARK = tagged ? /^(?:[①-⑳㉑-㉟㊱-㊿]|[(（][0-9０-９]+[)）]|[a-zａ-ｚア-ヴ][．.]|[・•○●]|[（(]注|[（(]参考|[（(]別[紙表添]|（[〇一二三四五六七八九十]+）)/ : /^(?:[①-⑳]|[ァ-ヴ][．.]|[・○●]|（注|（参考|（別[紙表添]|（[0-9０-９〇一二三四五六七八九十]+）)/;
   const BARE = /^（(?:注|参考|別[紙表添])[0-9０-９]*）?$/;  // 「（注4）」等ラベルのみの行（内容は次行）
   for (const b of blocks){
     const merged = [];
@@ -431,20 +447,52 @@ const GUIDELINES_HTML = [
 ];
 function htmlEnt(s){ return s.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)); }
 // 行頭の見出し番号を正規化: ASCIIローマ→Unicode、番号内の空白除去（「II －１－２」→「Ⅱ－１－２」）
+// 見出しタグ（h1〜h6）由来の行の印。監督指針HTMLでは、見出しかどうかを行の形でなくタグで決める。
+const H_TAG = '⟦見出し⟧';
+const DASH = '－\\-−―‐‑–—ー';
 function normHeadNum(l){
   // ASCIIローマ数字は II / III / VIII のように複数文字になる。1文字クラスだと I/V/X 以外が素通りし、
   // 後段の G_HEAD（Unicodeローマ数字前提）に当たらずその章が丸ごと落ちる（2026-09-11発見・2026-11-14修正）。
-  return l.replace(/^([IVX]+|[Ⅰ-Ⅻ])[ 　]*((?:[－\-−][ 　]*[０-９0-9]+)+)/, (m,r,rest)=>(KRN[r.toUpperCase()]||r)+rest.replace(/[ 　]/g,'').replace(/[-−]/g,'－'));
+  // 原文は横棒の字形・全角半角・途中の空白が揃っていない（「II－10―３」「IV－１ －３－１」「ＩＩＩ－４」。2026-12-26修正）。
+  return l.replace(new RegExp('^([IVXＩＶＸ]+|[Ⅰ-Ⅻ])[ 　]*((?:[ 　]*['+DASH+'][ 　]*[０-９0-9]+)+)'),
+    (m,r,rest)=>(KRN[asciiRoman(r)]||r)+rest.replace(/[ 　]/g,'').replace(new RegExp('['+DASH+']','g'),'－'));
 }
-// 監督指針の章HTMLページ→本文テキスト（h1〜footer手前を抽出、ブロック要素を改行に）
+function asciiRoman(r){ return r.replace(/[ＩＶＸ]/g, c=>({'Ｉ':'I','Ｖ':'V','Ｘ':'X'})[c]); }
+// 目次から章ページのファイル名（拡張子なし）を拾う
+function kantokuChapters(idx, dir){
+  const re = new RegExp('href="(?:[^"]*\\/'+dir+'\\/|(?:\\.\\/)?)(\\d+[0-9a-z]*)\\.html(?:#[^"]*)?"','g');
+  return [...new Set([...idx.matchAll(re)].map(m=>m[1]))]
+    .sort((a,b)=> (parseInt(a,10)-parseInt(b,10)) || a.localeCompare(b, undefined, {numeric:true}));
+}
+// 原文の丸数字は画像（alt="マル１"、alt が空で maru5.gif だけのものもある）。文字の丸数字に直す
+function circled(n){ return n>=1&&n<=20 ? String.fromCharCode(0x245F+n) : n<1 ? '' : n<=35 ? String.fromCharCode(0x3250+n-20) : n<=50 ? String.fromCharCode(0x32B0+n-35) : ''; }
+function imgText(tag){
+  const alt = ((tag.match(/\balt="([^"]*)"/i)||[])[1]||'').replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  if (alt === 'てん') return '塡';          // 「補塡」の塡が画像になっている（金商 06.html）
+  const n = (alt.match(/^マル\s*(\d+)$/)||[])[1] || (!alt && (tag.match(/\/maru(\d+)\.gif/i)||[])[1]);
+  return n ? circled(+n) : '';
+}
 function kantokuToText(html){
   let s = html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<style[\s\S]*?<\/style>/g,'').replace(/<noscript[\s\S]*?<\/noscript>/g,'');
   const h1 = s.search(/<h1[^>]*>/); if (h1 < 0) return '';
-  let end = s.indexOf('<footer', h1); if (end < 0) end = s.length;
-  const top = s.indexOf('ページの先頭', h1); if (top >= 0 && top < end) end = top;
-  let seg = s.slice(h1, end).replace(/<\/(h1|h2|h3|h4|h5|p|li|dt|dd|tr|table)>/gi,'\n').replace(/<br\s*\/?>/gi,'\n');
+  // 本文の終わり。サイトマップ（全ページ共通のメニュー）まで取ると、章の最後の節に混ざる（2026-12-26修正）
+  let end = s.length;
+  for (const mark of ['<!-- main END', '<section id="sitemap"', '<footer']){ const i = s.indexOf(mark, h1); if (i >= 0 && i < end) end = i; }
+  if (end === s.length){ const i = s.lastIndexOf('ページの先頭'); if (i > h1) end = i; }   // 本文の途中にもあり得る文言なので、ほかの目印が無いときだけ使う
+  let seg = s.slice(h1, end)
+    .replace(/<img\b[^>]*>/gi, imgText)
+    .replace(/<(h[1-6])\b[^>]*display:\s*none[^>]*>[\s\S]*?<\/\1>/gi, '\n')      // 画面に出ない重複見出し（主要行等 03c2 の「III－３」）
+    // 見出しタグでなく太字の span で書かれた節見出し（中小・地域 04.html の「IV－１－１ 意義」など）
+    .replace(new RegExp('<span\\b[^>]*font-weight:\\s*bold[^>]*>(\\s*(?:[IVXＩＶＸ]+|[Ⅰ-Ⅻ])[ 　]*['+DASH+'][ 　]*[0-9０-９][^<]*)</span>','gi'), '<h6>$1</h6>')
+    .replace(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi, (m,t,x)=>'\n'+x.split(/<br\s*\/?>/i).map(l=>H_TAG+l.replace(/\s+/g,' ')).join('\n')+'\n')
+    .replace(/<\/(p|div|li|dt|dd|tr|td|th|table)>/gi,'\n').replace(/<br\s*\/?>/gi,'\n');
   seg = htmlEnt(seg.replace(/<[^>]+>/g,''));
-  return seg.split('\n').map(l => normHeadNum(l.replace(/[　]/g,' ').replace(/\s+/g,' ').trim())).filter(l => l).join('\n');
+  return seg.split('\n').map(l => {
+    l = l.replace(/[　]/g,' ').replace(/\s+/g,' ').trim();
+    const h = l.startsWith(H_TAG); if (h) l = l.slice(H_TAG.length).trim();
+    l = normHeadNum(l);
+    return h && l ? H_TAG + l : l;
+  }).filter(l => l).join('\n');
 }
 // 更新日はJSTの暦日で記録する。nowIso.slice(0,10) はUTC日付なので、
 // 朝の巡回枠（cron 22:37 UTC = 翌07:37 JST）で内容変化を初検知すると1日前の日付が入る。
@@ -474,9 +522,9 @@ function fetchKantoku(prevRec, nowIso, laws, changed, report){
       // 数字始まりのファイル名を「見つかった文字列のまま」拾う。番号に直して組み直すと
       // 9.html を 09.html と叩いて404になる（2026-09-11発見・2026-11-14修正）。
       // 日付名のページ（20161207-1.html）は章ではないので、末尾が数字+英数字のものだけに限る。
-      const re = new RegExp('href="(?:[^"]*\\/'+dir+'\\/|(?:\\.\\/)?)(\\d+[0-9a-z]*)\\.html"','g');
-      const chs = [...new Set([...idx.matchAll(re)].map(m=>m[1]))]
-        .sort((a,b)=> (parseInt(a,10)-parseInt(b,10)) || a.localeCompare(b, undefined, {numeric:true}));
+      // 章によっては「03d1.html#03_04」のような節への#付きリンクしか無い。#以降があっても拾う
+      // （閉じ引用符の直前が .html のものだけを見ていたため、主要行等の03d1・03d2と金商の04bが丸ごと落ちていた。2026-12-26修正）。
+      const chs = kantokuChapters(idx, dir);
       if (!chs.length) throw new Error('章ページ無し');
       let text = ''; const miss = [];
       for (const f of chs){
@@ -491,6 +539,7 @@ function fetchKantoku(prevRec, nowIso, laws, changed, report){
       if (miss.length) throw new Error(`章ページ取得失敗 ${miss.length}本 (${miss.join(',')})`);
       const blocks = parseGuideline(text, true);   // HTMLの監督指針に目次は無い＝目次カットを使わない（上のコメント参照）
       if (blocks.length < 5) throw new Error('章節抽出不足('+blocks.length+')');
+      if (prevRec[g.key] && blocks.length < prevRec[g.key].article_count * 0.8) throw new Error(`節が急に減った ${prevRec[g.key].article_count}→${blocks.length}`);   // 目次が途中で切れて一部の章しか拾えないとき、上書きしない
       const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0,16);
       const prev = prevRec[g.key];
       const updated = (prev && prev.revision_id === hash) ? prev.updated : today;
@@ -661,5 +710,5 @@ function writeDataset(dataDir, nowIso, laws){
 }
 
 // スクリプトとして実行された時だけ全件巡回。require された時は関数を再利用できるよう公開（単発の再取得・修復に使う）。
-module.exports = { API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA, parseGuideline, fetchGuidelines, GUIDELINES, writeDataset };
+module.exports = { fetchKantoku, kantokuToText, kantokuChapters, API, UA, curlText, curlJson, extractBlocks, kanjiNum, TARGETS, DATA, parseGuideline, fetchGuidelines, GUIDELINES, writeDataset };
 if (require.main === module) main();
