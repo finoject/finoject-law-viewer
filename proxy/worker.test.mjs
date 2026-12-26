@@ -44,7 +44,7 @@ const post = (bodyObj, headers) => new Request(AI, { method: 'POST',
 console.log('【/ai】');
 let r = await worker.fetch(new Request(AI), ENV);
 let j = await r.json();
-ok(j.deployed === '2026-12-23b', 'GET のヘルスチェックが新しい版を返す', j.deployed);
+ok(j.deployed === '2026-12-26a', 'GET のヘルスチェックが新しい版を返す', j.deployed);
 
 const origin = 'https://deck.finoject.com';
 const preflight = await worker.fetch(new Request(AI, { method:'OPTIONS', headers:{ origin, 'access-control-request-method':'POST', 'access-control-request-headers':'content-type' } }), ENV);

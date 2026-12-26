@@ -51,7 +51,7 @@ const AI_MAX_BRIEFING_BYTES = 256 * 1024;
 //   積まれたときに受け口の枠ぶんがそのまま入力トークンになるので、文字数でも頭打ちにする。
 const AI_MAX_BRIEFING_SECTION = 16000;  // briefing の1節（海外/国内/未取得）あたりの文字数上限
 const AI_MAX_BRIEFING_FIELD = 400;      // briefing の項目1件のうち、文字列1つあたりの上限
-const PROMPT_REV = '2026-12-04a';            // ★system prompt / schema / 上限値を変えたら必ず上げる（キャッシュの世代）
+const PROMPT_REV = '2026-12-26a';            // ★system prompt / schema / 上限値を変えたら必ず上げる（キャッシュの世代）
 const cut = (v, n) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, n);
 function aiJson(obj, status, extra, cors) { return new Response(JSON.stringify(obj), { status: status || 200, headers: { 'content-type': 'application/json; charset=utf-8', ...(cors || AI_BASE), ...(extra || {}) } }); }
 async function handleAI(request, env) {
@@ -60,7 +60,7 @@ async function handleAI(request, env) {
   const rawKey = (env && env.ANTHROPIC_API_KEY) || '';
   const KEY = rawKey.replace(/\s/g, '');   // 途中も含め全ての空白・改行を除去（"Invalid header value" 対策。APIキーに空白は含まれない）
   if (request.method === 'GET') {          // ブラウザで開ける簡易ヘルスチェック（鍵の内部情報は出さない）
-    return aiJson({ ok: true, deployed: '2026-12-23b', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
+    return aiJson({ ok: true, deployed: '2026-12-26a', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
   }
   if (request.method !== 'POST') return aiJson({ error: 'method not allowed' }, 405, null, CORS);
   if (!KEY) return aiJson({ error: 'ANTHROPIC_API_KEY not configured on the worker' }, 500, null, CORS);
@@ -137,7 +137,7 @@ async function handleAI(request, env) {
       'あなたは暗号資産・ステーブルコインのAML/CFT規制に精通したコンプライアンス実務の専門家です。',
       '「Chaindetective」（クリプト・ステーブルコインのAML共同センター構想）の実務担当者向けに、週次のグローバル規制・AML動向ブリーフィングを日本語で書きます。',
       '',
-      '【厳重順守】「Finospect」および「相続」という語、およびそれらに関する話題には一切言及しないこと。',
+      '【厳重順守】「相続」という語、およびそれに関する話題には一切言及しないこと。',
       '',
       '【対象領域】ステーブルコイン、トラベルルール(TR)、資産保護規制、AML/CFT、OFAC・制裁フィルタリング、およびこれに伴う実務・Opsへの影響。',
       '',
