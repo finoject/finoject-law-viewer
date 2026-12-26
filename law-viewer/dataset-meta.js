@@ -1,7 +1,7 @@
 // データそのものの説明（data/dataset.json）の中身を作る。fetcher.js が毎回呼ぶ。
 // ここが deck の事実（件数・種別・出どころ・更新頻度・配布先・利用条件）の原本。
 // index.html の説明文・JSON-LD・llms.txt・www の /data/ はこのファイルから生成する（build-static.js・finoject-weekly/sync.py）。
-// 数字と種別は laws から数える。手で直さない（2026-12-18 三根さん「いつもそうしろ」）。
+// 数字と種別は laws から数える。手で直さない。
 const GUIDE_TYPES = ['監督指針', '事務ガイドライン','ガイドライン','FAQ'];
 const UPDATE_FREQUENCY = '1日3回';   // crawl.yml の cron と合わせる
 const SOURCES = [

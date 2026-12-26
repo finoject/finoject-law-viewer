@@ -2,7 +2,7 @@
 //   原本 = data/dataset.json（fetcher.js が毎回書く。件数・説明・更新頻度・配布先・利用条件）
 //          data/index.json（法令の一覧）
 //   生成 = sitemap.xml / index.html の説明文・OGP・JSON-LD（build:meta の目印の間）/ llms.txt
-// 件数・名称・説明を手で書かない（2026-12-18 三根さん「いつもそうしろ」）。
+// 件数・名称・説明を手で書かない。
 // 同じ原本からは常に同じ中身になる（実行時刻を入れない）＝原本が動かない回はコミットに差分が出ない。
 const fs = require('fs');
 const path = require('path');

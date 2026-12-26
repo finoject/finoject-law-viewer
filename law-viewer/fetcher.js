@@ -702,7 +702,6 @@ function main(){
 
 // データそのものの説明（dataset.json）を毎回書き出す。中身は dataset-meta.js（deck の事実の原本）。
 // 人がブラウザで見るためではなく、AIと外部のプログラムがこのデータを見つけて読むためのもの。
-// 方針は memory の ai-first-dataset-principle（2026-12-05 三根さん）。
 function writeDataset(dataDir, nowIso, laws){
   const ds = require('./dataset-meta').buildDataset(nowIso, laws);
   fs.writeFileSync(path.join(dataDir, 'dataset.json'), JSON.stringify(ds, null, 2), 'utf8');
