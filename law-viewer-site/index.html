@@ -767,8 +767,16 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
 </div>
 
 <link rel="stylesheet" href="./delegation.css">
-<script defer src="./delegation-data.js"></script>
-<script defer src="./delegation.js"></script>
+<script>
+// 委任関係のデータ（約2.9MB）は、法令を開くときに初めて読み込む。ホームと新着だけを見る人には送らない。
+// 法令のURL（?law=）で来た人には、これまでどおり最初から読み込む。読み込み前に開いた法令は、delegation.js が最後の1行で仕上げる。
+// 返すのは「読み込みが終わったら解決する約束」。失敗しても法令の表示は止めない（下線が付かないだけ。次に法令を開いたときに再試行）。
+window.DeckLoadDelegation=()=>window.DeckLoadDelegation.job||(window.DeckLoadDelegation.job=Promise.all(['delegation-data.js','delegation.js'].map(f=>new Promise((ok,ng)=>{
+  const s=document.createElement('script');s.src='./'+f;s.async=false;   // async=false＝この順番で実行する
+  s.onload=ok;s.onerror=()=>{s.remove();ng()};document.head.append(s);
+}))).catch(()=>{window.DeckLoadDelegation.job=null}));
+if(new URLSearchParams(location.search).get('law'))window.DeckLoadDelegation();
+</script>
 <script>
 const G_ORDER = ['金商法','資金決済','振替法','割賦販売','貸金業法','信託業法','金サ法','犯収法','外為法','銀行法','会社法','個人情報','ガイドライン'];
 // サイドバーのグループ見出しの表示名（内部キーG_ORDER/groupは変更しない＝LAW_OF等に影響させない）
@@ -1436,6 +1444,7 @@ async function openLaw(id, artNum, para, seq, fromHistory){
   // 大きな法令は読み込み/描画に時間がかかるためローディング表示（キャッシュ済みなら出さない）
   if (!cache[id]){ $('#lawTitle').textContent='読み込み中…'; $('#exportBox').classList.add('hidden');   // 読み込み中に前の法令を書き出させない
     $('#doc').innerHTML='<div class="wrap"><div class="hint" style="margin-top:64px"><span class="spin"></span>読み込み中…</div></div>'; }
+  const dg = window.DeckLoadDelegation?.();                          // 本文と並行して読み込む
   let d;
   try { d = await loadLaw(id); }
   catch(e){ if (tok !== _navSeq) return;                           // 後から別の画面を開いていたら何もしない
@@ -1448,6 +1457,7 @@ async function openLaw(id, artNum, para, seq, fromHistory){
     // アドレスバーは開こうとした法令にする（前の法令のURLを残さない。再読み込みで再試行できる）
     if (!fromHistory && new URLSearchParams(location.search).get('law') !== id) history.pushState({}, '', '?law=' + encodeURIComponent(id));
     return; }
+  await Promise.race([dg, new Promise(r=>setTimeout(r,3000))]);       // 委任関係の下線を、本文と同時に出す（3秒待って来なければ本文を先に出し、届いた時点で付く）
   if (tok !== _navSeq) return;                                      // 読み込み中に別の法令・ホームへ移っていたら捨てる
   CUR = d;
   syncLawUrl(d, artNum, para, seq, fromHistory);                                 // URL（?law=）・タイトル・canonical を表示中の法令に合わせる
