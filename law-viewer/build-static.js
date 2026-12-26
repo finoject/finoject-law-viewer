@@ -134,8 +134,11 @@ function buildMeta(ds, f) {
       '条文の入れ子のカッコを段階的に折り畳む表示',
       `${f.freq}の自動巡回による改正差分の検出と新旧対照`,
       '日本の当局・自主規制機関の新着公表の一覧',
-      '表示中の法令のMarkdown・JSON出力'
+      '表示中の法令のMarkdown・JSON出力',
+      'MCPサーバーを通じたAIエージェントからの参照'
     ],
+    // 同じデータを返すMCPサーバー（www 側の /deck/ が同じ @id で出している）
+    mentions: { '@type': 'WebAPI', '@id': WWW + 'mcp/#webapi', name: 'finoject Financial Regulation Deck', url: WWW + 'mcp/', documentation: WWW + 'deck/' },
     ...(f.free ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' } } : {}),
     publisher: { '@type': 'Organization', '@id': WWW + '#organization', name: ds.publisher || '株式会社finoject', url: WWW },
     creator: org,
