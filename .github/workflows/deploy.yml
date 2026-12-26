@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - name: 法令・指針の全文HTMLとJSONを生成して照合
         run: |
           node law-viewer/build-reference.js law-viewer-site public

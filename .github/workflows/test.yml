@@ -1,0 +1,37 @@
+name: test
+
+# コードを変えるたびに試験を全部走らせる。落ちるとGitHubから通知が届く。
+# データの巡回（crawl.yml）は、公開前に validate-data.js で止まる。ここでは二重に見ない。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'law-viewer/**'
+      - 'law-viewer-site/**'
+      - 'proxy/**'
+      - 'tests/**'
+      - '.github/workflows/**'
+      - '!law-viewer-site/data/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+        working-directory: proxy
+      - run: npm test
+        working-directory: law-viewer
