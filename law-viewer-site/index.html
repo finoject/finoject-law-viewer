@@ -252,7 +252,7 @@
   .dchip:hover{ border-color:var(--accent); }
   .dchip-c{ font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
   #doc{ flex:1; overflow-y:auto; padding:8px 22px 80px; }
-  #doc .wrap{ max-width:none; margin:0; }   /* 本文はウィンドウ幅いっぱい（行数を減らし実務での視認性を上げる。三根さん指示2026-06-17）*/
+  #doc .wrap{ max-width:none; margin:0; }   /* 本文はウィンドウ幅いっぱい（行数を減らし実務での視認性を上げる）*/
   .h{ font-weight:700; color:var(--txh); margin:24px 0 8px; letter-spacing:.01em; word-spacing:.26em; }
   .h.lv1{ font-size:17px; color:var(--txh); margin-top:40px; padding:0 0 6px; border-bottom:1px solid var(--hair); word-spacing:.42em; }  /* 章＝扉的な余白＋番号と見出しの字間 */
   .h.lv1:first-child{ margin-top:6px; }
@@ -260,7 +260,7 @@
   .art{ border-bottom:1px solid var(--hair); padding:13px 4px; content-visibility:auto; contain-intrinsic-size:auto 240px; }  /* 画面外の条文は遅延描画（巨大法令を高速化） */
   .art .num{ font-weight:700; color:var(--tx); letter-spacing:.01em; }
   .art .cap{ color:var(--muted); font-size:13px; margin-left:7px; font-weight:600; }
-  .art .body{ margin-top:7px; font-size:14.5px; line-height:1.95; white-space:pre-wrap; }  /* 本文はウィンドウ幅いっぱい（行数を減らし実務での視認性を上げる。三根さん指示。max-width制限はしない） */
+  .art .body{ margin-top:7px; font-size:14.5px; line-height:1.95; white-space:pre-wrap; }  /* 本文はウィンドウ幅いっぱい（行数を減らし実務での視認性を上げる。max-width制限はしない） */
   .art.target{ background:rgba(46,108,240,.12); border-radius:8px; }
   /* ===== 条文番号レール（本文の左）: 番号だけを縦に並べ、直接叩いて該当条へ飛ぶ ===== */
   #artsplit{ display:flex; align-items:flex-start; gap:14px; }
@@ -564,7 +564,7 @@
   }
   /* カッコの入れ子の深さで背景色を変える */
   .body .p{ border-radius:3px; padding:0 1px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
-  /* 入れ子で背景が重なり濃く見えるため、各色の不透明度を元の約8割に下げる（2026-06-17三根さん指示。7割は弱すぎ→8割へ）*/
+  /* 入れ子で背景が重なり濃く見えるため、各色の不透明度を元の約8割に下げる（7割は弱すぎた）*/
   .body .p1{ background:rgba(37,99,235,.50); }    /* 青 */
   .body .p2{ background:rgba(202,77,8,.53); }     /* 橙 */
   .body .p3{ background:rgba(21,128,61,.50); }    /* 緑 */
@@ -574,7 +574,7 @@
   /* カッコの深さ別 折り畳み（「（…）」表示）。折り畳み規則は #doc[data-pd=N] でJS生成（高速） */
   .body .el{ display:none; opacity:.7; }
   #doc[data-pd] .p > .el{ opacity:.7; }
-  /* 定義カッコ（「以下「○○」という。」「次条において同じ。」等）は折り畳みモードでも隠さない（実務上の重要定義。三根さん指示2026-06-19）。入れ子も展開し、薄い点線枠で区別 */
+  /* 定義カッコ（「以下「○○」という。」「次条において同じ。」等）は折り畳みモードでも隠さない（実務上の重要定義）。入れ子も展開し、薄い点線枠で区別 */
   /* 定義カッコは折り畳み時も表示（部分折り畳み時のみ）。「基本構造のみ」= #doc.foldall のときは定義カッコも畳んで完全な骨組みにする */
   #doc[data-pd]:not(.foldall) .p.pk > .pz, #doc[data-pd]:not(.foldall) .p.pk .pz{ display:inline !important; }
   #doc[data-pd]:not(.foldall) .p.pk > .el, #doc[data-pd]:not(.foldall) .p.pk .el{ display:none !important; }
@@ -781,7 +781,7 @@ if(new URLSearchParams(location.search).get('law'))window.DeckLoadDelegation();
 const G_ORDER = ['金商法','資金決済','振替法','割賦販売','貸金業法','信託業法','金サ法','犯収法','外為法','銀行法','会社法','個人情報','ガイドライン'];
 // サイドバーのグループ見出しの表示名（内部キーG_ORDER/groupは変更しない＝LAW_OF等に影響させない）
 const GLABEL = { '金商法':'金商法関連','資金決済':'資金決済法関連','貸金業法':'貸金業法関連','振替法':'社債等振替法関連','割賦販売':'割賦販売法関連','信託業法':'信託法・信託業法関連','金サ法':'金融サービス提供法関連','犯収法':'犯収法関連','外為法':'外為法関連（AML/制裁）','銀行法':'銀行法関連','会社法':'会社法関連','個人情報':'個人情報保護法関連','ガイドライン':'各種ガイドライン' };
-// 各法令グループが「何に関係するか」の一行説明（初見ユーザー向け。三根さん指示2026-06-19）
+// 各法令グループが「何に関係するか」の一行説明（初見ユーザー向け）
 // グループの索引タグ（文章でなくタグ。「／」区切りで .gtag チップ描画）
 const GDESC = {
   '振替法':'振替口座簿／社債／株式',
@@ -900,7 +900,7 @@ function setPortalSort(s){ portalSort=s; renderPortalTop(); }
 // デプロイ後にここへ workers.dev のURLを入れる（末尾スラッシュ無し）。空のままでも埋め込み可サイト(JSDA/JVCEA)は表示する。
 const PROXY_BASE = 'https://finoject-proxy.kimihiro-mine.workers.dev';
 const FRAMABLE_AGENCIES = ['日本証券業協会','JVCEA'];   // X-Frame-Options無し＝プロキシ無しでも直接埋め込み可
-// 機関バッジは機関ごとに色分け（視認性のため＝三根さん指示で復活）。彩度は抑えた業務トーン。
+// 機関バッジは機関ごとに色分け（視認性のため）。彩度は抑えた業務トーン。
 // 機関の色はfinojectデザイン基準のパレットから割り当てる（資料内で入れ替えない＝「色は意味で使う」）。
 // 主色#2E5090／濃紺#0D1B3E／緑#0E7C7B／橙#D9822B／赤#A13B34。JVCEAだけは白文字が乗る濃さが要るので
 // 主色と淡青#9FB4D6の中間 #5B7BB4 を使う。該当外（海外当局）は彩度を落とした #6E7A85。
@@ -920,7 +920,7 @@ async function loadRegNews(force){
     if (document.getElementById('feedchips')) renderFeedChips();
     if (document.getElementById('aboutModal')) showAbout();
     // Deck は日本の法令データベース。規制ウォッチの巡回先には米国連邦官報が入っているが、
-    // それは週次レポートの材料として取っているもので、Deck に出すものではない（2026-11-28 三根さん指示）。
+    // それは週次レポートの材料として取っているもので、Deck に出すものではない。
     // ここ1か所で落とせば、フィード・機関チップ・条文バッジ・逆引きパネルの全部から消える。
     const ITEMS = (d.items||[]).filter(it => it.region !== 'overseas');
     const byLaw={}, byArt={};                                          // 新規オブジェクトに作り直す（重複蓄積を防ぐ）
@@ -1004,7 +1004,7 @@ function renderRegFeed(){
     const isNew = it.detectedAt && REGLATEST && it.detectedAt===REGLATEST;
     const unread = it.detectedAt && LAST_VISIT && it.detectedAt > LAST_VISIT;   // 前回訪問以降に検知＝未読
     // 行クリックで右の本文ビューアに表示（画面遷移しない）。📖チップはstopPropagationで法令ビューへ。
-    // 📖法令リンク（種別バッジ含む）は「法令リンクあり」フィルタを押したときだけ表示＝既定の一覧は全項目同じ見た目に統一（三根さん指摘：押していないのに一部だけ法令情報が出るのは不整合）。
+    // 📖法令リンク（種別バッジ含む）は「法令リンクあり」フィルタを押したときだけ表示＝既定の一覧は全項目同じ見た目に統一（押していないのに一部だけ法令情報が出るのは不整合のため）。
     const refsHtml = (homeFilterAg==='__lawlinked__') ? homeRefsHtml(it) : '';
     html += `<div class="fitem${unread?' unread':''}" data-idx="${idx}" onclick="openRegView(${idx})"><span class="fbadge" style="background:${c}">${esc(REG_SHORT[it.agency]||it.agency)}</span>`
       + `<div class="fbody"><span class="fttl">${esc(it.title)}</span>${isNew?'<span class="fnew">NEW</span>':''}${refsHtml}</div></div>`;
@@ -1461,7 +1461,7 @@ async function openLaw(id, artNum, para, seq, fromHistory){
   if (tok !== _navSeq) return;                                      // 読み込み中に別の法令・ホームへ移っていたら捨てる
   CUR = d;
   syncLawUrl(d, artNum, para, seq, fromHistory);                                 // URL（?law=）・タイトル・canonical を表示中の法令に合わせる
-  pDepth = 99;                                                      // 別の法令に移ったらカッコ折り畳みは全表示に戻す（前の法令の設定を引き継がない。三根さん指示2026-06-19）
+  pDepth = 99;                                                      // 別の法令に移ったらカッコ折り畳みは全表示に戻す（前の法令の設定を引き継がない）
   buildGlossary(d);                                                 // 定義語辞書（この文書の「○○とは…」を網羅抽出）
   REF = LAW_OF[d.law_id] || null;                                   // この文書の「法」が指す親法令
   if (REF){ loadLaw(REF).then(p=>{ if(CUR===d){ mergeGlossary(p);   // 親法令(本法)の定義も取り込み、再マーキング
@@ -2214,7 +2214,7 @@ function mktCell(def, it){
   if(ch!=null){
     if(unit==='bp'){ chTxt=` <span class="mkch ${cls}">${arw}${Math.abs(ch).toFixed(1)}bp</span>`; }   // 利回りは変化幅(bp)
     else {
-      // 前日比は「絶対値（前日比の差）」を主に、その右に（パーセント）。三根さん指示2026-06-22
+      // 前日比は「絶対値（前日比の差）」を主に、その右に（パーセント）。
       const absCh = (it.prev!=null) ? (it.value-it.prev) : (it.value - it.value/(1+ch/100));
       chTxt=` <span class="mkch ${cls}">${arw}${mktFmt(Math.abs(absCh), def.dec)} (${Math.abs(ch).toFixed(2)}%)</span>`;
     }
@@ -2715,15 +2715,15 @@ $('#expMd').addEventListener('click', ()=>exportLaw('md'));
 $('#expJson').addEventListener('click', ()=>exportLaw('json'));
 $('#expPrint').addEventListener('click', ()=>{ closeLawView && closeLawView(); window.print(); });
 
-// 表示は「実務者（全部表示）」固定。学習者モード切替ボタンは廃止（Bloomberg的に不要・三根さん指示2026-06-20）。
+// 表示は「実務者（全部表示）」固定。学習者モード切替ボタンは廃止（不要のため）。
 document.body.classList.remove('mode-learner');
 
 // ===== ライト/ダーク テーマ切替（LexisNexis 風の明るい配色も選べる） =====
-let theme = localStorage.getItem('theme') || 'light';   // 既定はライト（2026-11-28 三根さん指示。初見の人に社内ツールに見えないようにする）
+let theme = localStorage.getItem('theme') || 'light';   // 既定はライト（初めて見る人に合わせる）
 function applyTheme(){
   document.body.classList.toggle('light', theme==='light');
   const b=document.getElementById('themeBtn');
-  if(b){ b.textContent = theme==='light' ? 'ダーク' : 'ライト'; b.title = (theme==='light'?'ダーク':'ライト')+'モードに切り替え'; }   // ボタンは「切り替え先」を表示（押す＝そのモードへ。三根さん指示2026-06-20）
+  if(b){ b.textContent = theme==='light' ? 'ダーク' : 'ライト'; b.title = (theme==='light'?'ダーク':'ライト')+'モードに切り替え'; }   // ボタンは「切り替え先」を表示（押す＝そのモードへ）
   const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', theme==='light' ? '#ffffff' : '#0e1a2e');
 }
 { const tb=document.getElementById('themeBtn');
@@ -2788,7 +2788,7 @@ function applyParenAction(a){
   applyParen();
 }
 $('#pctl').addEventListener('click', e => { const a = e.target.getAttribute('data-pa'); if (a) applyParenAction(a); });
-// キーボードショートカット（ヘビーユース向け・三根さん/Gemini要望）: [ =畳む / ] =全文 / \ =基本構造。入力中とモーダル表示中は無効。
+// キーボードショートカット（ヘビーユース向け）: [ =畳む / ] =全文 / \ =基本構造。入力中とモーダル表示中は無効。
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target, tag = (t && t.tagName || '').toLowerCase();
