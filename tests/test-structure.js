@@ -98,11 +98,12 @@ const edges=items.filter(([key,i])=>key==='L'&&block(key,i).num==='第62条の8'
 assert.deepEqual(edges.map(([, ,p,t,,,[[key,i,q]]])=>[p,t,block(key,i).num,q]),
  [[2,0,'第19条の4',0],[3,0,'第21条',3],[2,1,'第19条の6',0]]);
 assert.equal(notes[190][0],'読替後');
+const {checkReview}=require('./test-core-review');
 for(const n of [234,235,236]){
  const [key,i,q]=items[n][6][0];
  assert.equal(block(key,i).num,'第27条');
  assert.equal(q,n-233);
- assert.equal(notes[n][0],'条項の明示引用');
+ if(checkReview(n,notes[n],'条項の明示引用'))continue;
  assert.match(notes[n][1],/機械照合。人手確認前/);
  assert.ok(notes[n][1].includes('第63条の11第2項'+(n===234?'前段':'後段')));
  assert.ok(notes[n][1].includes(['暗号資産を管理するとき','内閣府令で定める要件','内閣府令で定める方法'][n-234]));

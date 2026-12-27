@@ -32,9 +32,11 @@ assert.deepEqual(dest(6667),[['E','第16条',0]]);
 assert.equal(rows[186][2],1);
 assert.equal(rows[6667][2],2);
 assert.equal(rows[6667][4],'準用');
-assert.equal(notes[6667][0],'準用');
-assert.equal(notes[197][0],'参照元経由');
-assert.match(notes[197][1],/第2項の直接引用はありません/);
+const {checkReview}=require('./test-core-review');
+checkReview(6667,notes[6667],'準用');
+if(!checkReview(197,notes[197],'参照元経由')){
+  assert.match(notes[197][1],/第2項の直接引用はありません/);
+}
 assert.deepEqual(dest(197),[['E','第39条',0]]);
 assert.deepEqual(dest(3046),[['420CO0000000020','第17条の2',1]]);
 assert.deepEqual(dest(3047),[['420M60000F5A001','第31条の4',1]]);

@@ -2,6 +2,7 @@
 // in the order listed below. Intercept requests and serve only local files.
 'use strict';
 const {chromium}=require('playwright');
+const {decisions}=require('./test-core-review');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../law-viewer-site');
 const cases=[
@@ -66,8 +67,10 @@ if(returned)assert.equal(returned.length,cases.length);
    const word=page.locator('.art.target .dgWord[data-link="'+n+'"]');
    await word.waitFor({state:'attached',timeout:10000});await word.evaluate(x=>x.click());
    const card=page.locator('.dgCard').first();await card.waitFor();
+   const expected=decisions[n]?.rationale || '人手確認前';
+   await card.locator('h3').filter({hasText:dest}).first().waitFor({state:'attached',timeout:10000});
    const body=await card.innerText();
-   assert.ok(body.includes('人手確認前') && body.includes(dest),body.slice(0,340));
+   assert.ok(body.includes(expected) && body.includes(dest),body.slice(0,340));
    console.log(num,n,dest);
   }
  }
