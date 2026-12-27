@@ -58,6 +58,7 @@ def extend(meta,out,notes,headings):
    ids[id]=id;meta[id]=[id,d['revision_id'],d['title']]
   k=ids[id];bs=blocks[k]=[];end[k]=None
   for b in d['blocks']:
+   if b.get('unnumbered'):continue # Appended material lacks reviewed occurrence IDs.
    if b['t']=='h':
     if re.match(r'附\s*則',b['x']):
      if end[k] is None:end[k]=len(bs)

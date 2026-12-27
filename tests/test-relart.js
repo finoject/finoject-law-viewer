@@ -150,10 +150,10 @@ t('位置指定が外れたとき、同じ条番号が複数あるなら番号�
   const i = src.indexOf('const scrollTo = () => {');
   assert.ok(i > 0, 'scrollTo が見つかりません');
   const body = src.slice(i, src.indexOf('};', i));
-  assert.ok(/hits\.length > 1\) \? null : hits\[0\]/.test(body),
-    '位置指定が外れたときに番号一致へ無条件フォールバックしています');
-  assert.ok(/t\.dataset\.num !== dec/.test(body),
-    '位置指定と条番号の食い違いを確かめていません');
+  assert.match(body,/a\.dataset\.num === dec/);
+  assert.match(body,/seq!=null\) \? hits\.find\(a=>\+a\.dataset\.di===seq\) : hits\[0\]/);
+  assert.match(body,/if\(!t\)return false/);
+  assert.ok(!body.includes('document.getElementById'), '項も当該の条文内でのみ選択する');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

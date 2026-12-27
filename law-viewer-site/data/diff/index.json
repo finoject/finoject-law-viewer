@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T01:54:17.527Z",
+  "generatedAt": "2026-12-27T05:15:48.093Z",
   "diffs": [
     {
       "law_id": "419AC0000000022",
@@ -7,11 +7,11 @@
       "group": "犯収法",
       "type": "法律",
       "to_updated": "2026-12-18T13:55:41+09:00",
-      "generatedAt": "2026-12-19T01:39:16.780Z",
+      "generatedAt": "2026-12-27T05:15:48.085Z",
       "counts": {
         "changed": 0,
-        "added": 3,
-        "deleted": 1
+        "added": 2,
+        "deleted": 0
       }
     },
     {
@@ -20,10 +20,10 @@
       "group": "個人情報",
       "type": "政令",
       "to_updated": "2026-12-14T10:47:06+09:00",
-      "generatedAt": "2026-12-14T21:31:51.199Z",
+      "generatedAt": "2026-12-27T05:15:48.084Z",
       "counts": {
         "changed": 1,
-        "added": 0,
+        "added": 1,
         "deleted": 0
       }
     },
@@ -59,10 +59,10 @@
       "group": "銀行法",
       "type": "省令",
       "to_updated": "2026-12-03T16:31:10+09:00",
-      "generatedAt": "2026-12-10T20:09:05.220Z",
+      "generatedAt": "2026-12-27T05:15:48.083Z",
       "counts": {
         "changed": 4,
-        "added": 0,
+        "added": 1,
         "deleted": 0
       }
     },
@@ -85,11 +85,11 @@
       "group": "金商法",
       "type": "内閣府令",
       "to_updated": "2026-11-16T10:02:49+09:00",
-      "generatedAt": "2026-11-17T02:34:10.123Z",
+      "generatedAt": "2026-12-27T05:15:48.085Z",
       "counts": {
         "changed": 1,
-        "added": 58,
-        "deleted": 58
+        "added": 1,
+        "deleted": 0
       }
     },
     {
@@ -98,11 +98,11 @@
       "group": "外為法",
       "type": "政令",
       "to_updated": "2026-10-06T09:42:37+09:00",
-      "generatedAt": "2026-10-07T00:52:10.213Z",
+      "generatedAt": "2026-12-27T05:15:48.082Z",
       "counts": {
         "changed": 4,
-        "added": 2,
-        "deleted": 1
+        "added": 1,
+        "deleted": 0
       }
     },
     {
@@ -111,7 +111,7 @@
       "group": "個人情報",
       "type": "法律",
       "to_updated": "2026-10-01T15:14:11+09:00",
-      "generatedAt": "2026-11-02T00:59:19.755Z",
+      "generatedAt": "2026-12-27T05:15:48.084Z",
       "counts": {
         "changed": 2,
         "added": 3,
@@ -176,7 +176,7 @@
       "group": "金商法",
       "type": "法律",
       "to_updated": "2026-09-29T14:55:08+09:00",
-      "generatedAt": "2026-11-30T03:20:39.621Z",
+      "generatedAt": "2026-12-27T05:15:48.081Z",
       "counts": {
         "changed": 15,
         "added": 4,
@@ -189,10 +189,10 @@
       "group": "貸金業法",
       "type": "省令",
       "to_updated": "2026-09-14T10:01:02+09:00",
-      "generatedAt": "2026-09-15T00:52:25.622Z",
+      "generatedAt": "2026-12-27T05:15:48.083Z",
       "counts": {
-        "changed": 1,
-        "added": 0,
+        "changed": 4,
+        "added": 1,
         "deleted": 0
       }
     },
@@ -202,10 +202,10 @@
       "group": "犯収法",
       "type": "命令",
       "to_updated": "2026-08-24T09:57:48+09:00",
-      "generatedAt": "2026-08-24T22:58:27.678Z",
+      "generatedAt": "2026-12-27T05:15:48.085Z",
       "counts": {
-        "changed": 1,
-        "added": 1,
+        "changed": 0,
+        "added": 2,
         "deleted": 0
       }
     },
@@ -215,10 +215,10 @@
       "group": "金商法",
       "type": "政令",
       "to_updated": "2026-08-13T11:58:13+09:00",
-      "generatedAt": "2026-08-13T23:21:51.445Z",
+      "generatedAt": "2026-12-27T05:15:48.082Z",
       "counts": {
         "changed": 1,
-        "added": 0,
+        "added": 1,
         "deleted": 0
       }
     },
@@ -228,7 +228,7 @@
       "group": "資金決済",
       "type": "法律",
       "to_updated": "2026-07-23T14:49:36+09:00",
-      "generatedAt": "2026-08-11T23:21:40.345Z",
+      "generatedAt": "2026-12-27T05:15:48.086Z",
       "counts": {
         "changed": 0,
         "added": 1,
@@ -241,7 +241,7 @@
       "group": "金サ法",
       "type": "法律",
       "to_updated": "2026-07-23T14:35:32+09:00",
-      "generatedAt": "2026-08-11T23:21:46.239Z",
+      "generatedAt": "2026-12-27T05:15:48.084Z",
       "counts": {
         "changed": 0,
         "added": 1,
@@ -254,7 +254,7 @@
       "group": "会社法",
       "type": "法律",
       "to_updated": "2026-07-23T12:21:44+09:00",
-      "generatedAt": "2026-08-11T23:21:55.787Z",
+      "generatedAt": "2026-12-27T05:15:48.085Z",
       "counts": {
         "changed": 1,
         "added": 1,
@@ -267,7 +267,7 @@
       "group": "信託業法",
       "type": "法律",
       "to_updated": "2026-07-23T12:05:01+09:00",
-      "generatedAt": "2026-08-11T23:21:44.704Z",
+      "generatedAt": "2026-12-27T05:15:48.084Z",
       "counts": {
         "changed": 0,
         "added": 1,
@@ -280,7 +280,7 @@
       "group": "外為法",
       "type": "法律",
       "to_updated": "2026-07-23T11:54:00+09:00",
-      "generatedAt": "2026-08-11T23:21:49.033Z",
+      "generatedAt": "2026-12-27T05:15:48.082Z",
       "counts": {
         "changed": 0,
         "added": 1,
@@ -293,7 +293,7 @@
       "group": "銀行法",
       "type": "法律",
       "to_updated": "2026-07-23T11:10:22+09:00",
-      "generatedAt": "2026-08-11T23:21:53.581Z",
+      "generatedAt": "2026-12-27T05:15:48.083Z",
       "counts": {
         "changed": 0,
         "added": 1,
@@ -306,10 +306,10 @@
       "group": "個人情報",
       "type": "規則",
       "to_updated": "2026-06-24T09:19:41+09:00",
-      "generatedAt": "2026-06-24T23:46:42.601Z",
+      "generatedAt": "2026-12-27T05:15:48.086Z",
       "counts": {
         "changed": 1,
-        "added": 0,
+        "added": 1,
         "deleted": 0
       }
     }

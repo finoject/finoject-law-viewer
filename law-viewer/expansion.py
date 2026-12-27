@@ -23,6 +23,7 @@ def expand(meta,out,notes,headings,extras,pattern):
     if re.match(r'附\s*則',b['x']):
      headings.setdefault(k,{})[i]=b['x'];sup=True
     continue
+   if b.get('unnumbered'):continue # Preserve reviewed occurrence IDs.
    if doc['type']=='法律':
     for tab,s in enumerate([b['body'],cells(b)]):
      for n,m in enumerate(terms.finditer(s)):

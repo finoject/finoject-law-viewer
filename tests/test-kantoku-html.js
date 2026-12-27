@@ -7,6 +7,12 @@ const cp = require('child_process'), fs = require('fs');
 let net = () => { throw new Error('通信なし'); }; const wrote = {};
 cp.execFileSync = (cmd, a) => net(a[a.length-1]);
 fs.writeFileSync = (f, d) => { wrote[require('path').basename(String(f))] = String(d); };
+// 差分は一時ファイルからアトミックに置換する。実ファイルの rename も行わない。
+fs.renameSync = (src,dst) => {
+  const {basename}=require('path'),old=basename(src);
+  assert.ok(old in wrote);
+  wrote[basename(dst)]=wrote[old];delete wrote[old];
+};
 const { fetchKantoku, kantokuToText, kantokuChapters, parseGuideline } = require('../law-viewer/fetcher.js');
 let pass = 0, fail = 0;
 const t = (n, f) => { try { f(); pass++; console.log('  ok   ' + n); } catch(e){ fail++; console.log('  FAIL ' + n + '\n       ' + e.message); } };

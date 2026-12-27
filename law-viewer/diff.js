@@ -43,47 +43,86 @@ function sectionKey(x){
   const m = (x || '').match(AMEND_NUM);
   return m ? zen2han(m[1]).replace(/[\s　]/g, '') : '附則(制定時)';
 }
-function sectionKeys(blocks){
-  const keys = new Map(); let sec = '';
-  for (const b of (blocks||[])){
-    if (!b) continue;
-    if (b.t === 'h'){ if ((b.lv|0) <= 1 && SUPPL_HEAD.test(b.x || '')) sec = sectionKey(b.x); continue; }
-    if (b.t === 'a') keys.set(b, sec + '\u0000' + (b.num || ''));
+// Keys identify the parent element as well as the number. A standalone
+// appendix is a sibling of the last SupplProvision, never its child.
+function entries(blocks){
+  const out=[]; let lastSupplement='';
+  for (const b of blocks||[]){
+    if (!b)continue;
+    if (b.t==='h'){
+      if ((b.lv|0)<=1 && SUPPL_HEAD.test(b.x||'')) lastSupplement=b.x;
+      continue;
+    }
+    if (b.t!=='a')continue;
+    const scope=b.scope||(b.ap ? (/^附則/.test(b.ap)?'supplementary_appendix':'appendix') :
+      lastSupplement?'supplementary':'main');
+    const section=b.section||(scope==='appendix'?b.ap:lastSupplement)||'本則';
+    const supplement=scope.startsWith('supplementary')?sectionKey(section):'';
+    const key=JSON.stringify([scope,supplement,b.ap||'',b.num]);
+    const info={num:b.num,cap:b.cap||'',scope,section,position:out.length};
+    if(supplement)info.amend_law_num=b.amend_law_num||section.match(AMEND_NUM)?.[1]||null;
+    if(b.unnumbered)info.unnumbered=true;
+    if(b.figs?.length)info.attachments=b.figs;
+    out.push({key,b,info});
   }
-  return keys;
+  return out;
 }
-// blocks(t:'a') を突き合わせ、変化した条だけ {status,num,cap,old?,new?} の配列で返す。
 function computeArticleDiff(oldBlocks, newBlocks){
-  const arts = bs => (bs||[]).filter(b => b && b.t === 'a');
-  const oldA = arts(oldBlocks), newA = arts(newBlocks);
-  const oldKey = sectionKeys(oldBlocks), newKey = sectionKeys(newBlocks);
-  const oldByNum = {};
-  for (const b of oldA){ const k = oldKey.get(b) || ('\u0000' + (b.num||'')); (oldByNum[k] = oldByNum[k] || []).push(b); }   // 節+num→出現順キュー
-  const used = new Set();
-  const out = [];
-  for (const nb of newA){
-    const k = newKey.get(nb) || ('\u0000' + (nb.num||''));
-    const q = oldByNum[k];
-    const ob = (q && q.length) ? q.shift() : null;          // 同じ節の同番号どうしを出現順に対応付け
-    if (!ob){ out.push({ status:'added', num:nb.num, cap:nb.cap || '', new:blockText(nb) }); continue; }
-    used.add(ob);
-    const oldT = blockText(ob), newT = blockText(nb);       // 表の中身まで含めて比較する（別表・読替表の改正を取りこぼさない）
-    if (oldT !== newT || (ob.cap || '') !== (nb.cap || '')){
-      out.push({ status:'changed', num:nb.num, cap:nb.cap || '', oldCap:ob.cap || '', old:oldT, new:newT });
+  const old=entries(oldBlocks),pending=new Map(),out=[];
+  for(const item of old){
+    if(!pending.has(item.key))pending.set(item.key,[]);
+    pending.get(item.key).push(item);
+  }
+  for(const {key,b,info} of entries(newBlocks)){
+    const before=pending.get(key)?.shift();
+    if(!before){
+      out.push({status:'added',...info,new:blockText(b)});
+      continue;
+    }
+    before.used=true;
+    const ob=before.b, oldT=blockText(ob),newT=blockText(b);
+    // Compare attachment references only. These data do not contain the PDFs.
+    const changedRefs=JSON.stringify(ob.figs||[])!==JSON.stringify(b.figs||[]);
+    const shape=block=>JSON.stringify((block.tables||[]).map(t=>t.rows||t));
+    const changedCells=shape(ob)!==shape(b);
+    if(oldT!==newT || (ob.cap||'')!==info.cap || changedRefs || changedCells){
+      const row={status:'changed',...info,old_position:before.info.position,
+        oldCap:ob.cap||'',old:oldT,new:newT};
+      if(changedRefs){row.old_attachments=ob.figs||[];row.attachment_references_changed=true;}
+      if(changedCells&&oldT===newT)row.table_structure_changed=true;
+      out.push(row);
     }
   }
-  for (const ob of oldA){ if (!used.has(ob)) out.push({ status:'deleted', num:ob.num, cap:ob.cap || '', old:blockText(ob) }); }  // 旧側で対応の付かなかった条＝削除（文書順）
+  for(const {b,info,used} of old)if(!used)out.push({status:'deleted',...info,old:blockText(b)});
   return out;
 }
 
-// 1法令分の差分ファイルを書く（差分が無ければ書かない＝旧い差分を温存）。
-// meta: { law_id, title, group, type, from_revision, to_revision, to_updated }
+// A zero-diff comparison supersedes the previous generation, including its
+// index entry. The old record remains available in version control.
 function writeLawDiff(DATA, meta, articles){
-  if (!articles || !articles.length) return false;
-  const DIFF = path.join(DATA, 'diff');
-  if (!fs.existsSync(DIFF)) fs.mkdirSync(DIFF, { recursive:true });
-  const rec = { ...meta, generatedAt:new Date().toISOString(), articles };
-  fs.writeFileSync(path.join(DIFF, `${meta.law_id}.json`), JSON.stringify(rec), 'utf8');
+  if(!Array.isArray(articles))throw new TypeError('Invalid diff');
+  const dir=path.join(DATA,'diff');
+  fs.mkdirSync(dir,{recursive:true});
+  const {law_id:id,from_revision:from,to_revision:to}=meta;
+  if(!/^[\w-]+$/.test(id))throw Error('Bad law_id');
+  const src=rev=>rev?.startsWith(id+'_')?'https://laws.e-gov.go.jp/law/'+id+'/'+rev.slice(id.length+1):null;
+  const rows=articles.map(row=>{
+    const old=row.status==='deleted';
+    const r={...row,revision_id:old?from:to};
+    if(!old&&Number.isInteger(r.position)){
+      r.deck_url='https://deck.finoject.com/?law='+id+'&art='+encodeURIComponent(row.num)+'&i='+r.position+'&revision_id='+encodeURIComponent(to);
+    }
+    if(src(r.revision_id))r.source_url=src(r.revision_id);
+    return r;
+  });
+  const file=path.join(dir,id+'.json');
+  const rec={...meta,generatedAt:new Date().toISOString(),articles:rows};
+  if(fs.existsSync(file)){
+    const prev=JSON.parse(fs.readFileSync(file,'utf8'));
+    if(JSON.stringify({...prev,generatedAt:''})===JSON.stringify({...rec,generatedAt:''}))return false;
+  }
+  fs.writeFileSync(file+'.tmp',JSON.stringify(rec),'utf8');
+  fs.renameSync(file+'.tmp',file);
   return true;
 }
 
@@ -126,4 +165,4 @@ function writeDiffIndex(DATA){
   return diffs;
 }
 
-module.exports = { computeArticleDiff, writeLawDiff, maybeWriteDiff, buildDiffIndex, writeDiffIndex };
+module.exports = { blockText, computeArticleDiff, writeLawDiff, maybeWriteDiff, buildDiffIndex, writeDiffIndex };

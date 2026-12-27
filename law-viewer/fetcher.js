@@ -200,14 +200,14 @@ function tableData(node){
   return rows;
 }
 // この階層の文だけ（下位の項・号・各種Title・番号は除外）。表は占位子に置換し _tables に退避
-function levelSentence(node){
+function levelSentence(node, paragraph=null){
   let s='', tail='';
   for(const c of (node.children||[])){
     if(typeof c==='string'){ s+=c; continue; }
     const t=c.tag||'';
     if(/^(Item|Subitem\d+|Paragraph)$/.test(t)) continue;
     if(/Title$/.test(t) || t==='ParagraphNum') continue;
-    if(t==='TableStruct' || t==='Table'){ const rows=tableData(c); if(rows.length){ const i=_tables.length; _tables.push({ rows, yomikae: /読(み)?替/.test(s) }); tail+='\n⟦TBL:'+i+'⟧'; } continue; }
+    if(t==='TableStruct' || t==='Table'){ const rows=tableData(c); if(rows.length){ const i=_tables.length; _tables.push({ rows, paragraph, yomikae: /読(み)?替/.test(s) }); tail+='\n⟦TBL:'+i+'⟧'; } continue; }
     s+=nodeText(c);
   }
   s = s.replace(/[ \t　]*\n[ \t　]*/g,'').replace(/[ \t]{2,}/g,' ').trim(); // 単独スペース(Column区切り)は保持
@@ -217,22 +217,25 @@ function levelSentence(node){
 function articleBody(article){
   const lines=[];
   const IND={ Item:'　', Subitem1:'　　', Subitem2:'　　　', Subitem3:'　　　　', Subitem4:'　　　　　' };
+  let paragraph=null;
   (function walk(node){
     if(!node || typeof node==='string') return;
     const tag=node.tag;
     if(tag==='Paragraph'){
+      const raw=node.attr?.Num || forceNum(childTitle(node,'ParagraphNum')) || '1';
+      paragraph=/^[1-9]\d*$/.test(raw)?Number(raw):null;
       const num=forceNum(childTitle(node,'ParagraphNum'));
-      const body=levelSentence(node);
+      const body=levelSentence(node,paragraph);
       const line=((num && num!=='1') ? num+' ' : '') + body;
       if(line.trim()) lines.push(line);
       (node.children||[]).forEach(walk); return;
     }
     if(tag==='Item'){
-      lines.push(IND.Item + forceNum(childTitle(node,'ItemTitle')) + ' ' + levelSentence(node));
+      lines.push(IND.Item + forceNum(childTitle(node,'ItemTitle')) + ' ' + levelSentence(node,paragraph));
       (node.children||[]).forEach(walk); return;
     }
     if(/^Subitem\d+$/.test(tag)){
-      lines.push((IND[tag]||'　　') + childTitle(node, tag+'Title') + ' ' + levelSentence(node));
+      lines.push((IND[tag]||'　　') + childTitle(node, tag+'Title') + ' ' + levelSentence(node,paragraph));
       (node.children||[]).forEach(walk); return;
     }
     (node.children||[]).forEach(walk);
@@ -251,7 +254,7 @@ const APPDX_LABEL = {
 };
 // 付録1件を1ブロック化。表は条文と同じ ⟦TBL:i⟧ 機構に載せ、フロントの <table> 描画をそのまま再利用する。
 // 様式(AppdxStyle)の本体は e-Gov の添付ファイル(./pict/*.pdf 等)で、APIからは本文テキストを取得できない
-// （law_data の attached_files_info に src は載るが、実体を返すエンドポイントが公開されていない＝実測で全て404）。
+// 本文JSONには添付本体を収録しない。表示時に版IDと src から e-Gov attachment API を参照する。
 // その場合は figs に src を残し、フロント側で「本体はe-Govの原本」と明示する＝黙って落とさない。
 function appdxBlock(node, tag){
   const kind = APPDX_LABEL[tag] || '付録';
@@ -303,53 +306,62 @@ function appdxBlock(node, tag){
 }
 // 条文・見出しを文書順に blocks 化
 function extractBlocks(root){
-  const blocks = [];
+  const blocks = [], supplements=[];
   const LV = { Part:1, Chapter:2, Section:3, Subsection:4, Division:5 };
-  (function walk(n){
-    if (!n || typeof n === 'string') return;
-    const tag = n.tag;
-    if (tag === 'TOC') return;                        // 目次は本文ではない（TOC*配下を本文化しない）
+  function article(n, supplement){
+    const at=childTitle(n,'ArticleTitle'), cap=childTitle(n,'ArticleCaption');
+    _tables=[];
+    const body=kanjiNum(articleBody(n));
+    const rec={t:'a', num:kanjiNum(at), cap:kanjiNum(cap.replace(/\s+/g,'')), body, ...supplement};
+    if (_tables.length) {
+      const yk=/読(み)?替/.test(body);
+      _tables.forEach(t=>{ t.yomikae=!!(t.yomikae||yk); });
+      rec.tables=_tables;
+    }
+    return rec;
+  }
+  function walk(n, supplement=null){
+    if (!n || typeof n==='string') return;
+    const tag=n.tag, children=n.children||[];
+    if(tag==='TOC')return;
     if (LV[tag]){
-      const t = (n.children||[]).find(c => c && c.tag && /Title$/.test(c.tag));
-      if (t) blocks.push({ t:'h', lv:LV[tag], x:kanjiNum(nodeText(t).replace(/\s+/g,' ').trim()) });
+      const t=children.find(c=>c && c.tag && /Title$/.test(c.tag));
+      if(t)blocks.push({t:'h',lv:LV[tag],x:kanjiNum(nodeText(t).replace(/\s+/g,' ').trim())});
     }
-    if (tag === 'SupplProvision'){
-      // 附則の区切り見出し。改正法番号(AmendLawNum)があれば併記し、どの改正の附則かを判別できるようにする。
-      // これが無いと本則と附則の「第1条」が区別できない（章と同じ lv1 で扉的に表示）。
-      const lbl = childTitle(n, 'SupplProvisionLabel') || '附則';
-      const amend = kanjiNum(((n.attr||{}).AmendLawNum || '').trim());
-      blocks.push({ t:'h', lv:1, x: amend ? `${lbl}（${amend}）` : lbl });
-      (n.children||[]).forEach(walk);
-      return;
-    }
-    if (APPDX_LABEL[tag]){ blocks.push(appdxBlock(n, tag)); return; }   // 別表・様式等（内部に条文は無いので降りない）
-    // Some short instruments consist of paragraphs without numbered articles.
-    if(tag==='MainProvision' && n.children?.some(c=>c.tag==='Paragraph') && n.children.every(c=>c.tag==='Paragraph')){
-      walk({tag:'Article',children:[{tag:'ArticleTitle',children:['本則']},...n.children]});
-      return;
-    }
-    if (tag === 'Article'){
-      const at  = (n.children||[]).find(c => c && c.tag === 'ArticleTitle');
-      const cap = (n.children||[]).find(c => c && c.tag === 'ArticleCaption');
-      _tables = [];                               // この条の表を退避（articleBody→levelSentenceが詰める）
-      const body = kanjiNum(articleBody(n));
-      const rec = {
-        t:'a',
-        num: kanjiNum(nodeText(at).trim()),
-        cap: cap ? kanjiNum(nodeText(cap).replace(/\s+/g,'').trim()) : '',
-        body,
-      };
-      if (_tables.length){
-        const yk = /読(み)?替/.test(body);          // この条が読替規定か（列見出し補完の判定に使う）
-        _tables.forEach(t => { t.yomikae = !!(t.yomikae || yk); });
-        rec.tables = _tables;
+    if(tag==='SupplProvision'){
+      const label=childTitle(n,'SupplProvisionLabel')||'附則';
+      const amend=kanjiNum((n.attr?.AmendLawNum||'').trim());
+      const section=amend ? label+'（'+amend+'）' : label;
+      const info={scope:'supplementary',section,amend_law_num:amend||null};
+      const heading={t:'h',lv:1,x:section};
+      blocks.push(heading);
+      // Preserve every previously assigned article/attachment index, including
+      // pinned delegation coordinates. Render these late-bound rows at their
+      // original headings; they are not fictitious numbered articles.
+      const paras=children.filter(c=>c.tag==='Paragraph');
+      if(paras.length){
+        const rec=article({tag:'Article',children:paras},info);
+        heading.supplement_index=supplements.length;
+        supplements.push({...rec,num:'附則',unnumbered:true});
       }
-      blocks.push(rec);
-      return; // 条文内はこれ以上降りない
+      children.forEach(c=>{if(c.tag!=='Paragraph')walk(c,info);});
+      return;
     }
-    (n.children||[]).forEach(walk);
-  })(root);
-  return blocks;
+    if(APPDX_LABEL[tag]){
+      const b=appdxBlock(n,tag);
+      blocks.push(supplement
+        ? {...b,...supplement,scope:'supplementary_appendix'}
+        : {...b,scope:'appendix',section:b.ap});
+      return;
+    }
+    if(tag==='MainProvision' && children.length && children.every(c=>c.tag==='Paragraph')){
+      blocks.push({...article(n,null),num:'本則'});return;
+    }
+    if(tag==='Article'){blocks.push(article(n,supplement));return;}
+    children.forEach(c=>walk(c,supplement));
+  }
+  walk(root);
+  return blocks.concat(supplements);
 }
 
 // ===== 金融庁 事務ガイドライン（PDF）取得・章節化 =====
@@ -611,18 +623,19 @@ function refreshDelegates(){
         const ri=j.revision_info;
         if(j.law_info?.law_id!==id||!ri?.law_revision_id||!ri.law_title)throw Error('invalid revision');
         const old=fs.existsSync(dest)?JSON.parse(fs.readFileSync(dest,'utf8')):{};
-        if(old.revision_id===ri.law_revision_id){
+        const blocks=extractBlocks(j.law_full_text);
+        if(old.revision_id===ri.law_revision_id && JSON.stringify(old.blocks)===JSON.stringify(blocks)){
           require('./source')(DATA,id,ri.law_revision_id,j);
           continue;
         }
-        const blocks=extractBlocks(j.law_full_text);
-        const article_count=blocks.filter(b=>b.t==='a'&&!b.ap).length;
+        const article_count=blocks.filter(b=>b.t==='a'&&!b.ap&&!b.unnumbered).length;
         if(!article_count)throw Error('empty law');
         require('./source')(DATA,id,ri.law_revision_id,j);
         fs.writeFileSync(dest, JSON.stringify({...old,law_id:id,title:ri.law_title,
           egov_url:'https://laws.e-gov.go.jp/law/'+id,law_num:kanjiNum(j.law_info.law_num),
           revision_id:ri.law_revision_id,updated:ri.updated,article_count,blocks}));
-        console.warn('::warning::委任先の改正を検出。対応関係の再確認が必要 '+id);
+        if(old.revision_id!==ri.law_revision_id)
+          console.warn('::warning::委任先の改正を検出。対応関係の再確認が必要 '+id);
       }catch(e){console.warn('::warning::参照用法令の取得に失敗 '+id);}
     }
   }
@@ -645,7 +658,7 @@ function main(){
       const ri = j.revision_info || {};
       const title = ri.law_title || '';
       const blocks = extractBlocks(j.law_full_text);
-      const articleCount = blocks.filter(b => b.t === 'a' && !b.ap).length;   // 別表・様式は「条」ではないので条数に数えない
+      const articleCount = blocks.filter(b => b.t === 'a' && !b.ap && !b.unnumbered).length;   // 別表・様式は「条」ではないので条数に数えない
       // 空応答ガード: タイトル無し or 条文0 は正常な法令ではない（レート制限/瞬断の空応答）→ throwして前回の正常データを保持
       if (!title || articleCount === 0) throw new Error('空応答（title/条文なし・レート制限の可能性）');
       const rec = {

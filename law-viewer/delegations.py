@@ -12,7 +12,7 @@ for line in versions.splitlines():
  k,v=line.split(); id=v.split('_')[0]
  d=json.loads((site/'data'/(id+'.json')).read_text())
  assert d['revision_id']==v,(id,'review required')
- docs[k]=[b for b in d['blocks'] if b['t']!='h']
+ docs[k]=[b for b in d['blocks'] if b['t']!='h' and not b.get('unnumbered')]
  meta[k]=[id,v,d['title']]
  past=False;i=-1
  for b in d['blocks']:
@@ -67,6 +67,11 @@ from expansion import expand
 expand(meta,out,notes,headings,extras,pattern)
 from second_level import append_review
 pattern=append_review(meta,out,notes,headings,extras,pattern)
+from parent_context import attach_parents
+attach_parents(meta,out,headings,set(extras))
+from core_review import apply_core_review
+audit_file=sys.argv[sys.argv.index('--core-audit')+1] if '--core-audit' in sys.argv else None
+apply_core_review(meta,out,notes,set(extras),brief,audit_file)
 (site/'delegation-data.js').write_text('window.DeckMap='+json.dumps([meta,out,notes,headings,sorted(extras),brief,pattern],ensure_ascii=False,separators=(',',':'))+';\n')
 for kind in ['本則','附則','表']:
  a=[r for r in out if ('表' if r[3] else '附則' if r[7] else '本則')==kind]

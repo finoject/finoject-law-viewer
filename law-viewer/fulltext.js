@@ -8,7 +8,8 @@ const plain = n => typeof n==='string' ? n : children(n).map(plain).join('');
 function renderLaw(raw, blocks, links) {
   const body = children(raw.law_full_text).find(n=>n.tag==='LawBody');
   const toc=[], chunks=[];
-  let cursor=0, supplement=0, extra=0;
+  let cursor=0, supplement=0, extra=0, extraIndex=0;
+  const unnumbered=blocks.filter(b=>b.unnumbered);
   function render(n) {
     if (typeof n==='string') return esc(n);
     const t=n.tag, a=n.attr||{};
@@ -62,7 +63,12 @@ function renderLaw(raw, blocks, links) {
     }
     if(t==='Paragraph'){
       assert(supplement>0);
-      unit([n],n.attr?.Num?'附則第'+esc(n.attr.Num)+'項':'附則',null);return;
+      const first=extra===0;
+      const block=first?unnumbered[extraIndex]:null;
+      if(block)chunks.push('<span id="'+block.key+'"></span>');
+      unit([n],n.attr?.Num?'附則第'+esc(n.attr.Num)+'項':'附則',null);
+      if(block)chunks.push(links(block,blocks.length-unnumbered.length+extraIndex++));
+      return;
     }
     if(t==='Article'||/^(SupplProvision)?Appdx/.test(t)){
       const b=blocks[cursor];assert(b,raw.law_id+' '+cursor);
@@ -74,7 +80,8 @@ function renderLaw(raw, blocks, links) {
     kids.forEach(walk);
   }
   walk(body);
-  assert.equal(cursor,blocks.length,raw.law_id);
+  assert.equal(extraIndex,unnumbered.length,raw.law_id);
+  assert.equal(cursor+extraIndex,blocks.length,raw.law_id);
   return (toc.length?'<details><summary>目次</summary><nav>'+toc.join('')+'</nav></details>':'')+chunks.join('');
 }
 module.exports={renderLaw,esc};

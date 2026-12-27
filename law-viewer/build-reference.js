@@ -27,7 +27,7 @@ for(const law of list){
   let key=/^第\d+条(?:の\d+)*$/.test(b.num)?'art-'+b.num.match(/\d+/g).join('_'):'sec-'+encodeURIComponent(b.num).replaceAll('%','_');
   if(heading||seen.has(key))key='pos-'+foot[id].length;
   assert(!seen.has(key));seen.add(key);
-  b.key=key;b.section=heading;foot[id].push(b);
+  b.key=key;b.section=b.scope==='appendix'?'':(b.section||heading);foot[id].push(b);
  }
 }
 const names={};
@@ -65,7 +65,7 @@ for(const [n,[k,i,p,t,w,ctx,targets,supp]] of rows.entries()){
      edge(to,id+'/'+a.key,esc((a.section||'')+a.num+'第'+p+'項「'+w+'」')+' → <a href="'+esc(href)+'">'+esc(label)+'</a> <small>旧規定・様式</small>');
    }
  }
- if(!['条項の明示引用','対応条文','条文照合','対応範囲','準用','読替後','読替規定','再委任先を併記','参照元経由','様式で規定','様式指定規定','再委任先'].includes(type))continue;
+ if(!['条項の明示引用','対応条文','委任先候補','条文照合','対応範囲','準用','読替後','読替規定','再委任先を併記','参照元経由','様式で規定','様式指定規定','再委任先'].includes(type))continue;
  const id=meta[k][0];if(!same(k))continue;
  const a=foot[id][i];assert(a);
  if(notes[n]?.[4] && ['様式で規定','様式指定規定','再委任先'].includes(type)){
@@ -111,7 +111,7 @@ for(const {law_id:id} of list){
    for(const [map,name]of [[to,'委任先・対応規定'],[from,'委任元・参照元']]){
      if(map[key])out+='<details><summary>'+name+'</summary><ul>'+Array.from(map[key],x=>'<li>'+x+'</li>').join('')+'</ul></details>';
    }
-   if(main.has(id))out+='<a class="open" href="'+app+'&amp;art='+encodeURIComponent(b.num)+'&amp;i='+i+'">ビューアで開く</a>';
+   if(main.has(id))out+='<a class="open" href="'+app+'&amp;art='+encodeURIComponent(b.num)+'&amp;i='+i+'&amp;revision_id='+encodeURIComponent(d.revision_id)+'">ビューアで開く</a>';
    return out;
  }
  if(guide){

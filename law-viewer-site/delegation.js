@@ -43,14 +43,14 @@
    if(cache[k])return cache[k];
    const id=meta[k][0];
    if(!external.includes(id))return register(k,await loadLaw(id));
-   if(!pending[k])pending[k]=fetch('./data/delegates/'+id+'.json?v='+encodeURIComponent(meta[k][1]))
+   if(!pending[k])pending[k]=fetch('./data/delegates/'+id+'.json?schema=2&v='+encodeURIComponent(meta[k][1]))
      .then(r=>{if(!r.ok)throw Error('参照資料を取得できません。');return r.json()})
      .then(d=>register(k,d)).finally(()=>delete pending[k]);
    return pending[k];
  }
  const name=([k,i,p])=>meta[k][2]+(i<0?'':(' '+supplement(k,i)+(cache[k][i].num||'')+(p?'第'+p+'項':'')));
  function url([k]){
-   return 'https://laws.e-gov.go.jp/law/'+meta[k][0];
+   return 'https://laws.e-gov.go.jp/law/'+meta[k][0]+'/'+meta[k][1].slice(meta[k][0].length+1);
  }
  let timer;
  function dismiss(level=0,focus=false){
@@ -144,7 +144,7 @@
      for(const n of nums){
        const [k,i,p,t,,s,ts,sup]=items[n];
        if(mode==='保存'&&!saved().includes(n)||mode==='未特定'&&!unresolved(n)||mode==='関連条文'&&!related(n)||mode==='再委任'&&!ts.some(([a,b,r])=>forward[key(a,b)]?.some(j=>(!r||items[j][2]===r)&&items[j][6].length)))continue;
-       const label=name([k,i,p])+(t?' 表':'')+' ｜'+status(n);
+       const label=name([k,i,p])+(t?(p?' 表':' 表（親項なし・不明）'):'')+' ｜'+status(n);
        if(!(label+s).includes(q.value))continue;
        const row=btn(results,label,b=>show(b,n),'dgCtrl dgRow');el('small',row,s);
      }
@@ -160,7 +160,7 @@
    if(!hover)c.box.focus({preventScroll:true});
    try{
      await get(k);
-     const label=name(src)+(t?' 表':'');
+     const label=name(src)+(t?(p?' 表':' 表（親項なし・不明）'):'');
      const a=el('div',c.box,null,'dgNote');el('small',a,label);el('div',a,'…'+s+'…');
      const link=(h,r)=>{const l=el('a',h,'e-Gov ↗');l.href=url(r);l.target='_blank';l.rel='noopener'};
      const jump=(h,r)=>external.includes(meta[r[0]][0])?el('small',h,'参照用法令（一覧外）'):btn(h,'本文へ',()=>{dismiss();openLaw(meta[r[0]][0],cache[r[0]][r[1]]?.num,r[2]||null,r[1]<0?null:r[1])});
@@ -262,7 +262,7 @@
      try{const a=saved().filter(n=>items[n]);await Promise.all([...new Set(a.map(n=>items[n][0]))].map(get));list(b,a,'保存した委任')}catch(e){bar.textContent=e.message}
    });
    function inverse(host,inv,all=false){
-     return btn(host,(all?'法令全体の':'')+(inv.every(n=>related(n))?'関連元 ':inv.some(n=>proof[n]||['引用・語句一致','条文照合','対応範囲','参照元経由'].includes(status(n)))?'委任元候補 ':'委任元 ')+inv.length,async b=>{
+     return btn(host,(all?'法令全体の':'')+(inv.every(n=>related(n))?'関連元 ':inv.some(n=>proof[n]||['引用・語句一致','条文照合','対応範囲','参照元経由','委任先候補'].includes(status(n)))?'委任元候補 ':'委任元 ')+inv.length,async b=>{
        try{
          await Promise.all([...new Set(inv.map(n=>items[n][0]))].map(get));
          list(b,inv,'参照元を選択');
