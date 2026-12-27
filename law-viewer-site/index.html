@@ -732,7 +732,7 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
   <nav id="side">
     <h1 id="brand" title="ホーム">finoject Financial Regulation Deck</h1>
     <div id="lawList"></div>
-    <a href="/reference/" style="display:block;text-align:center;padding:8px;font-size:13px;color:var(--lnk)">法令・指針の全文一覧</a>
+    <a href="/reference/" style="display:block;text-align:center;padding:8px;font-size:13px;color:var(--lnk)">法令・指針の全文一覧と絞り込み（参照政省令を含む）</a>
     <button id="aboutLink" onclick="showAbout()" title="出典・更新頻度・AI要約・免責">About</button>
   </nav>
   <div id="sideSplit" title="ドラッグで法令一覧の幅を調整"></div>
@@ -2487,13 +2487,24 @@ async function fetchRanked(q, offset){
   const body = new URLSearchParams({ q: sent, limit:50, offset });
   if (gRefs) body.set('refs','1');
   if (gScope==='guide') body.set('group','ガイドライン');
-  const ctl = gCtl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 8000);
-  try{
-    const r = await fetch(SEARCH_API, { method:'POST', body, signal:ctl.signal, referrerPolicy:'no-referrer' });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return j.articles && Array.isArray(j.articles.results) ? { ...j.articles, corpus:j.corpus } : null;
-  }catch(e){ return null; }finally{ clearTimeout(timer); }
+  // 検索は読み取りだけなので、応答が途中で失われたときや混雑のときは、画面に出す前に送り直す。
+  // 次の検索で中断されたとき（gCtl が替わったとき）は送り直さない。失敗とも数えない。
+  const ctl = gCtl = new AbortController(), until = Date.now()+12000;
+  for (const wait of [0, 200, 900]){
+    if (Date.now()+wait>until) return null;
+    if (wait) await new Promise(ok=>setTimeout(ok, wait));
+    if (ctl!==gCtl || ctl.signal.aborted || Date.now()>until) return null;
+    const one = new AbortController(), stop = ()=>one.abort(), timer = setTimeout(stop, Math.min(8000, until-Date.now()));
+    ctl.signal.addEventListener('abort', stop);
+    try{
+      const r = await fetch(SEARCH_API, { method:'POST', body, signal:one.signal, referrerPolicy:'no-referrer' });
+      if (r.ok){
+        const j = await r.json();
+        if (j.articles && Array.isArray(j.articles.results)) return { ...j.articles, corpus:j.corpus };
+      } else if (r.status<500 && r.status!==429) return null;   // 検索語が長すぎるなど。送り直しても同じ
+    }catch(e){ if (ctl.signal.aborted) return null; }finally{ clearTimeout(timer); ctl.signal.removeEventListener('abort', stop); }
+  }
+  return null;
 }
 async function moreRanked(btn){
   const my = gseq, cur = gRanked; if(!cur || cur.next_offset==null) return;
@@ -2588,7 +2599,7 @@ function renderGlobalResults(){
     }
   }
   const bar=gBar(gChip('all',`すべて（${lawHits+guideHits}）`)+gChip('law',`法令（${lawHits}）`)+gChip('guide',`ガイドライン（${guideHits}）`))
-    + (gOffline?'<div class="hint">検索サーバーに接続できないため、文字がそのまま一致する条文だけを表示しています。</div>':'')
+    + (gOffline?'<div class="hint">検索サーバーから応答がないため、文字がそのまま一致する主要86件の条文だけを表示しています。<button class="gfchip" onclick="globalSearch(gLastQ)">もう一度検索</button></div>':'')
     + (gRefs&&!gOffline?'<div class="hint">この並びと絞り込みでは、主要86件だけを探します。参照政省令も探すときは「関連度」に戻してください。</div>':'');
   $('#doc').innerHTML = `<div class="wrap"><div class="gres-head">「${esc(q)}」 ${total}件</div>${bar}`
     + (html || '<div class="hint">この絞り込み条件では該当がありません</div>') + '</div>';

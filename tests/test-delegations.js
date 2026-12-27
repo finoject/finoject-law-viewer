@@ -27,6 +27,16 @@ for (const [n,[k,i,p,t,word,context,targets,sup]] of rows.entries()){
   }
 }
 assert.equal(rows.length,6668);
+// 条文が自分自身（同じ法令の同じ条・同じ項）を委任先に挙げることはない
+for(const [n,[k,i,p,,,,targets]] of rows.entries())for(const [a,b,q] of targets)assert.ok(a!==k||b!==i||(q&&p&&q!==p),'Self reference '+n);
+// 説明文の「参照先」は、画面では受け側と言い直す
+{
+  const src=fs.readFileSync(path.join(root,'delegation.js'),'utf8');
+  const m=src.match(/return notes\[n\]\[1\](\.replace\(.*\));\n/);
+  const say=new Function('s','return s'+m[1]);
+  assert.equal(say('「法」の定義は参照先の第1条第1項。'),'受け側の「法」は、その受け側の第1条第1項で定義されています。');
+  for(const x of Object.values(notes))assert.doesNotMatch(say(x?.[1]||''),/の定義は(?:先頭の)?参照先の/);
+}
 assert.deepEqual(dest(186),[['E','第15条',0]]);
 assert.deepEqual(dest(6667),[['E','第16条',0]]);
 assert.equal(rows[186][2],1);
