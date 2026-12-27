@@ -945,7 +945,7 @@ async function loadRegNews(force){
     const sv = document.querySelector('#search');
     if (CUR && !(sv && sv.value)){
       if (force) refreshRegPanel();      // 定期更新時はパネルだけ差し替え（全再描画せず＝スクロール位置維持）
-      else renderDoc('');                // 初回（またはディープリンク取得遅延）は通常描画
+      else { renderDoc(''); _navLock?.place(); }   // 初回（またはディープリンク取得遅延）は通常描画。URLで開いた条の位置は置き直す
     } else if (!CUR && !(sv && sv.value)){
       renderPortalTop();                 // トップ最上部「本日／直近7日」を反映
       renderRegFeed();                   // トップ画面のフィードを反映（初回・定期更新とも）
@@ -1471,7 +1471,7 @@ async function openLaw(id, artNum, para, seq, fromHistory){
     return; }
   await Promise.race([dg, new Promise(r=>setTimeout(r,3000))]);       // 委任関係の下線を、本文と同時に出す（3秒待って来なければ本文を先に出し、届いた時点で付く）
   if (tok !== _navSeq) return;                                      // 読み込み中に別の法令・ホームへ移っていたら捨てる
-  CUR = d;
+  CUR = d; releaseNavLock();
   syncLawUrl(d, artNum, para, seq, fromHistory);                                 // URL（?law=）・タイトル・canonical を表示中の法令に合わせる
   pDepth = 99;                                                      // 別の法令に移ったらカッコ折り畳みは全表示に戻す（前の法令の設定を引き継がない）
   buildGlossary(d);                                                 // 定義語辞書（この文書の「○○とは…」を網羅抽出）
@@ -1514,16 +1514,20 @@ async function openLaw(id, artNum, para, seq, fromHistory){
   }
   if (artNum){
     let dec=artNum;try{dec=decodeURIComponent(artNum)}catch{}
-    let tries = 0;
+    let tries = 0, lock = null;
     const scrollTo = () => {
-      if(CUR!==d)return false;
+      if(CUR!==d||(lock&&lock!==_navLock))return false;   // 読み手が動かし始めたら、位置の補正もやめる
       const hits = [...document.querySelectorAll('#artbody .art')].filter(a => a.dataset.num === dec);
       const t = (seq!=null) ? hits.find(a=>+a.dataset.di===seq) : hits[0];
       if(!t)return false;
       const pa = para && t.querySelector('[id="'+CSS.escape(dec+':p'+para)+'"]');
       if(para&&!pa)return false;
       t.classList.add('target');
-      if (pa){ pa.classList.add('hit'); pa.scrollIntoView({block:'center'}); } else { t.scrollIntoView({block:'start'}); }
+      if (pa) pa.classList.add('hit');
+      // 条の見出しを画面の上端に置く。項が見出しから離れていて一画面に収まりにくいときだけ、項を上端に置く。
+      const far = pa && pa.getBoundingClientRect().top - t.getBoundingClientRect().top >= $('#doc').clientHeight * .55;
+      (far ? pa : t).scrollIntoView({block:'start'});
+      if(!lock) lock = lockArtNav(t.dataset.ai, scrollTo);
       return true;
     };
     const jump = () => {
@@ -2046,7 +2050,7 @@ function fitArtNav(){
 // ===== 条文番号レール =====
 // 番号クリックで該当条へ。条番号は附則等で重複するため data-ai（描画順の通し番号）で一意に対応付ける。
 function jumpArtIndex(i){
-  closeLawView();
+  closeLawView(); releaseNavLock();
   const t = document.querySelector(`#artbody .art[data-ai="${i}"]`);
   if(!t) return;
   document.querySelectorAll('#artbody .art.target').forEach(e=>e.classList.remove('target'));
@@ -2059,7 +2063,19 @@ function toggleArtNav(open){
   localStorage.setItem('artnav', open ? '1' : '0');
   if(open){ _navCur = null; syncArtNav(); }
 }
-let _navCur = null, _navRaf = 0;
+let _navCur = null, _navRaf = 0, _navLock = null;
+// URLで開いた条は、読み手が自分で動かすまで目次の現在位置をその条に固定する。
+function lockArtNav(ai, place){
+  releaseNavLock();
+  const on = ['wheel','touchmove','keydown','pointerdown'], off = ()=>{ releaseNavLock(); syncArtNav(); };
+  const listen = list=>list.forEach(e=>document.addEventListener(e, off, { passive:true, capture:true }));
+  listen(on.slice(0,2));
+  const timer = setTimeout(()=>listen(on.slice(2)), 150);   // 開くために押したキーやクリックを、読み手の操作と数えない
+  const lock = _navLock = { ai, place, stop(){ clearTimeout(timer); on.forEach(e=>document.removeEventListener(e, off, true)); } };
+  _navCur = null; syncArtNav();
+  return lock;
+}
+function releaseNavLock(){ _navLock?.stop(); _navLock = null; }
 // いま読んでいる条をレール上で強調する。巨大法令（金商法1739条）で毎スクロール全条をrect計測すると重いので、
 // 文書順にrect.topが単調増加であることを使って二分探索する＝計測はO(log n)回。
 function syncArtNav(){
@@ -2074,7 +2090,7 @@ function syncArtNav(){
     let lo=0, hi=arts.length-1, best=0;
     while(lo<=hi){ const mid=(lo+hi)>>1;
       if(arts[mid].getBoundingClientRect().top <= y){ best=mid; lo=mid+1; } else hi=mid-1; }
-    const cur = arts[best].dataset.ai;
+    const cur = _navLock ? _navLock.ai : arts[best].dataset.ai;
     if(cur === _navCur) return;                            // 変化した時だけDOMを触る
     _navCur = cur;
     const prev = nav.querySelector('.nvi.cur'); if(prev) prev.classList.remove('cur');
