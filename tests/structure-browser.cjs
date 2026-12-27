@@ -52,6 +52,25 @@ if(returned)assert.equal(returned.length,cases.length);
   console.log(id,num,pos,selected.heading,selected.body.slice(0,58));
   stale=new URL(url);
  }
+ // Delegation terms from direct and incorporated clauses must stay individually clickable.
+ const id='421AC0000000059',d=require(path.join(root,'data',id+'.json'));
+ for (const [num,links] of [
+  ['第62条の7',[[186,'第15条'],[6667,'第16条'],[187,'第19条']]],
+  ['第62条の14',[[196,'第38条'],[197,'第39条']]],
+  ['第63条の11',[[234,'第27条第1項'],[235,'第27条第2項'],[236,'第27条第3項']]],
+ ]){
+  const i=d.blocks.filter(b=>b.t==='a').findIndex(b=>b.num===num);
+  const q=new URLSearchParams({law:id,art:num,i,revision_id:d.revision_id});
+  await page.goto('https://deck.finoject.com/?'+q);
+  for (const [n,dest] of links){
+   const word=page.locator('.art.target .dgWord[data-link="'+n+'"]');
+   await word.waitFor({state:'attached',timeout:10000});await word.evaluate(x=>x.click());
+   const card=page.locator('.dgCard').first();await card.waitFor();
+   const body=await card.innerText();
+   assert.ok(body.includes('人手確認前') && body.includes(dest),body.slice(0,340));
+   console.log(num,n,dest);
+  }
+ }
  stale.searchParams.set('revision_id','stale');await page.goto(stale.toString());
  await page.locator('[role=alert]').first().waitFor({timeout:5000});
  assert.equal(await page.locator('.art.target').count(),0);

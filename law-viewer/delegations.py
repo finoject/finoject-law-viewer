@@ -67,6 +67,16 @@ from expansion import expand
 expand(meta,out,notes,headings,extras,pattern)
 from second_level import append_review
 pattern=append_review(meta,out,notes,headings,extras,pattern)
+# The separate document rule in order 16 cites the incorporation in paragraph 2.
+# Append the edge so existing bookmarks and reviews retain their occurrence IDs.
+if out[186][6] != [target('E15'),target('E16')]:
+    raise ValueError('Unexpected change of L62-7.1 links')
+out[186][6] = [target('E15')]
+if len(out) != 6667:
+    raise ValueError('Reserve occurrence 6667 for L62-7.2 before adding new occurrences')
+out.append(['L',articles['L62-7'],2,0,'準用',
+            '前3条の規定は、前項の変更登録について準用する。',[target('E16')],False])
+notes[6667] = ['準用','']
 from parent_context import attach_parents
 attach_parents(meta,out,headings,set(extras))
 from core_review import apply_core_review

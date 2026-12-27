@@ -95,6 +95,16 @@
    }
    const decree=meta[items[nums[0]][0]][0].includes('CO');
    const matches=[...s.matchAll(new RegExp(syntax,'g'))].filter(m=>!decree||m[1]!=='政令');
+   // Explicit incorporation links are reviewed individually, outside the generic
+   // instrument regex. Locate the complete phrase in this article only.
+   for(const n of nums){
+     const [,,,,term,ctx]=items[n];
+     if(term!=='準用')continue;
+     const at=s.indexOf(ctx);
+     if(at<0||at!==s.lastIndexOf(ctx)||!ctx.includes(term))return;
+     matches.push({index:at+ctx.indexOf(term),1:term});
+   }
+   matches.sort((a,b)=>a.index-b.index);
    if(matches.length!==nums.length)return;
    // New terms may occur between previously indexed words. Preserve order within each term.
    if(matches.some((m,j)=>items[nums[j]][4]!==m[1])){

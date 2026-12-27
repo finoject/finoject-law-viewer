@@ -1,10 +1,11 @@
-"""Assemble review cards for 30 priority articles. No automated promotion."""
+"""Assemble review cards for 30 priority articles. Machine evidence and human decisions are separate."""
 import datetime
 import hashlib
 import json
 import re
 from pathlib import Path
 from urllib.parse import urlencode
+from core_evidence import prove, rules
 
 BASE = Path(__file__).resolve().parent
 DATA = BASE.parent / 'law-viewer-site' / 'data'
@@ -97,29 +98,38 @@ def apply_core_review(meta, rows, notes, extras, proof, audit_file=None):
         pin = hashlib.sha256(json.dumps(card, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         status, reason = (notes.get(n) or proof.get(n) or
                           ['委任先候補' if targets else '未特定', ''])[:2]
-        if status == '委任先候補' and evidence:
+        if n in rules:
+            status, reason = prove(card, tk, text)
+            notes[n] = [status, reason]
+        elif status == '委任先候補' and evidence:
             reason = '委任先本文の引用を機械照合。'+'、'.join(evidence)+'。対応関係は人手確認前です。'
             notes[n] = [status, reason]
         decision = decisions.get(str(n))
         if decision is not None:
-            if (decision.get('evidence_sha256') != pin or status != '委任先候補' or not targets
+            if (decision.get('evidence_sha256') != pin or (n not in rules and status != '委任先候補') or not targets
                     or decision.get('decision') != '対応条文' or decision.get('human_confirmed') is not True
                     or not decision.get('reviewed_by', '').strip() or not decision.get('rationale', '').strip()):
                 raise ValueError('Invalid or stale human decision '+str(n))
             datetime.date.fromisoformat(decision['reviewed_at'])
             reviewed.add(str(n))
+            if 'verification' in card:
+                card['verification']['human_confirmed'] = True
             status, reason = decision['decision'], decision['rationale']
             notes[n] = [status, reason]
         card.update(status=status, explanation=reason, evidence_sha256=pin, confirmation=decision)
         cards.append(card)
     if len(selected) != 30 or coverage != selected:
         raise ValueError('Missing core articles '+str(selected-coverage))
+    if {c['occurrence_id'] for c in cards if 'verification' in c} != set(rules):
+        raise ValueError('Missing pinned machine evidence')
     if set(decisions) != reviewed:
         raise ValueError('Orphan core confirmations')
     summary = dict(article_count=len(coverage), occurrences=len(cards),
                    targets=sum(len(c['targets']) for c in cards),
                    exact_citations=sum(t['article_and_paragraph_match'] for c in cards for t in c['targets']),
                    pending_candidates=sum(c['status'] == '委任先候補' for c in cards),
+                   structure_checked=sum('verification' in c for c in cards),
+                   human_review_open=sum('verification' in c and not c['confirmation'] for c in cards),
                    confirmed_here=len(reviewed))
     if audit_file:
         Path(audit_file).write_text(json.dumps(dict(summary=summary, cards=cards), ensure_ascii=False, indent=2)+'\n')

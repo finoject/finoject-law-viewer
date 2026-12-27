@@ -26,7 +26,19 @@ for (const [n,[k,i,p,t,word,context,targets,sup]] of rows.entries()){
     if(q>1)assert.match(blocks[a][b].body,new RegExp('^'+q+'[ 　]','m'));
   }
 }
-assert.equal(rows.length,6667);
+assert.equal(rows.length,6668);
+assert.deepEqual(dest(186),[['E','第15条',0]]);
+assert.deepEqual(dest(6667),[['E','第16条',0]]);
+assert.equal(rows[186][2],1);
+assert.equal(rows[6667][2],2);
+assert.equal(rows[6667][4],'準用');
+assert.equal(notes[6667][0],'準用');
+assert.equal(notes[197][0],'参照元経由');
+assert.match(notes[197][1],/第2項の直接引用はありません/);
+assert.deepEqual(dest(197),[['E','第39条',0]]);
+assert.deepEqual(dest(3046),[['420CO0000000020','第17条の2',1]]);
+assert.deepEqual(dest(3047),[['420M60000F5A001','第31条の4',1]]);
+assert.deepEqual(dest(3048),[['420M60000F5A001','第31条の4',2]]);
 assert.equal(Object.keys(meta).length-external.length,52);
 for(const k of Object.keys(meta))assert.ok(rows.some(r=>r[0]===k||r[6].some(x=>x[0]===k)),meta[k][2]);
 for(let n=6655;n<=6658;n++){
@@ -119,7 +131,7 @@ for (const [id, held] of Object.entries(require('../law-viewer/pending-links.jso
 }
 
 assert.equal(external.length,109);
-assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6377);
+assert.equal(rows.filter(([k])=>!external.includes(meta[k][0])).length,6378);
 assert.equal(dest(1216).length,18);
 assert.equal(dest(1224).length,13);
 for(const j of [3012,3013,3014])assert.deepEqual(dest(j),[['420CO0000000020','第12条',j-3011]]);

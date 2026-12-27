@@ -102,6 +102,8 @@ for(const n of [234,235,236]){
  const [key,i,q]=items[n][6][0];
  assert.equal(block(key,i).num,'第27条');
  assert.equal(q,n-233);
- assert.ok(['委任先候補','対応条文'].includes(notes[n][0]));
- if(notes[n][0]==='委任先候補')assert.match(notes[n][1],/機械照合/);
+ assert.equal(notes[n][0],'条項の明示引用');
+ assert.match(notes[n][1],/機械照合。人手確認前/);
+ assert.ok(notes[n][1].includes('第63条の11第2項'+(n===234?'前段':'後段')));
+ assert.ok(notes[n][1].includes(['暗号資産を管理するとき','内閣府令で定める要件','内閣府令で定める方法'][n-234]));
 }
