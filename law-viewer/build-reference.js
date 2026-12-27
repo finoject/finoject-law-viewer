@@ -98,7 +98,7 @@ for(const {law_id:id} of list){
  const origin=guide?(d.egov_url.includes('www.ppc.go.jp')?'個人情報保護委員会':'金融庁'):'e-Gov';
  const source=guide?d.egov_url:raw.source;
  const app='/?law='+id;
- let body='<p>'+(main.has(id)?'<a href="'+app+'">ビューアで検索・比較</a>　':'')+'<a href="'+esc(source)+'">'+origin+'原文</a>　<a href="/'+alt+'">全文JSON</a></p><p>収録版　'+esc(d.revision_id)+'</p>';
+ let body='<p>'+'<a href="'+app+'">'+(main.has(id)?'ビューアで検索・比較':'ビューアで開く')+'</a>　'+'<a href="'+esc(source)+'">'+origin+'原文</a>　<a href="/'+alt+'">全文JSON</a></p><p>収録版　'+esc(d.revision_id)+'</p>';
  if(guide && d.attachments)body+='<p>'+d.attachments.map(([name,url])=>'<a href="'+esc(url)+'">'+esc(name)+'</a>').join('　')+'</p>';
  if(guide && d.scope_note)body+='<p>'+esc(d.scope_note)+'</p>';
  if(!guide)body+='<p>本文はe-Gov法令データに基づき、見出しと段落の配置を整えています。委任関係はfinojectによる参考情報です。図・様式は原典で開きます。</p>';
@@ -111,7 +111,7 @@ for(const {law_id:id} of list){
    for(const [map,name]of [[to,'委任先・対応規定'],[from,'委任元・参照元']]){
      if(map[key])out+='<details><summary>'+name+'</summary><ul>'+Array.from(map[key],x=>'<li>'+x+'</li>').join('')+'</ul></details>';
    }
-   if(main.has(id))out+='<a class="open" href="'+app+'&amp;art='+encodeURIComponent(b.num)+'&amp;i='+i+'&amp;revision_id='+encodeURIComponent(d.revision_id)+'">ビューアで開く</a>';
+   out+='<a class="open" href="'+app+'&amp;art='+encodeURIComponent(b.num)+'&amp;i='+i+'&amp;revision_id='+encodeURIComponent(d.revision_id)+'">ビューアで開く</a>';
    return out;
  }
  if(guide){

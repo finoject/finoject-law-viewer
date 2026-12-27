@@ -745,7 +745,7 @@ gtag('js',new Date());gtag('config','G-QF470VDT5F',{linker:{domains:['www.finoje
         <button id="home">ホーム</button>
         <button id="themeBtn" class="modebtn" title="ライト/ダーク切替"></button>
       </div>
-      <input id="gsearch" placeholder="全法令検索">
+      <input id="gsearch" placeholder="全法令検索（文章でも探せます）" aria-label="全法令検索" maxlength="300">
       <h2 id="lawTitle"></h2>
       <p id="lawMeta"></p>
       <div id="exportBox" class="hidden" data-nosnippet>
@@ -1433,7 +1433,10 @@ function setupSideGroupDrag(){
 
 async function loadLaw(id){
   if (cache[id]) return cache[id];
-  const r = await fetch(`./data/${id}.json?t=`+Date.now());
+  const core = !INDEX || INDEX.laws.some(l => l.law_id === id);      // 一覧に無いものは、委任先として収録している参照政省令
+  const get = dir => fetch(`./data/${dir}${encodeURIComponent(id)}.json?t=`+Date.now());
+  let r = await get(core ? '' : 'delegates/');
+  if (!INDEX && r.status === 404) r = await get('delegates/');
   if (!r.ok) throw new Error('HTTP '+r.status);
   const d = await r.json(); cache[id] = d; return d;
 }
@@ -1449,7 +1452,7 @@ function freshnessHtml(){
 }
 async function openLaw(id, artNum, para, seq, fromHistory){
   window.DeckCloseDelegation?.();
-  const tok = ++_navSeq;
+  const tok = ++_navSeq; gseq++;                                    // 途中の全法令検索が、開いた法令を上書きしないようにする
   // 大きな法令は読み込み/描画に時間がかかるためローディング表示（キャッシュ済みなら出さない）
   if (!cache[id]){ $('#lawTitle').textContent='読み込み中…'; $('#exportBox').classList.add('hidden');   // 読み込み中に前の法令を書き出させない
     $('#doc').innerHTML='<div class="wrap"><div class="hint" style="margin-top:64px"><span class="spin"></span>読み込み中…</div></div>'; }
@@ -2456,18 +2459,87 @@ function renderDiffView(d){
 }
 function closeDiff(){ if(_diffReturn){ openLaw(_diffReturn.lawId, _diffReturn.art); } else if(CUR){ renderDoc(''); } else { showHome(); } }
 
+// 全法令検索。関連度順はMCPサーバーの search_articles と同じ検索（言い換え・文章・条番号の引用・数値に対応）。
+// 更新日順・更新ありの絞り込み、または検索サーバーに届かないときは、文字の一致で全件を並べる（renderGlobalResults）。
+// 検索語はURLに載せず POST で送る（受信記録に残さない。サーバーも保存しない）。
+const SEARCH_API = 'https://www.finoject.com/finoject-search-api.php';
+let gRanked=null, gRefs=false, gOffline=false, gCtl=null;
+const gLiteral = () => gSort==='updated' || gChangedOnly;
 async function globalSearch(q){
-  q = (q||'').trim(); gLastQ=q;
-  if (!q){ CUR ? renderDoc('') : showHome(); return; }
-  const my = ++gseq;
+  q = (q||'').trim(); gLastQ=q; gRanked=null; gOffline=false; gCtl?.abort();
+  if (!q){ gseq++; CUR ? renderDoc('') : showHome(); return; }
+  const my = ++gseq; _navSeq++;                    // 読み込み途中の法令が、検索結果を上書きしないようにする
   $('#doc').innerHTML = '<div class="wrap"><div class="hint"><span class="spin"></span>全法令・ガイドラインを検索中…</div></div>';
+  if (!gLiteral()){
+    const page = await fetchRanked(q, 0);
+    if (my !== gseq) return;                       // 後続の入力があれば破棄
+    if (page){ gRanked=page; renderRanked(); return; }
+    gOffline = true;
+  }
   await loadAll();
-  if (my !== gseq) return;                         // 後続の入力があれば破棄
+  if (my !== gseq) return;
   renderGlobalResults();
 }
-function setGScope(s){ gScope=s; renderGlobalResults(); }
-function toggleGChanged(){ gChangedOnly=!gChangedOnly; renderGlobalResults(); }
-function setGSort(s){ gSort=s; renderGlobalResults(); }
+async function fetchRanked(q, offset){
+  if (q.length > 300) return null;
+  // この画面の or / and / | を検索サーバーの書き方に直す。引用符の中は変えない
+  const sent = q.split(/("[^"]*")/).map((s,i)=>i%2 ? s : s.replace(/\s+or\s+|\s*[|｜]\s*/gi,' OR ').replace(/\s+and\s+/gi,' ')).join('');
+  const body = new URLSearchParams({ q: sent, limit:50, offset });
+  if (gRefs) body.set('refs','1');
+  if (gScope==='guide') body.set('group','ガイドライン');
+  const ctl = gCtl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 8000);
+  try{
+    const r = await fetch(SEARCH_API, { method:'POST', body, signal:ctl.signal, referrerPolicy:'no-referrer' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j.articles && Array.isArray(j.articles.results) ? { ...j.articles, corpus:j.corpus } : null;
+  }catch(e){ return null; }finally{ clearTimeout(timer); }
+}
+async function moreRanked(btn){
+  const my = gseq, cur = gRanked; if(!cur || cur.next_offset==null) return;
+  btn.disabled = true; btn.textContent = '読み込み中…';
+  const page = await fetchRanked(gLastQ, cur.next_offset);
+  if (my !== gseq || cur !== gRanked) return;
+  if (!page){ btn.disabled=false; btn.textContent='もう一度読み込む'; return; }
+  const y = $('#doc').scrollTop;
+  gRanked = { ...page, note:cur.note, results:cur.results.concat(page.results) };
+  renderRanked(); $('#doc').scrollTop = y;
+}
+function gBar(chips){
+  const sbtn=(s,label)=>`<button class="gfchip${gSort===s?' on':''}" onclick="setGSort('${s}')">${label}</button>`;
+  return `<div class="gfbar"><span class="gflabel">種別:</span>${chips}`
+    + `<button class="gfchip${gChangedOnly?' on':''}" onclick="toggleGChanged()">更新あり</button>`
+    + `<span class="gflabel" style="margin-left:6px">並び:</span>${sbtn('rel','関連度')}${sbtn('updated','更新日')}</div>`;
+}
+const gChip=(s,label)=>`<button class="gfchip${gScope===s?' on':''}" onclick="setGScope('${s}')">${label}</button>`;
+function renderRanked(){
+  const {results,total,note,corpus,next_offset}=gRanked, q=gLastQ, terms=(parseSearch(q)||{terms:[]}).terms;
+  const rows=gScope==='law' ? results.filter(x=>!x.law_id.startsWith('fsa-')) : results;
+  let html='', last='';
+  for (const x of rows){
+    if (x.law_id!==last){ last=x.law_id;
+      const l=INDEX.laws.find(l=>l.law_id===x.law_id);
+      html += `<div class="gsec"><span class="gtype">${esc(l?(l.type||l.group||''):'参照政省令')}</span>${esc(x.law_title)}</div>`; }
+    const loose=['partial_fallback','asked_question','related_complement'].includes(x.match_basis);
+    const href=x.deck_url.startsWith(SITE_URL) ? x.deck_url.slice(SITE_URL.length) : '?law='+encodeURIComponent(x.law_id);
+    const snip=(x.snippet||'').replace(/⟦TBL:\d+⟧/g,'');
+    html += `<a class="ghit" href="${escA(href)}" target="_blank" rel="noopener"><span class="gnum">${esc(x.label||x.article)}</span>`
+      + `<span class="gcap">${esc(x.scope==='appendix'?'':x.section||'')}</span><span class="gcap">${esc(x.caption||'')}</span>`
+      + (x.match_basis==='definition'?'<span class="gcap">［定義］</span>':loose?'<span class="gcap">［一部一致の候補］</span>':'')
+      + `<span class="gsnip">${gSnippet(snip,terms)||esc(snip.replace(/\s+/g,' ').slice(0,90))}</span></a>`;
+  }
+  const refs=corpus ? `<label class="gfchip"><input type="checkbox" onchange="setGRefs(this.checked)"${gRefs?' checked':''}> 参照政省令（${corpus.referenced}本）も含めて検索（全${corpus.all}件）</label>` : '';
+  $('#doc').innerHTML = `<div class="wrap"><div class="gres-head">「${esc(q)}」 ${gScope==='law' ? `法令${rows.length}件（関連の高い順に${results.length}件を読み込み、ガイドラインを除いて表示）` : `${total}件${results.length<total?`（関連の高い順に${results.length}件を表示）`:''}`}</div>`
+    + gBar(gChip('all','すべて')+gChip('law','法令')+gChip('guide','ガイドライン')) + (refs?`<div class="gfbar">${refs}</div>`:'')
+    + (note && total?`<div class="hint">${esc(note)}</div>`:'')
+    + (html || `<div class="hint">${esc(total?(next_offset!=null?'ここまでの結果はガイドラインだけです。続きを表示してください。':'この絞り込み条件では該当がありません'):note||'当たる条文がありません')}</div>`)
+    + (next_offset!=null?'<button class="gfchip" onclick="moreRanked(this)">続きを表示</button>':'') + '</div>';
+}
+function setGRefs(on){ gRefs=on; globalSearch(gLastQ); }
+function setGScope(s){ const before=gScope; gScope=s;
+  if(gRanked && (s==='guide')===(before==='guide')) renderRanked(); else if(gRanked) globalSearch(gLastQ); else renderGlobalResults(); }
+function toggleGChanged(){ gChangedOnly=!gChangedOnly; globalSearch(gLastQ); }
+function setGSort(s){ gSort=s; globalSearch(gLastQ); }
 function lawUpdated(l){ return ((cache[l.law_id]&&cache[l.law_id].updated)||l.updated||''); }   // e-Gov反映日（並べ替え/表示用）
 // 条番号だけのリンクは最初の同番号に着地する。2件目以降は文書内の位置も渡す。
 // renderDoc の data-di と同じく、見出しを除き、検索に一致しない条や別表も数える。
@@ -2515,11 +2587,9 @@ function renderGlobalResults(){
         + `<span class="gsnip">${gSnippet(blockPlainText(b),sq.terms)}</span></a>`;   // 表セルだけに一致した別表でも文脈を出す
     }
   }
-  const chip=(s,label,n)=>`<button class="gfchip${gScope===s?' on':''}" onclick="setGScope('${s}')">${label}（${n}）</button>`;
-  const sbtn=(s,label)=>`<button class="gfchip${gSort===s?' on':''}" onclick="setGSort('${s}')">${label}</button>`;
-  const bar=`<div class="gfbar"><span class="gflabel">種別:</span>${chip('all','すべて',lawHits+guideHits)}${chip('law','法令',lawHits)}${chip('guide','ガイドライン',guideHits)}`
-    + `<button class="gfchip${gChangedOnly?' on':''}" onclick="toggleGChanged()">更新あり</button>`
-    + `<span class="gflabel" style="margin-left:6px">並び:</span>${sbtn('rel','関連度')}${sbtn('updated','更新日')}</div>`;
+  const bar=gBar(gChip('all',`すべて（${lawHits+guideHits}）`)+gChip('law',`法令（${lawHits}）`)+gChip('guide',`ガイドライン（${guideHits}）`))
+    + (gOffline?'<div class="hint">検索サーバーに接続できないため、文字がそのまま一致する条文だけを表示しています。</div>':'')
+    + (gRefs&&!gOffline?'<div class="hint">この並びと絞り込みでは、主要86件だけを探します。参照政省令も探すときは「関連度」に戻してください。</div>':'');
   $('#doc').innerHTML = `<div class="wrap"><div class="gres-head">「${esc(q)}」 ${total}件</div>${bar}`
     + (html || '<div class="hint">この絞り込み条件では該当がありません</div>') + '</div>';
 }
@@ -2557,7 +2627,9 @@ async function reverseLookup(label){
     + (html||'<div class="hint">該当する条文はありません</div>') + '</div>';
 }
 let gtimer = null;
-$('#gsearch').addEventListener('input', e => { const v = e.target.value; clearTimeout(gtimer); gtimer = setTimeout(()=>globalSearch(v), 220); });
+const gInput = e => { if(e.isComposing) return; const v = e.target.value; clearTimeout(gtimer); gtimer = setTimeout(()=>globalSearch(v), 350); };   // 変換中の文字では検索しない
+$('#gsearch').addEventListener('input', gInput);
+$('#gsearch').addEventListener('compositionend', gInput);
 
 // トップ（法令選択／全文検索）へ戻る
 // 方法論/About モーダル（出典・更新頻度・AI要約・免責＝規制ツールの透明性＝信用）
@@ -2584,6 +2656,7 @@ function showAbout(){
     + `<div class="methcr">本Deckは、株式会社finoject が自らの実務で用いる道具を公開したものです。暗号資産・ステーブルコイン・トークンの制度設計や規制対応のご相談は <a href="https://www.finoject.com" target="_blank" rel="noopener">finoject.com ↗</a> へ。　ⓒ finoject, Inc.</div></div>`;
 }
 function goHome(fromHistory){
+  gseq++;
   _navSeq++;                                                        // 読み込み途中の openLaw を無効にする
   CUR = null;
   if (!fromHistory && location.search) history.pushState({}, '', location.pathname);
