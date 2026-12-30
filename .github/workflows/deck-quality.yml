@@ -1,0 +1,79 @@
+name: Deck delegation quality
+
+on:
+  schedule:
+    - cron: '17 12 * * *' # 21:17 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/deck-quality.yml", "tests/deck_quality/**"]
+  pull_request:
+    paths: [".github/workflows/deck-quality.yml", "tests/deck_quality/**"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deck-quality-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 監視コードのテスト
+        run: python -B tests/deck_quality/test_check.py -v
+      - name: 全法令の照合と公開MCPの双方向検査
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          args=()
+          if [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then
+            args+=(--github)
+          fi
+          python -B tests/deck_quality/check.py "${args[@]}"
+      - name: 監視結果の掲載
+        if: always()
+        id: report
+        run: |
+          day=$(TZ=Asia/Tokyo date +%F)
+          if [[ -s quality/metrics.json ]]; then
+            day=$(jq -er '.day' quality/metrics.json)
+            jq -r '.alerts[] | "::error::" + .' quality/metrics.json
+          fi
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          if [[ -s quality/summary.md ]]; then cat quality/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deck-quality-${{ steps.report.outputs.day }}
+          path: quality/
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+      - name: 異常時に通知（既定ブランチのみ）
+        if: failure() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [[ -z "$SLACK_WEBHOOK_URL" ]]; then
+            echo "::warning::SLACK_WEBHOOK_URL 未設定。GitHub Actions の失敗通知のみ。"
+            exit 0
+          fi
+          reason=$(jq -r '.alerts | join("、")' quality/metrics.json 2>/dev/null || true)
+          text="Deck 委任・受任の品質監視で異常を検出　${reason:-監視処理の失敗} "$'\n'"$RUN_URL"
+          jq -nc --arg text "$text" '{text:$text}' |
+            curl -q -fsS --max-time 15 --retry 2 -H 'Content-Type: application/json' \
+              --data-binary @- "$SLACK_WEBHOOK_URL"
