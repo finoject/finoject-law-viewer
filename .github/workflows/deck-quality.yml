@@ -1,0 +1,51 @@
+name: Deck delegation quality
+on:
+  schedule:
+    - cron: '17 12 * * *' # JST 21:17
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: deck-quality-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 前日の同一ブランチの記録を取得（テスト不合格日の記録も使用）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: Asia/Tokyo
+        run: |
+          name=deck-quality-$(date -d yesterday +%F)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" |
+            jq -r --arg branch "$GITHUB_REF_NAME" --arg repo "$GITHUB_REPOSITORY_ID" '
+              [.artifacts[] | select(.expired == false and .workflow_run.head_branch == $branch
+              and (.workflow_run.head_repository_id|tostring) == $repo)] | max_by(.id).id // empty')
+          if [ -n "$id" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > prior.zip
+            unzip -p prior.zip snapshot.json > prior.json
+          fi
+      - name: 本則照合と公開MCPの回帰テスト
+        run: |
+          args=()
+          if test -f prior.json; then args+=(--previous prior.json); fi
+          python tests/deck_quality/check.py "${args[@]}"
+      - if: always()
+        id: report
+        run: |
+          echo "day=$(TZ=Asia/Tokyo date +%F)" >> "$GITHUB_OUTPUT"
+          if test -f quality/summary.md; then cat quality/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deck-quality-${{ steps.report.outputs.day }}
+          path: quality/
+          retention-days: 30
+          overwrite: true
