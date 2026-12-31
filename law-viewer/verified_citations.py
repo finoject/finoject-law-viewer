@@ -1,6 +1,6 @@
 """Apply reviewed direct citations only to the pinned occurrence and editions.
 
-No changes to target lists, human confirmations or evidence attachments.
+Corrections use explicit targets after checking the original row fingerprint.
 """
 import hashlib
 import json
@@ -12,7 +12,8 @@ def apply_verified(meta, rows, notes, proof):
     for key, entry in entries.items():
         i = int(key)
         row = rows[i]
-        revisions = [meta[t][1] for t, _, _ in row[6]]
+        targets = entry.get('targets', row[6])
+        revisions = [meta[t][1] for t, _, _ in targets]
         expected = entry['to'] if isinstance(entry['to'], list) else [entry['to']]
         before = [row, notes.get(i), proof.get(i)]
         digest = hashlib.sha256(json.dumps(before, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -22,4 +23,5 @@ def apply_verified(meta, rows, notes, proof):
         kind, reason = entry['note']
         if kind not in ('条項の明示引用', '対応条文') or entry['citation'] not in reason:
             raise ValueError('Missing citation for occurrence ' + key)
+        row[6] = targets
         notes[i] = [kind, reason, *notes.get(i, [])[2:]]

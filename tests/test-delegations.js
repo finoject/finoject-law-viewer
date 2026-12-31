@@ -117,6 +117,16 @@ assert.deepEqual(dest(5715),[['403M50000400049','第14条の2',1]]);
 assert.deepEqual(dest(1477),[['419M60000002052','第239条の2',2]]);
 assert.deepEqual(dest(1479),[['419M60000002052','第239条の2',1]]);
 assert.equal(dest(2977).length,5);
+assert.deepEqual(dest(2071),[['340CO0000000321','第33条',1]]);
+assert.deepEqual(dest(2072),[['340CO0000000321','第33条の2',1]]);
+assert.deepEqual(dest(758),[['348M50000040005','第19条の5',2]]);
+assert.deepEqual(dest(905),[['406M50000040095','第11条',0],['406M50000040095','第24条',1]]);
+for(const [id,first,count] of [[5717,1,3],[5718,4,85],[5719,89,50],[5720,139,19]]){
+  assert.deepEqual(dest(id),Array.from({length:count},(_,j)=>['504M60000400015','第'+(first+j)+'条',1]));
+}
+for(const [id,article] of [[6225,6],[6227,8],[6269,31],[6271,33],[6291,50],[6293,52],[6355,80],[6357,82],[6361,84]]){
+  assert.deepEqual(dest(id),[['336M50000400095','第'+article+'条',0]]);
+}
 const verified=require('../law-viewer/verified-citations.json');
 for(const [id,entry] of Object.entries(verified)){
   const [k,,,,,,targets]=rows[id];
@@ -138,7 +148,7 @@ for(const [id,[kind,why,ts]] of Object.entries(individual.updates)){
   assert.ok(why && !proof[id]);
   if (followup[id]) {assert.equal(kind,'未特定');assert.equal(ts.length,0);continue;}
   assert.deepEqual(notes[id].slice(0,2),verified[id]?.note ?? [kind,why]);
-  assert.deepEqual(rows[id][6],ts);
+  assert.deepEqual(rows[id][6],verified[id]?.targets ?? ts);
 }
 for(const type of ['court','supplement']){
   for(const [id,data] of Object.entries(individual[type])){
@@ -370,8 +380,8 @@ for (const n of [3155,3156,5382,5403]) {
 assert.deepEqual(individual.dateSelection[2531].map(d=>d[0]),['0000122304','0000126637']);
 
 for(const [id,[note,targets]] of Object.entries(require('../law-viewer/followup.json').updates)){
-  assert.deepEqual(notes[id],note);
-  assert.deepEqual(rows[id][6],targets);
+  assert.deepEqual(notes[id],verified[id] ? [...verified[id].note,...note.slice(2)] : note);
+  assert.deepEqual(rows[id][6],verified[id]?.targets ?? targets);
 }
 assert.deepEqual(dest(6063),[['418M60000002053','第6条',5]]);
 assert.deepEqual(dest(6304),[['336CO0000000341','第22条',0]]);
