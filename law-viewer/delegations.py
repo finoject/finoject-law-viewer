@@ -82,6 +82,8 @@ attach_parents(meta,out,headings,set(extras))
 from core_review import apply_core_review
 audit_file=sys.argv[sys.argv.index('--core-audit')+1] if '--core-audit' in sys.argv else None
 apply_core_review(meta,out,notes,set(extras),brief,audit_file)
+from verified_citations import apply_verified
+apply_verified(meta,out,notes,brief)
 (site/'delegation-data.js').write_text('window.DeckMap='+json.dumps([meta,out,notes,headings,sorted(extras),brief,pattern],ensure_ascii=False,separators=(',',':'))+';\n')
 for kind in ['本則','附則','表']:
  a=[r for r in out if ('表' if r[3] else '附則' if r[7] else '本則')==kind]

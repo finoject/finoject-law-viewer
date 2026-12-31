@@ -117,13 +117,26 @@ assert.deepEqual(dest(5715),[['403M50000400049','第14条の2',1]]);
 assert.deepEqual(dest(1477),[['419M60000002052','第239条の2',2]]);
 assert.deepEqual(dest(1479),[['419M60000002052','第239条の2',1]]);
 assert.equal(dest(2977).length,5);
+const verified=require('../law-viewer/verified-citations.json');
+for(const [id,entry] of Object.entries(verified)){
+  const [k,,,,,,targets]=rows[id];
+  assert.equal(meta[k][1],entry.from);
+  assert.equal(targets.length,1);
+  const [[a,b,q]]=targets;
+  assert.equal(meta[a][1],entry.to);
+  const pieces=blocks[a][b].body.split(/\n(?=\d+[ 　])/);
+  const receiver=q ? pieces.find((s,j)=>(j ? parseInt(s,10) : 1)===q) : blocks[a][b].body;
+  assert.ok(receiver.includes(entry.citation),id+' missing citation');
+  assert.deepEqual(notes[id].slice(0,2),entry.note);
+  assert.ok(entry.note[1].includes(entry.citation));
+}
 const followup=require('../law-viewer/followup.json').updates;
 const individual=require('../law-viewer/individual-links.json');
 assert.equal(Object.keys(individual.updates).length,3995);
 for(const [id,[kind,why,ts]] of Object.entries(individual.updates)){
   assert.ok(why && !proof[id]);
   if (followup[id]) {assert.equal(kind,'未特定');assert.equal(ts.length,0);continue;}
-  assert.deepEqual(notes[id].slice(0,2),[kind,why]);
+  assert.deepEqual(notes[id].slice(0,2),verified[id]?.note ?? [kind,why]);
   assert.deepEqual(rows[id][6],ts);
 }
 for(const type of ['court','supplement']){
