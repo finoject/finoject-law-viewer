@@ -54,13 +54,23 @@ const AI_MAX_BRIEFING_FIELD = 400;      // briefing の項目1件のうち、文
 const PROMPT_REV = '2026-12-26a';            // ★system prompt / schema / 上限値を変えたら必ず上げる（キャッシュの世代）
 const cut = (v, n) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, n);
 function aiJson(obj, status, extra, cors) { return new Response(JSON.stringify(obj), { status: status || 200, headers: { 'content-type': 'application/json; charset=utf-8', ...(cors || AI_BASE), ...(extra || {}) } }); }
+// 確認済みの上限通知だけから再開時刻を取り出す。ほかの400には再試行時刻を推測しない。
+function usageLimitRetryAt(error) {
+  if (error?.type !== 'invalid_request_error' || typeof error.message !== 'string') return null;
+  const m = /^You have reached your specified API usage limits\. You will regain access on (\d{4}-\d{2}-\d{2}) at (\d{2}:\d{2}) UTC\.$/.exec(error.message);
+  if (!m) return null;
+  const iso = m[1] + 'T' + m[2] + ':00.000Z';
+  const date = new Date(iso);
+  // 2月30日や24:00など、1日先に繰り上がる表記も除く。
+  return Number.isFinite(date.getTime()) && date.toISOString() === iso ? iso : null;
+}
 async function handleAI(request, env) {
   const CORS = aiCors(request);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, 'access-control-max-age': '86400' } });
   const rawKey = (env && env.ANTHROPIC_API_KEY) || '';
   const KEY = rawKey.replace(/\s/g, '');   // 途中も含め全ての空白・改行を除去（"Invalid header value" 対策。APIキーに空白は含まれない）
   if (request.method === 'GET') {          // ブラウザで開ける簡易ヘルスチェック（鍵の内部情報は出さない）
-    return aiJson({ ok: true, deployed: '2026-12-26a', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
+    return aiJson({ ok: true, deployed: '2027-01-01b', model: ((env && env.CLAUDE_MODEL) || 'claude-haiku-4-5'), keyConfigured: !!KEY }, 200, null, CORS);
   }
   if (request.method !== 'POST') return aiJson({ error: 'method not allowed' }, 405, null, CORS);
   if (!KEY) return aiJson({ error: 'ANTHROPIC_API_KEY not configured on the worker' }, 500, null, CORS);
@@ -223,20 +233,24 @@ async function handleAI(request, env) {
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }], output_config: { format: { type: 'json_schema', schema } } }),
     });
-  } catch (e) { console.log('upstream error: ' + e); return aiJson({ error: 'upstream unavailable' }, 502, null, CORS); }
-  // 上流の生エラー本文は返さない（レート制限の内訳・組織情報等が外に出る）。ログにだけ残す。
+  } catch { console.log('upstream error'); return aiJson({ error: 'upstream unavailable' }, 502, null, CORS); }
+  // 上流本文や例外には組織情報・入力本文が含まれ得る。応答にもログにも出さない。
   if (!r.ok) {
-    // 本文の読み取り自体が転ぶことがある（転送中の切断）。ログのために応答を落とさない。
-    let detail = '(本文を読めず)';
-    try { detail = (await r.text()).slice(0, 300); } catch (e) { detail = '(読み取り失敗: ' + e + ')'; }
-    console.log('claude ' + r.status + ': ' + detail);
-    return aiJson({ error: 'claude ' + r.status }, 502, null, CORS);
+    const failure = { error: 'claude ' + r.status };
+    if (r.status === 400) {
+      try {
+        const retryAt = usageLimitRetryAt((await r.json())?.error);
+        if (retryAt) { failure.code = 'usage_limit'; failure.retry_at = retryAt; }
+      } catch { /* 本文を読めなくても従来の502を返す */ }
+    }
+    console.log(failure.error + (failure.code ? ' ' + failure.code : ''));
+    return aiJson(failure, 502, null, CORS);
   }
   let data; try { data = await r.json(); }
-  catch (e) { console.log('upstream body error: ' + e); return aiJson({ error: 'parse' }, 502, null, CORS); }
+  catch { console.log('upstream body error'); return aiJson({ error: 'parse' }, 502, null, CORS); }
   const blocks = (data && Array.isArray(data.content)) ? data.content : [];   // null やオブジェクトが来ても落ちない
   const txt = blocks.filter(b => b && b.type === 'text').map(b => b.text).join('');
-  let out; try { out = JSON.parse(txt); } catch { console.log('parse error: ' + txt.slice(0, 300)); return aiJson({ error: 'parse' }, 502, null, CORS); }
+  let out; try { out = JSON.parse(txt); } catch { console.log('parse error'); return aiJson({ error: 'parse' }, 502, null, CORS); }
   const res = aiJson(out, 200, { 'cache-control': 'public, max-age=86400', 'x-cache': 'MISS' }, CORS);
   // ↑ cache-control は呼び出し側・中継のための表示。実体のキャッシュは下の cache.put が持つ。
   // 成功応答だけを24h保存。キーは入力のSHA-256なので、同じ条文・同じ公表物の解説は課金されない。

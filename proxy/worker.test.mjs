@@ -44,7 +44,7 @@ const post = (bodyObj, headers) => new Request(AI, { method: 'POST',
 console.log('【/ai】');
 let r = await worker.fetch(new Request(AI), ENV);
 let j = await r.json();
-ok(j.deployed === '2026-12-26a', 'GET のヘルスチェックが新しい版を返す', j.deployed);
+ok(j.deployed === '2027-01-01b', 'GET のヘルスチェックが新しい版を返す', j.deployed);
 
 const origin = 'https://deck.finoject.com';
 const preflight = await worker.fetch(new Request(AI, { method:'OPTIONS', headers:{ origin, 'access-control-request-method':'POST', 'access-control-request-headers':'content-type' } }), ENV);
@@ -198,6 +198,56 @@ globalThis.fetch = async () => new Response('これはJSONではない', { statu
 r = await worker.fetch(post({ task: 'update', payload: { title: '壊れた応答' } }), ENV);
 ok(r.status === 502, '上流の本文が壊れていても502で返す（未捕捉例外にしない）', r.status);
 globalThis.fetch = savedFetch;
+
+// 上流の利用上限は時刻だけを追加して通知。本文・組織情報・例外の詳細はログにも流さない。
+{
+  const limit = 'You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.';
+  const secret = 'private-response-marker';
+  const errorBody = (message, type = 'invalid_request_error') => JSON.stringify({
+    type: 'error', error: { type, message }, request_id: secret,
+  });
+  const probe = async (upstream) => {
+    const logged = [];
+    const log = console.log;
+    globalThis.fetch = upstream;
+    console.log = (...args) => logged.push(args.join(' '));
+    try {
+      const response = await worker.fetch(post({ task: 'update', payload: { title: '上限テスト' } }, { origin }), ENV);
+      return { status: response.status, data: await response.json(), logs: logged.join('\n'),
+        cors: response.headers.get('access-control-allow-origin') };
+    } finally { globalThis.fetch = savedFetch; console.log = log; }
+  };
+  const cached = store.size;
+  for (const [name, status, body, retry] of [
+    ['利用上限の再開時刻はUTC', 400, errorBody(limit), '2027-01-01T00:00:00.000Z'],
+    ['年月日と時分は通知から取得', 400, errorBody(limit.replace('2027-01-01 at 00:00', '2028-02-29 at 15:38')), '2028-02-29T15:38:00.000Z'],
+    ['通常の400', 400, errorBody(secret)],
+    ['別のエラー種別', 400, errorBody(limit, 'rate_limit_error')],
+    ['HTTP 429', 429, errorBody(limit)],
+    ['不正な暦日', 400, errorBody(limit.replace('01-01', '02-29'))],
+    ['不正な時刻', 400, errorBody(limit.replace('00:00', '24:00'))],
+    ['タイムゾーン違い', 400, errorBody(limit.replace('UTC', 'JST'))],
+    ['部分一致だけの本文', 400, errorBody(secret + limit)],
+    ['壊れた400本文', 400, secret],
+  ]) {
+    const p = await probe(async () => new Response(body, { status }));
+    const expected = { error: 'claude ' + status };
+    if (retry) Object.assign(expected, { code: 'usage_limit', retry_at: retry });
+    ok(p.status === 502 && p.cors === origin && JSON.stringify(p.data) === JSON.stringify(expected) &&
+      !p.logs.includes(secret) && !p.logs.includes('You have reached'), name + '（502互換、本文非開示）');
+  }
+  for (const [name, upstream, error] of [
+    ['通信例外', async () => { throw Error(secret); }, 'upstream unavailable'],
+    ['400の転送中断', async () => ({ ok: false, status: 400, json: async () => { throw Error(secret); } }), 'claude 400'],
+    ['不正なJSON', async () => new Response(secret), 'parse'],
+    ['不正な生成内容', async () => new Response(JSON.stringify({ content: [{ type: 'text', text: secret }] })), 'parse'],
+  ]) {
+    const p = await probe(upstream);
+    ok(p.status === 502 && JSON.stringify(p.data) === JSON.stringify({ error }) &&
+      !p.logs.includes(secret), name + 'でも例外詳細や本文は非開示');
+  }
+  ok(cached === store.size, '上流の失敗をキャッシュしない');
+}
 
 // <base> はリダイレクト後のURLを指す
 globalThis.fetch = async (url) => {
