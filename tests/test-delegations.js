@@ -127,10 +127,20 @@ for(const [id,first,count] of [[5717,1,3],[5718,4,85],[5719,89,50],[5720,139,19]
 for(const [id,article] of [[6225,6],[6227,8],[6269,31],[6271,33],[6291,50],[6293,52],[6355,80],[6357,82],[6361,84]]){
   assert.deepEqual(dest(id),[['336M50000400095','第'+article+'条',0]]);
 }
+assert.deepEqual(dest(60),[['F','第3条',0]]);
+assert.deepEqual(dest(143),[['G','第3条',0]]);
+assert.deepEqual(dest(329),[['O','第6条',1]]);
+assert.deepEqual(dest(331),[['O','第6条',2]]);
 const verified=require('../law-viewer/verified-citations.json');
 for(const [id,entry] of Object.entries(verified)){
   const [k,,,,,,targets]=rows[id];
   assert.equal(meta[k][1],entry.from);
+  if (rows[id][7]) {
+    assert.equal(targets.length,1);
+    const [[a,b]]=targets;
+    assert.deepEqual([blocks[k][rows[id][1]].section,blocks[a][b].section],entry.sections);
+    assert.ok(entry.sections.every(label=>label.replace(/\s/g,'').startsWith('附則')));
+  }
   assert.ok(targets.length);
   assert.deepEqual(targets.map(([a])=>meta[a][1]),[].concat(entry.to));
   for(const [a,b,q] of targets){
