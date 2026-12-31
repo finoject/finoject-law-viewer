@@ -157,6 +157,16 @@ for(const [id,entry] of Object.entries(verified)){
     assert.ok(receiver.includes(anchors[index]),id+' missing citation');
   }
   assert.deepEqual(notes[id].slice(0,2),entry.note);
+  if(entry.forms){
+    assert.deepEqual(notes[id][4],entry.forms);
+    for(const [label,link] of entry.forms){
+      const url=new URL(link);
+      assert.equal(url.origin,'https://laws.e-gov.go.jp');
+      assert.ok(targets.some(([a,b])=>url.pathname==='/api/2/attachment/'+meta[a][1]
+        && blocks[a].some(form=>form.figs?.some(fig=>'./'+fig===url.searchParams.get('src'))
+          && label===meta[a][2]+' '+form.num+'（PDF）' && blocks[a][b].body.includes(form.num))),id);
+    }
+  }
   if(entry.anchors) assert.equal(entry.note[0],'対応条文');
   else assert.ok(entry.note[1].includes(entry.citation));
 }
@@ -210,7 +220,12 @@ for(const [id,refs] of Object.entries(require('../law-viewer/checked-links.json'
     assert.match(title,/施行期日を定める政令 .*政令第\d+号$/);
   }
 }
-assert.equal(dest(715).length,2);
+assert.deepEqual(dest(715),[
+  ['348M50000040005','第18条',1],['348M50000040005','第18条',3],
+  ['348M50000040005','第7条',3],['405M50000040022','第28条',0],
+  ['347M50000040026','第15条',0]
+]);
+assert.deepEqual(dest(4041),[['418M60000010013','第22条',0]]);
 assert.equal(dest(716)[0][1],'第18条の2');
 assert.equal(dest(4586)[0][2],6);
 assert.equal(dest(4588)[0][2],7);
@@ -399,7 +414,9 @@ for (const n of [3155,3156,5382,5403]) {
 assert.deepEqual(individual.dateSelection[2531].map(d=>d[0]),['0000122304','0000126637']);
 
 for(const [id,[note,targets]] of Object.entries(require('../law-viewer/followup.json').updates)){
-  assert.deepEqual(notes[id],verified[id] ? [...verified[id].note,...note.slice(2)] : note);
+  const expected=verified[id] ? [...verified[id].note,...note.slice(2)] : note;
+  if(verified[id]?.forms) expected.push([],null,verified[id].forms);
+  assert.deepEqual(notes[id],expected);
   assert.deepEqual(rows[id][6],verified[id]?.targets ?? targets);
 }
 assert.deepEqual(dest(6063),[['418M60000002053','第6条',5]]);

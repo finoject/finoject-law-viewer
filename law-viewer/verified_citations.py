@@ -31,3 +31,10 @@ def apply_verified(meta, rows, notes, proof):
             raise ValueError('Missing citation for occurrence ' + key)
         row[6] = targets
         notes[i] = [kind, reason, *notes.get(i, [])[2:]]
+        if entry.get('forms'):
+            note = notes[i]
+            if len(note) == 2:
+                note.extend([[], None])
+            if len(note) != 4:
+                raise ValueError('Check existing materials for occurrence ' + key)
+            note.append(entry['forms'])
