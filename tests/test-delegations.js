@@ -131,6 +131,12 @@ assert.deepEqual(dest(60),[['F','第3条',0]]);
 assert.deepEqual(dest(143),[['G','第3条',0]]);
 assert.deepEqual(dest(329),[['O','第6条',1]]);
 assert.deepEqual(dest(331),[['O','第6条',2]]);
+for(const id of [1935,3584,4769,4976,5291]){
+  const [[a,b,q]]=rows[id][6];
+  assert.equal(q,0);
+  const body=blocks[a][b].body;
+  for(const phrase of ['業務規程の内容を説明','結果を記載した書類','意見書を添付'])assert.ok(body.includes(phrase));
+}
 const verified=require('../law-viewer/verified-citations.json');
 for(const [id,entry] of Object.entries(verified)){
   const [k,,,,,,targets]=rows[id];
@@ -143,13 +149,16 @@ for(const [id,entry] of Object.entries(verified)){
   }
   assert.ok(targets.length);
   assert.deepEqual(targets.map(([a])=>meta[a][1]),[].concat(entry.to));
-  for(const [a,b,q] of targets){
+  const anchors=entry.anchors ?? targets.map(()=>entry.citation);
+  assert.equal(anchors.length,targets.length);
+  for(const [index,[a,b,q]] of targets.entries()){
     const pieces=blocks[a][b].body.split(/\n(?=\d+[ 　])/);
     const receiver=q ? pieces.find((s,j)=>(j ? parseInt(s,10) : 1)===q) : blocks[a][b].body;
-    assert.ok(receiver.includes(entry.citation),id+' missing citation');
+    assert.ok(receiver.includes(anchors[index]),id+' missing citation');
   }
   assert.deepEqual(notes[id].slice(0,2),entry.note);
-  assert.ok(entry.note[1].includes(entry.citation));
+  if(entry.anchors) assert.equal(entry.note[0],'対応条文');
+  else assert.ok(entry.note[1].includes(entry.citation));
 }
 const followup=require('../law-viewer/followup.json').updates;
 const individual=require('../law-viewer/individual-links.json');

@@ -22,7 +22,12 @@ def apply_verified(meta, rows, notes, proof):
                 or bool(row[7]) != bool(entry.get('sections'))):
             raise ValueError('Recheck citation and edition for occurrence ' + key)
         kind, reason = entry['note']
-        if kind not in ('条項の明示引用', '対応条文') or entry['citation'] not in reason:
+        anchors = entry.get('anchors')
+        if anchors is not None:
+            if (kind != '対応条文' or len(anchors) != len(targets) or not all(anchors)
+                    or entry['citation'] != anchors[0] or not reason):
+                raise ValueError('Missing paragraph evidence for occurrence ' + key)
+        elif kind not in ('条項の明示引用', '対応条文') or entry['citation'] not in reason:
             raise ValueError('Missing citation for occurrence ' + key)
         row[6] = targets
         notes[i] = [kind, reason, *notes.get(i, [])[2:]]
