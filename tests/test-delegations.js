@@ -154,7 +154,10 @@ for(const [id,entry] of Object.entries(verified)){
   for(const [index,[a,b,q]] of targets.entries()){
     const pieces=blocks[a][b].body.split(/\n(?=\d+[ 　])/);
     const receiver=q ? pieces.find((s,j)=>(j ? parseInt(s,10) : 1)===q) : blocks[a][b].body;
-    assert.ok(receiver.includes(anchors[index]),id+' missing citation');
+    if (!q && blocks[a][b].num==='別表' && blocks[a][b].tables) {
+      assert.ok(blocks[a][b].tables.some(t=>t.rows.some(row=>
+        row.cells[0].t===anchors[index] && row.cells[1]?.t.startsWith(meta[k][2]))),id+' missing registration row');
+    } else assert.ok(receiver.includes(anchors[index]),id+' missing citation');
   }
   assert.deepEqual(notes[id].slice(0,2),entry.note);
   if(entry.forms){
@@ -234,8 +237,10 @@ assert.deepEqual(dest(5620),dest(5618));
 assert.equal(dest(5621)[0][2],6);
 assert.equal(dest(3837)[0][1],'第226条');
 assert.deepEqual(dest(2654),dest(2683));
-for(const id of [1661,1684,5263])assert.deepEqual(dest(id),[['339CO0000000029','第1条',0],['339CO0000000029','第2条',0]]);
-for(const id of [4801,4802])assert.deepEqual(dest(id),[['339CO0000000028','第1条',0],['339CO0000000028','第2条',0]]);
+for(const id of [1661,1684,5263])assert.deepEqual(dest(id),
+  ['第1条','第2条','第16条','第3条','別表'].map(t=>['339CO0000000029',t,0]));
+for(const id of [4801,4802])assert.deepEqual(dest(id),
+  ['第1条','第2条','第10条',...(id===4801?['第3条']:[]),'別表'].map(t=>['339CO0000000028',t,0]));
 assert.equal(dest(3432)[0][2],3);
 assert.equal(notes[4398][0],'施行期日');
 assert.deepEqual(notes[4398][2].map(x=>x[0]),['0000140959']);
