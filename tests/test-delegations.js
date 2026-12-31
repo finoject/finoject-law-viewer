@@ -121,12 +121,13 @@ const verified=require('../law-viewer/verified-citations.json');
 for(const [id,entry] of Object.entries(verified)){
   const [k,,,,,,targets]=rows[id];
   assert.equal(meta[k][1],entry.from);
-  assert.equal(targets.length,1);
-  const [[a,b,q]]=targets;
-  assert.equal(meta[a][1],entry.to);
-  const pieces=blocks[a][b].body.split(/\n(?=\d+[ 　])/);
-  const receiver=q ? pieces.find((s,j)=>(j ? parseInt(s,10) : 1)===q) : blocks[a][b].body;
-  assert.ok(receiver.includes(entry.citation),id+' missing citation');
+  assert.ok(targets.length);
+  assert.deepEqual(targets.map(([a])=>meta[a][1]),[].concat(entry.to));
+  for(const [a,b,q] of targets){
+    const pieces=blocks[a][b].body.split(/\n(?=\d+[ 　])/);
+    const receiver=q ? pieces.find((s,j)=>(j ? parseInt(s,10) : 1)===q) : blocks[a][b].body;
+    assert.ok(receiver.includes(entry.citation),id+' missing citation');
+  }
   assert.deepEqual(notes[id].slice(0,2),entry.note);
   assert.ok(entry.note[1].includes(entry.citation));
 }
